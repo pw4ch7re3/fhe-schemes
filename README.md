@@ -47,13 +47,31 @@ graph TD
   Encoding --> RLWEAlg
   RLWEAlg --> RLWECorr["Lattice/RLWE/Correctness"]
   EncCorr --> RLWECorr
+  Negacyclic --> NegMul["Common/NegacyclicMul<br/>a·b = negacyclic convolution, ‖ab‖∞ ≤ N‖a‖‖b‖"]
+  NegMul --> RLWEDefs
+  Adv["Common/Probability/Advantage<br/>distAdv, uniform, iid"] --> PKE["Common/Crypto/PKE<br/>IND-CPA game"]
+  Adv --> LWEAssum["Lattice/LWE/Assumption<br/>decision-LWE advantage"]
+  LWEDefs --> LWEAssum
+  Adv --> RLWEAssum["Lattice/RLWE/Assumption<br/>decision-RLWE advantage"]
+  RLWEDefs --> RLWEAssum
+  RLWEDefs --> LPRDefs["Lattice/LPR/Defs"] --> LPRAlg["Lattice/LPR/Algorithms<br/>LPR.ES (FV12 §3.2)"]
+  RLWEAlg --> LPRAlg
+  LPRAlg --> LPRCorr["Lattice/LPR/Correctness<br/>FV12 Lemma 1 (corrected)"]
+  EncCorr --> LPRCorr
+  LPRAlg --> LPRSec["Lattice/LPR/Security<br/>IND-CPA ≤ 4 RLWE advantages"]
+  RLWEAssum --> LPRSec
+  PKE --> LPRSec
+  LWEDefs --> RegAlg["Lattice/Regev/Algorithms<br/>Reg05 §5"] --> RegCorr["Lattice/Regev/Correctness<br/>Reg05 Lemma 5.1"]
 ```
 
 ## Modelling conventions
 
 * Randomized algorithms take their random coins as explicit arguments; correctness
-  theorems quantify over all coins that satisfy a stated size bound. Probability
-  distributions and hardness assumptions are stated separately, only where a proof uses them.
+  theorems quantify over all coins that satisfy a stated size bound.
+* Security is concrete and axiom-free: distributions are Mathlib `PMF`s, an assumption such
+  as decision-RLWE is the *definition* of a distinguishing advantage, and a security theorem
+  bounds a scheme adversary's advantage by assumption advantages of explicit reductions
+  (e.g. `FheSchemes.LPR.cpaAdv_le`).
 * `ℤ_q` is Mathlib's ring `ZMod q`; the papers' representatives in `(-q/2, q/2]` are
   recovered with `FheSchemes.centered` (`[x]_q`).
 * Any departure from a paper (simplified definitions, corrected constants) is written in the

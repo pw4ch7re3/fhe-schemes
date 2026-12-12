@@ -20,8 +20,8 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 
 | Key | Lean modules |
 |---|---|
-| Reg05 | `Lattice/LWE/Defs` (§2 LWE distribution `A_{s,χ}`), `Lattice/LWE/Algorithms` (§5 cryptosystem) |
+| Reg05 | `Lattice/LWE/Defs`, `Lattice/LWE/Assumption` (§2 `A_{s,χ}`, §4), `Lattice/LWE/Algorithms`, `Lattice/Regev/*` (§5, Lemma 5.1) |
 | LPR10 | `Lattice/RLWE/Defs` (Definition 3.1, original ring-LWE; we use the simplified form) |
-| BGV12 | `Common/Centered`, `Common/NegacyclicRing` (§2), `Lattice/LWE/Defs` (Definition 2), `Lattice/RLWE/Defs` (Definition 4), `Lattice/Encoding` (§3.1 `E.Dec`) |
-| FV12 | `Common/Centered`, `Common/Rounding`, `Common/NegacyclicRing` (§2.1), `Lattice/Encoding` (§3.2 `LPR.ES`, Lemma 1) |
+| BGV12 | `Common/Centered`, `Common/NegacyclicRing` (§2), `Lattice/LWE/Defs`, `Lattice/LWE/Assumption` (Definition 2), `Lattice/RLWE/Defs`, `Lattice/RLWE/Assumption` (Definition 4), `Lattice/Encoding` (§3.1 `E.Dec`) |
+| FV12 | `Common/Centered`, `Common/Rounding`, `Common/NegacyclicRing`, `Common/NegacyclicMul` (§2.1), `Lattice/Encoding`, `Lattice/LPR/*` (§3.2 `LPR.ES`, Lemma 1, semantic security), `Lattice/RLWE/Assumption` (Definition 1) |
 | DM15, CGGI20 | used by the TFHE/FHEW formalization (`Schemes/TFHE`) |
