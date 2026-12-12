@@ -58,4 +58,4 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | HK20 | `Common/Approx/Interpolation` (§4.1 Theorem 1 via generalized Rolle, Eq. 3 bound for `cos 2πt`), `Common/Approx/CosDoubleAngle` (§4.3 double angle, worst-case error `e ↦ 2e(2+e)`), `Schemes/CKKS/Bootstrapping/EvalModCos` (§4 EvalMod; node bound on `w` not yet) |
 | BMTH21 | `Common/Approx/ChebyshevSplit` (§3 Alg. 1 step 5: `p = q·T_n + r` with explicit `q, r`), `Schemes/CKKS/Bootstrapping/EvalRecurse` (§3.2 Alg. 2: value correctness, exact scales) |
 | BTH22 | `Schemes/CKKS/Bootstrapping/EncapsulatedModRaise` (§3.2 Alg. 1, `I` bounded by sparse `h̃`; key switching abstract) |
-| LLKKNK22 | stored; no modules yet |
+| LLKKNK22 | `Common/Approx/VarianceMin` (§4.4 Eq. 3–4 Theorem 1, §5.1 Theorem 2; finitely supported `Pr_T`, `w_i > 0`), `Schemes/CKKS/Bootstrapping/EvalModVarMin` (`f_mod`, Chebyshev basis) |

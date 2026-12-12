@@ -98,6 +98,8 @@ import FheSchemes.Schemes.CKKS.Bootstrapping.EvalModCos
 import FheSchemes.Common.Approx.ChebyshevSplit
 import FheSchemes.Schemes.CKKS.Bootstrapping.EvalRecurse
 import FheSchemes.Schemes.CKKS.Bootstrapping.EncapsulatedModRaise
+import FheSchemes.Common.Approx.VarianceMin
+import FheSchemes.Schemes.CKKS.Bootstrapping.EvalModVarMin
 import FheSchemes.Schemes.CKKS.Security
 import FheSchemes.Schemes.CKKS.ReducedError
 import FheSchemes.Lattice.ModSwitch.Ring
