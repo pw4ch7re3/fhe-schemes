@@ -24,4 +24,6 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | LPR10 | `Lattice/RLWE/Defs` (Definition 3.1, original ring-LWE; we use the simplified form) |
 | BGV12 | `Common/Centered`, `Common/NegacyclicRing` (§2), `Lattice/LWE/Defs` (Definition 2), `Lattice/RLWE/Defs` (Definition 4), `Lattice/Encoding` (§3.1 `E.Dec`) |
 | FV12 | `Common/Centered`, `Common/Rounding`, `Common/NegacyclicRing` (§2.1), `Lattice/Encoding` (§3.2 `LPR.ES`, Lemma 1) |
-| DM15, CGGI20 | used by the TFHE/FHEW formalization (`Schemes/TFHE`) |
+| CGGI20 | `Common/Torus` (§2 Notations, §2.2), `Common/NegacyclicPoly` (§2, Def. 2.4, §4.2 antiperiodic indexes), `Common/Gadget` (Algorithm 1, Lemma 3.7, Algorithm 2), `Schemes/TFHE/*`: TLWE (Def. 2.5, 3.1–3.4, Fact 3.5, 3.10), TGSW (Def. 3.6, 3.8), ExternalProduct (Def. 3.12, Thm 3.13), CMux (Lemma 3.16), BlindRotate (Algorithm 4, Thm 4.3), Canonical (Algorithm 1, Lemma 3.7), SampleExtract (§4.2), KeySwitch (Algorithm 2, Thm 4.1, Remark 2), Bootstrapping/* (Algorithms 9–10, eq. (2), Thm 6.2–6.3) |
+| DM15 | `Schemes/TFHE/Bootstrapping/GateBootstrapping` (remark: §4 Definition 1, Algorithm 1, Theorem 8, the FHEW refresh that TFHE's Algorithm 9 revisits); DM15's Ring-GSW accumulator (§5) is not yet formalized |
+| BGV12 | also `Common/Gadget` (§3.2 BitDecomp / Powersof2, Lemma 2, generalised to base B) |

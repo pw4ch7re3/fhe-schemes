@@ -49,6 +49,35 @@ graph TD
   EncCorr --> RLWECorr
 ```
 
+### TFHE (`Schemes/TFHE`, [CGGI20])
+
+The TFHE files are split by topic (one paper construction per file, each file holding the
+definition, the algorithm and its theorem), so the import graph follows the paper's proof order:
+
+```mermaid
+graph TD
+  Torus["Common/Torus<br/>T = ℝ/ℤ, roundScale"] --> Gadget["Common/Gadget<br/>digits, torusDecomp (Alg 1, Lem 3.7)"]
+  NegPoly["Common/NegacyclicPoly<br/>T_N[X] as ℤ[X]-module, X^m, ‖r·v‖ ≤ ‖r‖₁‖v‖"]
+  TLWE["TFHE/TLWE<br/>phase, IsSample (Def 3.2–3.4, Fact 3.10)"] --> TGSW["TFHE/TGSW<br/>Dec (Def 3.6), IsTGSW (Def 3.8)"]
+  TGSW --> Ext["TFHE/ExternalProduct<br/>Def 3.12, Thm 3.13"] --> CMux["TFHE/CMux<br/>Lemma 3.16"] --> BR["TFHE/BlindRotate<br/>Alg 4, Thm 4.3"]
+  BR --> Can["TFHE/Canonical<br/>T_N[X] instance, Lemma 3.7"]
+  NegPoly --> Can
+  Gadget --> Can
+  Can --> SE["TFHE/SampleExtract<br/>§4.2"]
+  TLWE --> KS["TFHE/KeySwitch<br/>Alg 2, Thm 4.1"]
+  Gadget --> KS
+  TLWE --> Rnd["Bootstrapping/Rounding<br/>eq. (2)"]
+  Torus --> Rnd
+  Can --> TV["Bootstrapping/TestVector<br/>Alg 9 line 3"]
+  SE --> GB["Bootstrapping/GateBootstrapping<br/>Alg 9–10, Thm 6.2–6.3"]
+  KS --> GB
+  Rnd --> GB
+  TV --> GB
+```
+
+Worst-case (`‖Err‖∞`) statements only: `IsSample s c μ η` means `‖φ_s(c) - μ‖∞ ≤ η`. The
+average-case (variance) corollaries and the independence heuristic are not formalized.
+
 ## Modelling conventions
 
 * Randomized algorithms take their random coins as explicit arguments; correctness
