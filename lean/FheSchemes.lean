@@ -64,6 +64,9 @@ import FheSchemes.Common.Probability.Subgaussian
 import FheSchemes.Common.Probability.FiniteDivergence
 import FheSchemes.Common.Probability.BitSecurityDivergence
 import FheSchemes.Common.Probability.DiscreteGaussianKL
+import FheSchemes.Common.RNS
+import FheSchemes.Lattice.RNS.ModSwitch
+import FheSchemes.Lattice.RNS.Rescale
 import FheSchemes.Common.CanonicalEmbedding
 import FheSchemes.Lattice.GLWE.Defs
 import FheSchemes.Lattice.GLWE.Assumption
