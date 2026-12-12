@@ -75,6 +75,10 @@ graph TD
   Negacyclic --> DecompDefs["Lattice/Decomp/Defs<br/>BitDecomp, Powersof2 (base B)"]
   DecompDefs --> DecompCorr["Lattice/Decomp/Correctness<br/>BGV12 Lemma 2, ‖u_j‖∞ ≤ B-1"]
   NegMul --> DecompCorr
+  DecompCorr --> DecompVec["Lattice/Decomp/Vec<br/>[GSW13] §1.3.3 BitDecomp⁻¹, Flatten on ℤ_q^k"]
+  DecompVec --> GSWDefs["GSW/Defs<br/>[GSW13] §3.1 s = (1, −t), v = Powersof2(s)"]
+  GSWDefs --> GSWAlg["GSW/Algorithms<br/>[GSW13] §3.1, §3.3 Enc, Dec, MultConst, Add, Mult, NAND"]
+  GSWAlg --> GSWCorr["GSW/Correctness<br/>[GSW13] §3.3–3.4 errors, NAND circuits"]
   Event --> Subg["Common/Probability/Subgaussian<br/>BIPPS22 Def 1, tails"]
   NegMul --> Can["Common/CanonicalEmbedding<br/>LPR10 §2.3.2, ‖xy‖can ≤ ‖x‖can‖y‖can"]
   RLWEDefs --> GLWEDefs["Lattice/GLWE/Defs<br/>BGV12 Def 5"] --> GLWEAssum["Lattice/GLWE/Assumption<br/>RLWE = GLWE(k=1)"]

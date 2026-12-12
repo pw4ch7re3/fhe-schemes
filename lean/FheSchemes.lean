@@ -28,6 +28,10 @@ import FheSchemes.Lattice.Regev.DecryptionFailure
 import FheSchemes.Lattice.LPR.DecryptionFailure
 import FheSchemes.Lattice.Decomp.Defs
 import FheSchemes.Lattice.Decomp.Correctness
+import FheSchemes.Lattice.Decomp.Vec
+import FheSchemes.Schemes.GSW.Defs
+import FheSchemes.Schemes.GSW.Algorithms
+import FheSchemes.Schemes.GSW.Correctness
 import FheSchemes.Common.Torus
 import FheSchemes.Common.NegacyclicPoly
 import FheSchemes.Common.NegacyclicAut

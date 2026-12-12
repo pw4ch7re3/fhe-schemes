@@ -21,6 +21,7 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | LMKCDEY23 | Y. Lee, D. Micciancio, A. Kim, R. Choi, M. Deryabin, J. Eom, D. Yoo | Efficient FHEW Bootstrapping with Small Evaluation Keys, and Applications to Threshold Homomorphic Encryption | EUROCRYPT 2023 | IACR ePrint 2022/198 (version of June 10, 2023) |
 | CLOT21 | I. Chillotti, D. Ligier, J.-B. Orfila, S. Tap | Improved Programmable Bootstrapping with Larger Precision and Efficient Arithmetic Circuits for TFHE | ASIACRYPT 2021 | IACR ePrint 2021/729 (version of November 2021) |
 | CKKS17 | J. H. Cheon, A. Kim, M. Kim, Y. Song | Homomorphic Encryption for Arithmetic of Approximate Numbers | ASIACRYPT 2017 | IACR ePrint 2016/421 |
+| GSW13 | C. Gentry, A. Sahai, B. Waters | Homomorphic Encryption from Learning with Errors: Conceptually-Simpler, Asymptotically-Faster, Attribute-Based | CRYPTO 2013 | IACR ePrint 2013/340 |
 
 ## Where each paper is used
 
@@ -39,3 +40,4 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CJP21 | `Schemes/TFHE/RingSecurity` (§3.2 discretized torus), `Schemes/TFHE/Bootstrapping/Programmable` (§4.1–4.2 look-up table test polynomial, Appendix B.1–B.3, Remark 1; see the module remark on the window around `m = 0`) |
 | CLOT21 | `Schemes/TFHE/Bootstrapping/GeneralizedPBS` (§3.2, Algorithm 3, PTModSwitch, Theorem 4; §2 footnote 1 and §4.3 redundant LUT; Algorithm 6, Theorem 7; see the module remark on `κ ≤ −2`), `Schemes/TFHE/Bootstrapping/WoP` (§4.1–4.2, Algorithms 4–5, Theorems 5–6; LWE multiplication / Theorem 3 as an interface), `Schemes/TFHE/Bootstrapping/LWEMultTensor` (§3.1, Algorithm 1 with `N = 1`, Theorem 1 worst case), `Schemes/TFHE/Bootstrapping/LWEMultPacked` (§2 PackingKS, Theorem 2; §3.1, Algorithm 1 for general `(k, N)`, Algorithm 2, Theorems 1 and 3 worst case; Algorithm 4 Remark 2 key choice) |
 | CKKS17 | `Common/CanonicalEmbedding` (§2.2 canonical embedding norm and its first two properties) |
+| GSW13 | `Lattice/Decomp/Vec` (§1.3.3, §2.3 BitDecomp, BitDecomp⁻¹, Flatten, Powersof2 in base `B`), `Schemes/GSW/{Defs, Algorithms, Correctness}` (§3.1 basic scheme and Dec, see the module remark on the wrap-around in Dec; §3.3 MultConst, Add, Mult, NAND, Circuits; §3.4 depth-`L` bound) |
