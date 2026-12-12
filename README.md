@@ -111,6 +111,8 @@ graph TD
   SGP["Common/Probability/SubgaussianProcess"] --> BRN
   NMC["Common/NegacyclicMulCoeff"] --> BRN
   SEC --> CIRC["TFHE/CircularSecurity<br/>CPA with public keys ≤ 2 circ + 2 LWE"]
+  GLWEAssum --> RSEC["TFHE/RingSecurity<br/>[CGGI20] Def 3.1, 3.8: TRLWE/TGSW CPA ≤ 2 GLWE adv"]
+  SEC --> RSEC
   LWEA["Lattice/LWE/Assumption"] --> SEC["TFHE/Security<br/>[CGGI20] §2: TLWE CPA ≤ 2 LWE adv"]
   GB --> PBS["Bootstrapping/Programmable<br/>[CJP21] §4.2: programmable bootstrapping (LUT)"]
   KS --> GB
