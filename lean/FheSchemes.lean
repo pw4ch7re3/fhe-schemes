@@ -24,3 +24,8 @@ import FheSchemes.Schemes.TFHE.KeySwitch
 import FheSchemes.Schemes.TFHE.Bootstrapping.Rounding
 import FheSchemes.Schemes.TFHE.Bootstrapping.TestVector
 import FheSchemes.Schemes.TFHE.Bootstrapping.GateBootstrapping
+import FheSchemes.Schemes.TFHE.Variants.GINX
+import FheSchemes.Schemes.TFHE.Variants.AP
+import FheSchemes.Schemes.TFHE.Variants.RingKeySwitch
+import FheSchemes.Schemes.TFHE.Variants.LMKCDEY
+import FheSchemes.Schemes.TFHE.Variants.FINAL

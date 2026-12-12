@@ -34,6 +34,13 @@ structure MonoAction (R M : Type*) [CommRing R] [SeminormedAddCommGroup M] [Modu
   mono_zero_smul : ∀ v : M, mono 0 • v = v
   norm_mono_smul_le : ∀ a (v : M), ‖mono a • v‖ ≤ ‖v‖
 
+theorem MonoAction.norm_mono_sub_one_smul_le (X : MonoAction R M) (m : ℤ) (v : M) :
+    ‖(X.mono m - 1) • v‖ ≤ 2 * ‖v‖ := by
+  rw [sub_smul, one_smul]
+  calc ‖X.mono m • v - v‖ ≤ ‖X.mono m • v‖ + ‖v‖ := norm_sub_le _ _
+    _ ≤ ‖v‖ + ‖v‖ := add_le_add (X.norm_mono_smul_le _ _) le_rfl
+    _ = 2 * ‖v‖ := by ring
+
 /-- **Algorithm.** [CGGI20, Algorithm 4] (BlindRotate). -/
 def blindRotate (X : MonoAction R M) (D : GadgetDecomp R M k ℓ g) {p : ℕ}
     (c : Fin (k + 1) → M) (a : Fin p → ℤ) (b : ℤ) (C : Fin p → TGSWSample M k ℓ) :

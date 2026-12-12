@@ -36,6 +36,27 @@ theorem phase_extProd (D : GadgetDecomp R M k ℓ g) (s : Fin k → R) (A : TGSW
   refine Finset.sum_congr rfl fun r _ => ?_
   rw [map_smul, smul_comm]
 
+/-- **Theorem.** The TGSW-error term in `phase_extProd` is at most `(k+1) ℓ κ η_A`
+(first estimate in the proof of [CGGI20, Theorem 3.13]). -/
+theorem norm_sum_dec_smul_err_le (D : GadgetDecomp R M k ℓ g) {s : Fin k → R}
+    {A : TGSWSample M k ℓ} {μA : R} {ηA : ℝ} (hA : IsTGSW s g A μA ηA) (b : Fin (k + 1) → M) :
+    ‖∑ r, D.dec b r • phase s (A r - μA • gadgetRow g r)‖ ≤ (k + 1) * ℓ * D.κ * ηA := by
+  refine (norm_sum_le _ _).trans ?_
+  calc ∑ r, ‖D.dec b r • phase s (A r - μA • gadgetRow g r)‖
+      ≤ ∑ _r : Fin (k + 1) × Fin ℓ, D.κ * ηA := Finset.sum_le_sum fun r _ => by
+        refine (D.norm_dec_smul_le _ _ _).trans ?_
+        have := hA r; unfold IsSample at this; rw [sub_zero] at this
+        exact mul_le_mul_of_nonneg_left this D.κ_nonneg
+    _ = (k + 1) * ℓ * D.κ * ηA := by simp; ring
+
+/-- **Theorem.** The decomposition-error term in `phase_extProd` is at most `(1 + k κs) ε`
+(second estimate in the proof of [CGGI20, Theorem 3.13], via Fact 3.10). -/
+theorem norm_phase_dec_sub_le (D : GadgetDecomp R M k ℓ g) {s : Fin k → R} {κs : ℝ}
+    (hκs : 0 ≤ κs) (hs : ∀ i (m : M), ‖s i • m‖ ≤ κs * ‖m‖) (b : Fin (k + 1) → M) :
+    ‖phase s ((∑ r, D.dec b r • gadgetRow g r) - b)‖ ≤ (1 + k * κs) * D.ε :=
+  (norm_phase_le s hκs hs _).trans
+    (mul_le_mul_of_nonneg_left (D.norm_sum_sub_le b) (by positivity))
+
 /-- **Theorem.** [CGGI20, Theorem 3.13] (worst-case external product). Let `A` be a TGSW sample of `μ_A` with
 error `≤ η_A`, `b` a TLWE sample of `μ_b` with error `≤ η_b`, `μ_A` acting with operator norm
 `≤ L` (`L = ‖μ_A‖₁`) and the key components with operator norm `≤ κs` (`κs = N` for binary

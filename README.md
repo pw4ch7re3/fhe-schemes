@@ -78,6 +78,25 @@ graph TD
 Worst-case (`‖Err‖∞`) statements only: `IsSample s c μ η` means `‖φ_s(c) - μ‖∞ ≤ η`. The
 average-case (variance) corollaries and the independence heuristic are not formalized.
 
+#### Follow-up blind rotations (`Schemes/TFHE/Variants`)
+
+Later papers improve the blind rotation; they are separate modules on the same abstract
+layer (`IsSample`, `IsTGSW`, `extProd`, `MonoAction`), so CGGI20 stays the base:
+
+```mermaid
+graph TD
+  BR["TFHE/BlindRotate<br/>MonoAction"] --> GINX["Variants/GINX<br/>[MP21] Fig 4: subset-sum / ternary keys"]
+  Ext["TFHE/ExternalProduct"] --> GINX
+  BR --> AP["Variants/AP<br/>[MP21] Fig 3: FHEW/AP, base-B_r digits"]
+  Gadget["Common/Gadget"] --> AP
+  BR --> RKS["Variants/RingKeySwitch<br/>[LMKCDEY23] §2.1: g⁻¹, BV key switch, Auto_t"]
+  RKS --> LMK["Variants/LMKCDEY<br/>[LMKCDEY23] Alg 3: automorphism blind rotation"]
+  RKS --> FINAL["Variants/FINAL<br/>[BIPPS22] §4–5: NTRU accumulator, ternary CMux"]
+```
+
+The papers analyse these algorithms through variances; every bound in `Variants/` is a
+worst-case counterpart that we derived, and the module docstrings say so.
+
 ## Modelling conventions
 
 * Randomized algorithms take their random coins as explicit arguments; correctness

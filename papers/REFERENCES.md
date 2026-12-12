@@ -15,6 +15,9 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | FV12 | J. Fan, F. Vercauteren | Somewhat Practical Fully Homomorphic Encryption | IACR ePrint 2012/144 | IACR ePrint 2012/144 |
 | DM15 | L. Ducas, D. Micciancio | FHEW: Bootstrapping Homomorphic Encryption in less than a second | EUROCRYPT 2015 | IACR ePrint 2014/816 |
 | CGGI20 | I. Chillotti, N. Gama, M. Georgieva, M. Izabachène | TFHE: Fast Fully Homomorphic Encryption over the Torus | J. Cryptology 33, 2020 | IACR ePrint 2018/421 |
+| MP21 | D. Micciancio, Y. Polyakov | Bootstrapping in FHEW-like Cryptosystems | WAHC 2021 | IACR ePrint 2020/086 (version of April 18, 2024) |
+| BIPPS22 | C. Bonte, I. Iliashenko, J. Park, H. V. L. Pereira, N. P. Smart | FINAL: Faster FHE instantiated with NTRU and LWE | ASIACRYPT 2022 | IACR ePrint 2022/074 |
+| LMKCDEY23 | Y. Lee, D. Micciancio, A. Kim, R. Choi, M. Deryabin, J. Eom, D. Yoo | Efficient FHEW Bootstrapping with Small Evaluation Keys, and Applications to Threshold Homomorphic Encryption | EUROCRYPT 2023 | IACR ePrint 2022/198 (version of June 10, 2023) |
 
 ## Where each paper is used
 
@@ -27,3 +30,6 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CGGI20 | `Common/Torus` (§2 Notations, §2.2), `Common/NegacyclicPoly` (§2, Def. 2.4, §4.2 antiperiodic indexes), `Common/Gadget` (Algorithm 1, Lemma 3.7, Algorithm 2), `Schemes/TFHE/*`: TLWE (Def. 2.5, 3.1–3.4, Fact 3.5, 3.10), TGSW (Def. 3.6, 3.8), ExternalProduct (Def. 3.12, Thm 3.13), CMux (Lemma 3.16), BlindRotate (Algorithm 4, Thm 4.3), Canonical (Algorithm 1, Lemma 3.7), SampleExtract (§4.2), KeySwitch (Algorithm 2, Thm 4.1, Remark 2), Bootstrapping/* (Algorithms 9–10, eq. (2), Thm 6.2–6.3) |
 | DM15 | `Schemes/TFHE/Bootstrapping/GateBootstrapping` (remark: §4 Definition 1, Algorithm 1, Theorem 8, the FHEW refresh that TFHE's Algorithm 9 revisits); DM15's Ring-GSW accumulator (§5) is not yet formalized |
 | BGV12 | also `Common/Gadget` (§3.2 BitDecomp / Powersof2, Lemma 2, generalised to base B) |
+| MP21 | `Schemes/TFHE/Variants/GINX` (§3.1, Figures 1, 2, 4: subset-sum keys, ternary `U = {1, −1}`), `Schemes/TFHE/Variants/AP` (§3.1, Figures 1–3) |
+| LMKCDEY23 | `Schemes/TFHE/Variants/RingKeySwitch` (§2.1: BV key switching, automorphisms `Auto_t`), `Schemes/TFHE/Variants/LMKCDEY` (§3.1, Algorithm 3 with window `w = 1`); Algorithms 4–7 (even `α_i`) not yet formalized |
+| BIPPS22 | `Schemes/TFHE/Variants/FINAL` (§2.3 decomposition, §4.1–4.3 NGS, Lemma 4, §5 ternary CMux eq. (1), Algorithm 2 lines 2–6); matrix NTRU (§3), modulus/key switching (§4.4–4.5) not yet formalized |
