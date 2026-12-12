@@ -3,6 +3,7 @@ Copyright (c) 2026. Released under the MIT license (see LICENSE).
 -/
 import FheSchemes.Lattice.LPR.Correctness
 import FheSchemes.Common.Probability.Event
+import FheSchemes.Common.Probability.Subgaussian
 
 /-!
 # Decryption failure probability of `LPR.ES` for `B`-bounded errors
@@ -58,5 +59,17 @@ theorem prob_decrypt_ne_le [Fact (1 < q)] [NeZero q] [NeZero t] (χ : PMF (Fin N
   refine (prob_pure_of_not_mem ?_).le
   simp only [Set.mem_ofPred_eq, not_not]
   exact decrypt_encrypt (good s hs) (good e he) (good u hu) (good e₁ he₁) (good e₂ he₂) hq a m
+
+/-- **Theorem** (decryption failure for subgaussian errors). If every coefficient of `x ← χ`
+is `α`-subgaussian ([BIPPS22, Definition 1]), decryption errs with probability at most
+`10N·exp(-(B+1)²/(2α²))` (five samples, `N` coefficients each, two tails). -/
+theorem prob_decrypt_ne_le_of_subgaussian [Fact (1 < q)] [NeZero q] [NeZero t]
+    (χ : PMF (Fin N → ℤ)) (AD : PMF (Rq q N)) (m : Fin N → ZMod t) {B : ℤ} (hB : 0 ≤ B)
+    {α : ℝ} (hα : 0 < α) (hχ : ∀ i, IsSubgaussian α (χ.map fun x => x i))
+    (hq : 2 * ((t : ℤ) * (2 * N * B ^ 2 + B) + scaleRem q t * (t / 2 : ℕ)) < q) :
+    prob (decExp t χ AD m) {x | x ≠ m}
+      ≤ 10 * N * Real.exp (-(((B : ℝ) + 1) ^ 2 / (2 * α ^ 2))) := by
+  have h := prob_decrypt_ne_le χ AD m (prob_unbounded_le hχ hα hB) hq
+  linarith
 
 end FheSchemes.LPR

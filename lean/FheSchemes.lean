@@ -88,3 +88,4 @@ import FheSchemes.Schemes.CKKS.Encoding
 import FheSchemes.Common.Crypto.HE
 import FheSchemes.Schemes.CKKS.Security
 import FheSchemes.Schemes.CKKS.ReducedError
+import FheSchemes.Lattice.ModSwitch.Ring
