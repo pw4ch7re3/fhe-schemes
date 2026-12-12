@@ -69,3 +69,4 @@ import FheSchemes.Common.CanonicalEmbeddingInverse
 import FheSchemes.Schemes.CKKS.Encoding
 import FheSchemes.Common.Crypto.HE
 import FheSchemes.Schemes.CKKS.Security
+import FheSchemes.Schemes.CKKS.ReducedError
