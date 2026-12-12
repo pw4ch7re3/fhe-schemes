@@ -64,6 +64,7 @@ import FheSchemes.Common.Probability.Subgaussian
 import FheSchemes.Common.Probability.FiniteDivergence
 import FheSchemes.Common.Probability.BitSecurityDivergence
 import FheSchemes.Common.Probability.DiscreteGaussianKL
+import FheSchemes.Common.Probability.DiscreteGaussianKLn
 import FheSchemes.Common.Probability.AbortingDistinguisher
 import FheSchemes.Common.Probability.AdaptiveTranscript
 import FheSchemes.Common.Probability.Pinsker
