@@ -87,6 +87,10 @@ import FheSchemes.Common.CanonicalEmbeddingInverse
 import FheSchemes.Schemes.CKKS.Encoding
 import FheSchemes.Common.Crypto.HE
 import FheSchemes.Common.Crypto.HEDecMech
+import FheSchemes.Common.Approx.ExpTaylor
+import FheSchemes.Common.Approx.DoubleAngle
+import FheSchemes.Common.Approx.SineApprox
+import FheSchemes.Schemes.CKKS.Bootstrapping.EvalMod
 import FheSchemes.Schemes.CKKS.Security
 import FheSchemes.Schemes.CKKS.ReducedError
 import FheSchemes.Lattice.ModSwitch.Ring

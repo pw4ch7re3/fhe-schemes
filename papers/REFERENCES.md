@@ -24,6 +24,11 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | LMSS22 | B. Li, D. Micciancio, M. Schultz, J. Sorrell | Securing Approximate Homomorphic Encryption Using Differential Privacy | CRYPTO 2022 | IACR ePrint 2022/816 |
 | MW17 | D. Micciancio, M. Walter | Gaussian Sampling over the Integers: Efficient, Generic, Constant-Time | CRYPTO 2017 | IACR ePrint 2017/259 |
 | MW18 | D. Micciancio, M. Walter | On the Bit Security of Cryptographic Primitives | EUROCRYPT 2018 | IACR ePrint 2018/077 |
+| CHKKS18 | J. H. Cheon, K. Han, A. Kim, M. Kim, Y. Song | Bootstrapping for Approximate Homomorphic Encryption | EUROCRYPT 2018 | IACR ePrint 2018/153 |
+| HK20 | K. Han, D. Ki | Better Bootstrapping for Approximate Homomorphic Encryption | CT-RSA 2020 | IACR ePrint 2019/688 |
+| LLKKNK22 | Y. Lee, J.-W. Lee, Y.-S. Kim, Y. Kim, J.-S. No, H. Kang | High-Precision Bootstrapping for Approximate Homomorphic Encryption by Error Variance Minimization | EUROCRYPT 2022 | IACR ePrint 2020/1549 |
+| BMTH21 | J.-P. Bossuat, C. Mouchet, J. Troncoso-Pastoriza, J.-P. Hubaux | Efficient Bootstrapping for Approximate Homomorphic Encryption with Non-Sparse Keys | EUROCRYPT 2021 | IACR ePrint 2020/1203 |
+| BTH22 | J.-P. Bossuat, J. R. Troncoso-Pastoriza, J.-P. Hubaux | Bootstrapping for Approximate Homomorphic Encryption with Negligible Failure-Probability by Using Sparse-Secret Encapsulation | ACNS 2022 | IACR ePrint 2022/024 |
 | DM15 | L. Ducas, D. Micciancio | FHEW: Bootstrapping Homomorphic Encryption in less than a second | EUROCRYPT 2015 | IACR ePrint 2014/816 |
 | CGGI20 | I. Chillotti, N. Gama, M. Georgieva, M. Izabachène | TFHE: Fast Fully Homomorphic Encryption over the Torus | J. Cryptology 33, 2020 | IACR ePrint 2018/421 |
 | BIPPS22 | C. Bonte, I. Iliashenko, J. Park, H. V. L. Pereira, N. P. Smart | FINAL: Faster FHE instantiated with NTRU and LWE | ASIACRYPT 2022 | IACR ePrint 2022/074 |
@@ -49,3 +54,5 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | MW18 | `Common/Probability/AbortingDistinguisher` (Definitions 9, 10: `α`, `β`, `δ`, `adv = αδ²`), `Common/Probability/DecisionBitSecurity` (Corollary 2, Theorem 8 for `δ = √(D/2)`; restart game replaced by a conditional-KL bound) |
 | MW17 | `Common/Probability/AdaptiveTranscript` (Lemma 3.2 + KL sub-additivity), `Common/Probability/Pinsker` (pythagorean property of `√(D/2)`, cited in §3), `Common/Probability/BitSecurityTransfer` (Lemma 3.3 for `δ = √(D/2)`) |
 | CHKKS19 | `Common/RNS` (q̂_j, CRT lift `[·]_q`→ℤ with absolute value ≤ ℓQ/2, §2.2 Lemma 1 style `Conv`), `Lattice/RNS/ModSwitch` (§2.2 ModUp/ModDown), `Lattice/RNS/Rescale` (§4 RS = App. A rescaling, error ≤ 1/2) |
+| CHKKS18 | `Common/Approx/SineApprox` (§3.1), `Common/Approx/ExpTaylor` (§3.2 Taylor remainder), `Common/Approx/DoubleAngle` (§3.2 squaring, exact error `(1+e)^{2^r} − 1`), `Schemes/CKKS/Bootstrapping/EvalMod` (§3.2 algorithm, §3.1–3.2 accuracy) |
+| HK20, LLKKNK22, BMTH21, BTH22 | stored for CKKS bootstrapping (EvalMod and sparse-secret variants); no modules yet |
