@@ -111,6 +111,8 @@ graph TD
   CS["Common/CarrySave<br/>three-for-two adder, degree"]
   DGHVDefs --> DGHVRed["Schemes/DGHV/Security/Reduction<br/>Thm 4.2: Learn-LSB bit, binary GCD noise, recover p"]
   Rounding --> DGHVRed
+  DGHVRed --> L43["Schemes/DGHV/Security/Lemma43<br/>DGHV10 Lemma 4.3 (fixed pk, precise)"]
+  SD --> L43
 ```
 
 ## Modelling conventions

@@ -208,4 +208,39 @@ theorem tv_icoU_shift {s : ℤ} {n m R d : ℕ} [NeZero n] [NeZero m] (hs : |s| 
     (by exact_mod_cast (by omega : n + 2 * R - n + (n + 2 * R - m) ≤ 4 * R + d))
     (by exact_mod_cast (by omega : m ≤ n + 2 * R))
 
+/-- Translating `[a, a+n)` by `t`: distance `≤ 4|t|/n`. -/
+theorem tv_icoU_translate (a t : ℤ) (n : ℕ) [NeZero n] :
+    tv (icoU (a + t) n) (icoU a n) ≤ ((4 * t.natAbs : ℕ) : ENNReal) / n := by
+  haveI : NeZero (n + 2 * t.natAbs) := ⟨by have := NeZero.ne n; omega⟩
+  have ht : ((t.natAbs : ℕ) : ℤ) = |t| := Int.natCast_natAbs t
+  have h1 := abs_nonneg t
+  have h2 := le_abs_self t
+  have h3 := neg_abs_le t
+  refine (tv_icoU_le (c := a - t.natAbs) (k := n + 2 * t.natAbs) (by omega) (by push_cast; omega)
+    (by omega) (by push_cast; omega)).trans ?_
+  exact ENNReal.div_le_div
+    (by exact_mod_cast (by omega : n + 2 * t.natAbs - n + (n + 2 * t.natAbs - n) ≤ 4 * t.natAbs))
+    (by exact_mod_cast (by omega : n ≤ n + 2 * t.natAbs))
+
+/-- Shifting a sample by `t` is a translation of the interval. -/
+theorem icoU_map_add (a t : ℤ) (n : ℕ) [NeZero n] :
+    (icoU a n).map (· + t) = icoU (a + t) n := by
+  rw [icoU, icoU, map_comp]; congr 1; funext i; simp only [Function.comp_apply]; ring
+
+/-- `U_{ℤ_Q}` read through `val` is `U_{[0, Q)}`. -/
+theorem uniform_zmod_map_val (Q : ℕ) [NeZero Q] :
+    (uniform (ZMod Q)).map (fun z => ((z.val : ℕ) : ℤ)) = icoU 0 Q := by
+  rw [← uniform_map_equiv (ZMod.finEquiv Q).toEquiv, map_comp, icoU]
+  congr 1; funext i
+  simp only [Function.comp_apply, RingEquiv.toEquiv_eq_coe, EquivLike.coe_coe, zero_add]
+  congr 1
+  obtain ⟨k, rfl⟩ : ∃ k, Q = k + 1 := ⟨Q - 1, by have := NeZero.ne Q; omega⟩
+  rfl
+
+/-- Post-composing with a bijection of a uniform target: `d(P∘e, U) = d(P, U)`-bound. -/
+theorem tv_map_equiv_uniform [Fintype β] [Nonempty β] (P : PMF β) (e : β ≃ β) :
+    tv (P.map e) (uniform β) ≤ tv P (uniform β) := by
+  conv_lhs => rw [← uniform_map_equiv e]
+  exact tv_map _ _ _
+
 end FheSchemes
