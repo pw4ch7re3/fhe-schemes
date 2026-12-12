@@ -65,6 +65,10 @@ import FheSchemes.Common.Probability.FiniteDivergence
 import FheSchemes.Common.Probability.BitSecurityDivergence
 import FheSchemes.Common.Probability.DiscreteGaussianKL
 import FheSchemes.Common.Probability.AbortingDistinguisher
+import FheSchemes.Common.Probability.AdaptiveTranscript
+import FheSchemes.Common.Probability.Pinsker
+import FheSchemes.Common.Probability.BitSecurityTransfer
+import FheSchemes.Common.Probability.DecisionBitSecurity
 import FheSchemes.Common.RNS
 import FheSchemes.Lattice.RNS.ModSwitch
 import FheSchemes.Lattice.RNS.Rescale
