@@ -23,11 +23,6 @@ open NegacyclicRing
 variable {q N t : ℕ} [NeZero N] [NeZero q] [Fact (1 < q)]
 
 omit [NeZero q] in
-lemma coeff_ofIntCoeffs (e : Fin N → ℤ) (i : Fin N) :
-    coeff (ofIntCoeffs (q := q) e) i = (e i : ZMod q) := by
-  rw [ofIntCoeffs, coeff_ofCoeffs]
-
-omit [NeZero q] in
 lemma coeff_encodeMSBPoly (m : Fin N → ZMod t) (i : Fin N) :
     coeff (encodeMSBPoly (q := q) t m) i = encodeMSB q t (m i) := by
   rw [encodeMSBPoly, coeff_ofCoeffs]

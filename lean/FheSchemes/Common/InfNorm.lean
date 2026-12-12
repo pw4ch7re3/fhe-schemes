@@ -2,6 +2,7 @@
 Copyright (c) 2026. Released under the MIT license (see LICENSE).
 -/
 import FheSchemes.Common.NegacyclicRing
+import FheSchemes.Common.NegacyclicMul
 
 /-!
 # The infinity norm on `R_q` and the expansion factor `δ_R`
@@ -13,8 +14,8 @@ as `δ_R = sup {‖a·b‖ / (‖a‖·‖b‖)}`.
 
 ## Main results
 
-* `NegacyclicRing.ofCoeffs_coeff`, `NegacyclicRing.ext_coeff` : an element is determined by
-  its `N` coefficients.
+* `NegacyclicRing.ext_coeff` : an element is determined by its `N` coefficients
+  (from `NegacyclicRing.coeff_injective`).
 * `natAbs_centered_le_natAbs` : `[x]_q` has the smallest absolute value among the integer
   lifts of `x`. Every bound below follows from it.
 * `Rq.infNorm_le_of_coeff` : to bound `‖x‖_∞`, exhibit small integer lifts of its coefficients.
@@ -35,40 +36,6 @@ namespace FheSchemes
 namespace NegacyclicRing
 
 variable {R : Type*} [CommRing R] {N : ℕ} [NeZero N]
-
-omit [NeZero N] in
-private lemma natDegree_negacyclicPoly' [Nontrivial R] : (negacyclicPoly R N).natDegree = N :=
-  natDegree_X_pow_add_C
-
-/-- Every element is the `ofCoeffs` of its coefficients. -/
-theorem ofCoeffs_coeff [Nontrivial R] (x : NegacyclicRing R N) : ofCoeffs (coeff x) = x := by
-  have hg := negacyclicPoly_monic R N
-  induction x using AdjoinRoot.induction_on with
-  | ih f =>
-    set p := f %ₘ negacyclicPoly R N with hp
-    have hg1 : negacyclicPoly R N ≠ 1 := by
-      intro h
-      have := congrArg natDegree h
-      rw [natDegree_negacyclicPoly', natDegree_one] at this
-      exact NeZero.ne N this
-    have hdeg : p.natDegree < N := by
-      have := natDegree_modByMonic_lt f hg hg1
-      rwa [natDegree_negacyclicPoly'] at this
-    have hx : AdjoinRoot.mk (negacyclicPoly R N) p = AdjoinRoot.mk _ f := by
-      rw [AdjoinRoot.mk_eq_mk]
-      have := modByMonic_add_div f (negacyclicPoly R N)
-      exact ⟨-(f /ₘ negacyclicPoly R N), by rw [hp]; linear_combination this⟩
-    rw [← hx, ofCoeffs]
-    congr 1
-    conv_rhs => rw [p.as_sum_range' N hdeg]
-    rw [← Fin.sum_univ_eq_sum_range (fun i => monomial i (p.coeff i))]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [coeff_apply, AdjoinRoot.modByMonicHom_mk,
-      (modByMonic_eq_self_iff hg).2 (degree_modByMonic_lt f hg)]
-
-/-- `coeff` is injective. -/
-theorem coeff_injective [Nontrivial R] : Function.Injective (coeff : NegacyclicRing R N → _) :=
-  fun x y h => by rw [← ofCoeffs_coeff x, ← ofCoeffs_coeff y, h]
 
 theorem ext_coeff [Nontrivial R] {x y : NegacyclicRing R N} (h : ∀ i, coeff x i = coeff y i) :
     x = y :=
@@ -140,6 +107,30 @@ lemma infNorm_natCast_mul_le [NeZero q] (c : ℕ) (a : Rq q N) :
 of `R_q` if `‖a·b‖_∞ ≤ δ·‖a‖_∞·‖b‖_∞` for all `a, b`. -/
 def ExpansionBound (q N : ℕ) [NeZero N] (δ : ℕ) : Prop :=
   ∀ a b : Rq q N, infNorm (a * b) ≤ δ * infNorm a * infNorm b
+
+/-- Every `x ∈ R_q` is `ofCoeffs` of the reductions of its centered coefficients. -/
+lemma ofCoeffs_centered [Fact (1 < q)] (x : Rq q N) :
+    ofCoeffs (fun i => ((centered (coeff x i) : ℤ) : ZMod q)) = x := by
+  simp only [centered_cast]; exact ofCoeffs_coeff x
+
+/-- **Theorem** (`δ_R = N` is an expansion factor, [KPZ21, §2]: "It is well-known that for
+`R = ℤ[X]/(X^N + 1)`, `δ_R = N`"). Proved from the negacyclic convolution bound
+`NegacyclicRing.abs_negConv_le`. -/
+theorem expansionBound_N [NeZero q] [Fact (1 < q)] : ExpansionBound q N N := by
+  intro a b
+  set x : Fin N → ℤ := fun i => centered (coeff a i)
+  set y : Fin N → ℤ := fun i => centered (coeff b i)
+  have hab : a * b = ofCoeffs (fun k => ((negConv x y k : ℤ) : ZMod q)) := by
+    conv_lhs => rw [← ofCoeffs_centered a, ← ofCoeffs_centered b]
+    rw [ofCoeffs_mul]
+    congr 1
+    exact negConv_map (Int.castRingHom (ZMod q)) x y
+  refine infNorm_le_of_coeff (fun k => negConv x y k) (fun k => by rw [hab, coeff_ofCoeffs]) ?_
+  intro k
+  have h := FheSchemes.abs_negConv_le (x := x) (y := y) (A := infNorm a) (B := infNorm b)
+    (fun i => abs_centered_coeff_le a i) (fun j => abs_centered_coeff_le b j) k
+  rw [Int.abs_eq_natAbs] at h
+  exact_mod_cast h
 
 end Rq
 
