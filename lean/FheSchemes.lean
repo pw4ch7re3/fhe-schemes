@@ -64,6 +64,7 @@ import FheSchemes.Common.Probability.Subgaussian
 import FheSchemes.Common.Probability.FiniteDivergence
 import FheSchemes.Common.Probability.BitSecurityDivergence
 import FheSchemes.Common.Probability.DiscreteGaussianKL
+import FheSchemes.Common.Probability.DiscreteGaussianKLn
 import FheSchemes.Common.Probability.AbortingDistinguisher
 import FheSchemes.Common.Probability.AdaptiveTranscript
 import FheSchemes.Common.Probability.Pinsker
@@ -105,6 +106,8 @@ import FheSchemes.Schemes.CKKS.Bootstrapping.EncapsulatedModRaiseKS
 import FheSchemes.Common.Approx.VarianceMin
 import FheSchemes.Schemes.CKKS.Bootstrapping.EvalModVarMin
 import FheSchemes.Schemes.CKKS.Bootstrapping.CoeffToSlot
+import FheSchemes.Common.Approx.ChebyshevNodes
+import FheSchemes.Schemes.CKKS.Bootstrapping.EvalModCosNodes
 import FheSchemes.Schemes.CKKS.Security
 import FheSchemes.Schemes.CKKS.ReducedError
 import FheSchemes.Lattice.ModSwitch.Ring

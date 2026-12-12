@@ -62,4 +62,12 @@ theorem abs_cosIter_sub_le (r : ℕ) {c θ e : ℝ} (h : |c - cos θ| ≤ e) :
     simp only [cosIter, cosErr]
     rwa [hθ] at h'
 
+/-- `cosErr r` is monotone on `[0, ∞)`. -/
+lemma cosErr_mono (r : ℕ) {e e' : ℝ} (he : 0 ≤ e) (hee : e ≤ e') : cosErr r e ≤ cosErr r e' := by
+  induction r generalizing e e' with
+  | zero => simpa [cosErr] using hee
+  | succ r ih =>
+    simp only [cosErr]
+    exact ih (by positivity) (by nlinarith)
+
 end FheSchemes.Approx

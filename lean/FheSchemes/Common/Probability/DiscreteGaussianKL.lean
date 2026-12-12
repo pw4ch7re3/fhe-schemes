@@ -18,8 +18,7 @@ Proof: the normalizing constants agree (integer shifts permute `ℤ`), so the lo
 
 [LMSS22, Definition 17, Lemma 6]: the Gaussian mechanism `M_t(x) = N_ℤ(x, t²/(2ρ))` is
 `ρ`-KL differentially private (Definition 14). We prove the one-dimensional case
-(`gaussianMech_kldp`); the paper's `ℤⁿ` case adds these bounds coordinatewise by sub-additivity
-of KL for independent coordinates, which is not formalized here.
+(`gaussianMech_kldp`); the paper's `ℤⁿ` case is in `DiscreteGaussianKLn`.
 -/
 
 namespace FheSchemes.DiscreteGaussian
