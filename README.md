@@ -174,6 +174,22 @@ graph TD
 The papers analyse these algorithms through variances; every bound in `Variants/` is a
 worst-case counterpart that we derived, and the module docstrings say so.
 
+#### Scheme switching (`Schemes/CHIMERA`, [BGGJ20])
+
+CHIMERA places the B/FV plaintext space inside `𝕋_N[X]` and switches with the TFHE layer's
+functional key switch and external product:
+
+```mermaid
+graph TD
+  Can["TFHE/Canonical<br/>T_N[X]"] --> ChSlots["CHIMERA/Slots<br/>§3.1 M = p⁻¹ℝ_ℤ/ℝ_ℤ, VDM slots, integer maps"]
+  ChSlots --> ChB2T["CHIMERA/BFVtoTFHE<br/>Alg 1, Prop 2"]
+  KS["TFHE/KeySwitch"] --> ChB2T
+  ChSlots --> ChT2B["CHIMERA/TFHEtoBFV<br/>Alg 2"]
+  Ext["TFHE/ExternalProduct"] --> ChT2B
+  LMP["Bootstrapping/LWEMultPacked<br/>coeP, cliftR, tensor"] --> ChMult["CHIMERA/BFVMult<br/>Def 2, Def 3, Prop 1"]
+  Ext --> ChMult
+```
+
 ## Modelling conventions
 
 * Randomized algorithms take their random coins as explicit arguments; correctness

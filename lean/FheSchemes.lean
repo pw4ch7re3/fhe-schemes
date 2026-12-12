@@ -38,6 +38,10 @@ import FheSchemes.Schemes.GSW.Bootstrapping.AP14
 import FheSchemes.Schemes.GSW.HAO15.Defs
 import FheSchemes.Schemes.GSW.HAO15.SlotSwitch
 import FheSchemes.Schemes.GSW.Bootstrapping.HAO15
+import FheSchemes.Schemes.CHIMERA.Slots
+import FheSchemes.Schemes.CHIMERA.BFVtoTFHE
+import FheSchemes.Schemes.CHIMERA.TFHEtoBFV
+import FheSchemes.Schemes.CHIMERA.BFVMult
 import FheSchemes.Common.Torus
 import FheSchemes.Common.NegacyclicPoly
 import FheSchemes.Common.NegacyclicAut
