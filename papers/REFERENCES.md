@@ -32,6 +32,9 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | DM15 | L. Ducas, D. Micciancio | FHEW: Bootstrapping Homomorphic Encryption in less than a second | EUROCRYPT 2015 | IACR ePrint 2014/816 |
 | CGGI20 | I. Chillotti, N. Gama, M. Georgieva, M. Izabachène | TFHE: Fast Fully Homomorphic Encryption over the Torus | J. Cryptology 33, 2020 | IACR ePrint 2018/421 |
 | BIPPS22 | C. Bonte, I. Iliashenko, J. Park, H. V. L. Pereira, N. P. Smart | FINAL: Faster FHE instantiated with NTRU and LWE | ASIACRYPT 2022 | IACR ePrint 2022/074 |
+| DGHV10 | M. van Dijk, C. Gentry, S. Halevi, V. Vaikuntanathan | Fully Homomorphic Encryption over the Integers | EUROCRYPT 2010 | IACR ePrint 2009/616 |
+| CMNT11 | J.-S. Coron, A. Mandal, D. Naccache, M. Tibouchi | Fully Homomorphic Encryption over the Integers with Shorter Public Keys | CRYPTO 2011 | IACR ePrint 2011/441 |
+| CNT12 | J.-S. Coron, D. Naccache, M. Tibouchi | Public Key Compression and Modulus Switching for Fully Homomorphic Encryption over the Integers | EUROCRYPT 2012 | IACR ePrint 2011/440 |
 
 ## Module map
 
@@ -43,6 +46,9 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | FV12 | `Common/Centered`, `Common/Rounding`, `Common/NegacyclicRing`, `Common/NegacyclicMul` (§2.1), `Lattice/Encoding`, `Lattice/LPR/*` (§3.2 `LPR.ES`, Lemma 1, semantic security), `Lattice/RLWE/Assumption` (Definition 1), `Common/InfNorm` (§2.1 `δ_R`), `Schemes/BFV` (§3.2, root of the KPZ21 variant) |
 | BIPPS22 | `Common/Probability/Subgaussian` (§2.2 Definition 1, Pythagorean additivity), `Lattice/NTRU/Assumption` (§2.4 Definitions 2, 3) |
 | KPZ21 | `Common/InfNorm` (§2 `δ_R`), `Lattice/Encoding/Rounded` (§3.1), `Lattice/PolyEncoding` (§2.1–2.2, §3.1), `Lattice/PubKeyRLWE` (§2.2), `Schemes/BGV` (§2.2.1, incl. `ModSwitch`, `KeySwitch`), `Common/NegacyclicMap` (§2.2.1), `Schemes/BFV` (§2.2.2, §3.1, `KeySwitch`, `Mult` = §3.1 Eq. (10)), `Lattice/KeySwitch` (App. B.1.1, Remark 2.1), `Common/CoeffBound` (§2 `δ_R` over ℤ, ℚ) |
+| DGHV10 | `Lattice/ApproxGCD/*` (§3 `D_{γ,ρ}(p)`, Definition 4.1), `Common/MvPolyBound` (Lemma 3.5 bound), `Common/HammingWeightBits` (Lemma 6.3), `Schemes/DGHV/{Defs,Algorithms,Correctness}` (§3, Lemmas A.1, 3.5, A.2, 3.3; Lemma A.1 bound corrected), `Schemes/DGHV/Bootstrapping/{Squash,ColumnSum}` (§6.1, Lemma 6.1, part of Theorem 6.2) |
+| CMNT11 | cited by `Schemes/DGHV/Variants/CompressedKey` as the compression technique CNT12 improves; not formalized separately |
+| CNT12 | `Lattice/ApproxGCD/Assumption` (Definitions 1, 3), `Schemes/DGHV/Variants/CompressedKey` (§3.1), `Schemes/DGHV/Leveled/{ModSwitch,Correctness}` (§5.2–5.5, Lemmas 4, 5, SwitchKey, Theorem 3 induction step) |
 | DM15, CGGI20 | used by the TFHE/FHEW formalization (`Schemes/TFHE`) |
 | CKKS17 | `Common/CanonicalEmbedding` (§2.2), `Common/CanonicalEmbeddingReal` (§2.2, `S = ℝ[X]/(X^N+1)`), `Lattice/IntLift` (§2.1 `[z]_q`, §3.3 rounding), `Schemes/CKKS` (§3.3–3.4: valid encryption, KeyGen/Enc/Dec/Add/Mult/RS, Lemma 1 noise part, Lemmas 2–3 with worst-case constants; `Encoding`: §3.2/§3.4 `Ecd`/`Dcd`, Lemma 1 decoding part), `Common/CanonicalEmbeddingInverse` (§3.2 `σ⁻¹`, `σ : S → H` onto) |
 | CJP21 | stored for the TFHE programmable-bootstrapping variant; no modules yet |
