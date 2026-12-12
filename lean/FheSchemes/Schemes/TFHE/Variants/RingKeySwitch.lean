@@ -101,26 +101,29 @@ compatibly with the scalar action and without increasing norms ([LMKCDEY23, §2.
 "`ψ_t` is a permutation on the coefficients … a norm-preserving map"). For
 `R = ℤ[X]/(X^N+1)` these are `a(X) ↦ a(X^t)`, `t ∈ ℤ_{2N}^*`. -/
 structure AutAction (R M : Type*) [CommRing R] [SeminormedAddCommGroup M] [Module R M] where
+  /-- The admissible exponents (`t ∈ ℤ_{2N}^*`, i.e. `t` odd when `N` is a power of two). -/
+  Adm : ℤ → Prop
   σ : ℤ → R →+* R
   τ : ℤ → M →+ M
-  τ_smul : ∀ t (r : R) (m : M), τ t (r • m) = σ t r • τ t m
+  τ_smul : ∀ t, Adm t → ∀ (r : R) (m : M), τ t (r • m) = σ t r • τ t m
   norm_τ_le : ∀ t (m : M), ‖τ t m‖ ≤ ‖m‖
 
 /-- **Algorithm.** `ψ_t` applied to every component of a sample. -/
 def autoMap (A : AutAction R M) (t : ℤ) (c : Fin (k + 1) → M) : Fin (k + 1) → M :=
   fun j => A.τ t (c j)
 
-theorem phase_autoMap (A : AutAction R M) (t : ℤ) (s : Fin k → R) (c : Fin (k + 1) → M) :
+theorem phase_autoMap (A : AutAction R M) {t : ℤ} (ht : A.Adm t) (s : Fin k → R)
+    (c : Fin (k + 1) → M) :
     phase (fun i => A.σ t (s i)) (autoMap A t c) = A.τ t (phase s c) := by
-  simp [phase_apply, autoMap, map_sub, map_sum, A.τ_smul]
+  simp [phase_apply, autoMap, map_sub, map_sum, A.τ_smul t ht]
 
 /-- **Theorem.** `ψ_t` maps a sample of `μ` under `s` to a sample of `ψ_t(μ)` under `ψ_t(s)`
 with no new error ([LMKCDEY23, §2.1]). -/
-theorem IsSample.autoMap (A : AutAction R M) (t : ℤ) {s : Fin k → R} {c : Fin (k + 1) → M}
+theorem IsSample.autoMap (A : AutAction R M) {t : ℤ} (ht : A.Adm t) {s : Fin k → R} {c : Fin (k + 1) → M}
     {μ : M} {η : ℝ} (hc : IsSample s c μ η) :
     IsSample (fun i => A.σ t (s i)) (TFHE.autoMap A t c) (A.τ t μ) η := by
   unfold IsSample at *
-  rw [phase_autoMap, ← map_sub]
+  rw [phase_autoMap A ht, ← map_sub]
   exact (A.norm_τ_le _ _).trans hc
 
 /-- **Algorithm.** `Auto_t(c, ak_t)` [LMKCDEY23, §2.1]: `ψ_t`, then key switching from
@@ -131,14 +134,14 @@ def autoKS {g : Fin ℓ → M} (A : AutAction R M) (D : ScalarDecomp R M ℓ g) 
 
 /-- **Theorem.** Correctness of `Auto_t` (worst case; our bound). -/
 theorem IsSample.autoKS {g : Fin ℓ → M} (A : AutAction R M) (D : ScalarDecomp R M ℓ g)
-    (t : ℤ) {s : Fin k → R} {κs' : ℝ} (hκs' : 0 ≤ κs')
+    {t : ℤ} (ht : A.Adm t) {s : Fin k → R} {κs' : ℝ} (hκs' : 0 ≤ κs')
     (hsσ : ∀ i (m : M), ‖A.σ t (s i) • m‖ ≤ κs' * ‖m‖)
     {c : Fin (k + 1) → M} {μ : M} {η : ℝ} (hc : IsSample s c μ η)
     {ak : Fin k → Fin ℓ → Fin (k + 1) → M} {Aak : ℝ}
     (hak : ∀ i p, IsSample s (ak i p) (A.σ t (s i) • g p) Aak) :
     IsSample s (TFHE.autoKS A D t ak c) (A.τ t μ)
       (η + k * ℓ * D.κ * Aak + k * κs' * D.ε) :=
-  IsSample.ringKeySwitch D (s' := fun i => A.σ t (s i)) hκs' hsσ (hc.autoMap A t) hak
+  IsSample.ringKeySwitch D (s' := fun i => A.σ t (s i)) hκs' hsσ (hc.autoMap A ht) hak
 
 end TFHE
 

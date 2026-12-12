@@ -50,6 +50,11 @@ with `‖X^{s_j}‖ = 1`). -/
 abbrev lmkMulNoise (D : GadgetDecomp R M k ℓ g) (κs Abrk : ℝ) : ℝ :=
   (k + 1) * ℓ * D.κ * Abrk + (1 + k * κs) * D.ε
 
+theorem lmkMulNoise_nonneg (D : GadgetDecomp R M k ℓ g) {κs Abrk : ℝ} (hκs : 0 ≤ κs)
+    (hA : 0 ≤ Abrk) : 0 ≤ lmkMulNoise D κs Abrk := by
+  have := D.κ_nonneg; have := D.ε_nonneg
+  unfold lmkMulNoise; positivity
+
 /-- Error added by one `Auto_t` (our bound, `IsSample.autoKS`). -/
 abbrev lmkAutNoise (k : ℕ) (Ds : ScalarDecomp R M ℓ' g') (κs' Aak : ℝ) : ℝ :=
   k * ℓ' * Ds.κ * Aak + k * κs' * Ds.ε
@@ -101,10 +106,10 @@ def lmkC {n : ℕ} (neg : Fin n → Bool) (kk : Fin n → ℕ) (b : Bool) (l : �
 /-- Hypotheses shared by the theorems below: the monomial rule for automorphisms, bounds on the
 automorphism and RGSW keys. -/
 theorem IsSample.lmkPhase (X : MonoAction R M) (A : AutAction R M)
-    (hX : ∀ t e (w : M), A.τ t (X.mono e • w) = X.mono (t * e) • A.τ t w)
+    (hX : ∀ t, A.Adm t → ∀ e (w : M), A.τ t (X.mono e • w) = X.mono (t * e) • A.τ t w)
     (D : GadgetDecomp R M k ℓ g) (Ds : ScalarDecomp R M ℓ' g') {s : Fin k → R}
     {κs κs' : ℝ} (hκs : 0 ≤ κs) (hs : ∀ i (m : M), ‖s i • m‖ ≤ κs * ‖m‖) (hκs' : 0 ≤ κs')
-    (hsσ : ∀ t i (m : M), ‖A.σ t (s i) • m‖ ≤ κs' * ‖m‖) (gg : ℤ) {n : ℕ}
+    (hsσ : ∀ t i (m : M), ‖A.σ t (s i) • m‖ ≤ κs' * ‖m‖) (gg : ℤ) (hgg : A.Adm gg) {n : ℕ}
     (t : Fin n → ℤ) {brk : Fin n → TGSWSample M k ℓ} {Abrk : ℝ}
     (hbrk : ∀ j, IsTGSW s g (brk j) (X.mono (t j)) Abrk)
     {akg : Fin k → Fin ℓ' → Fin (k + 1) → M} {Aak : ℝ}
@@ -126,8 +131,8 @@ theorem IsSample.lmkPhase (X : MonoAction R M) (A : AutAction R M)
     have h1 := IsSample.lmkLevel X D hκs hs h t hbrk
       (fun j => decide (neg j = b ∧ kk j = m + 1))
     rw [X.mono_smul_mono_smul] at h1
-    have h2 := IsSample.autoKS A Ds gg hκs' (hsσ gg) h1 hakg
-    rw [hX] at h2
+    have h2 := IsSample.autoKS A Ds hgg hκs' (hsσ gg) h1 hakg
+    rw [hX gg hgg] at h2
     have h3 := ih h2
     simp only [TFHE.lmkPhase]
     have e1 : gg ^ (m + 1) * E +
@@ -168,10 +173,11 @@ theorem sum_range_lmkC {n : ℕ} (neg : Fin n → Bool) (kk : Fin n → ℕ) (b 
 `Φ = ψ_g^m ∘ ψ_{−g} ∘ ψ_g^m`, after `∑_ℓ |I_ℓ^±|` external products and `2m + 1 = N − 1`
 automorphisms. -/
 theorem IsSample.lmkCore (X : MonoAction R M) (A : AutAction R M)
-    (hX : ∀ t e (w : M), A.τ t (X.mono e • w) = X.mono (t * e) • A.τ t w)
+    (hX : ∀ t, A.Adm t → ∀ e (w : M), A.τ t (X.mono e • w) = X.mono (t * e) • A.τ t w)
     (D : GadgetDecomp R M k ℓ g) (Ds : ScalarDecomp R M ℓ' g') {s : Fin k → R}
     {κs κs' : ℝ} (hκs : 0 ≤ κs) (hs : ∀ i (m : M), ‖s i • m‖ ≤ κs * ‖m‖) (hκs' : 0 ≤ κs')
-    (hsσ : ∀ t i (m : M), ‖A.σ t (s i) • m‖ ≤ κs' * ‖m‖) (gg : ℤ) (m : ℕ) {n : ℕ}
+    (hsσ : ∀ t i (m : M), ‖A.σ t (s i) • m‖ ≤ κs' * ‖m‖) (gg : ℤ) (hgg : A.Adm gg)
+    (hmgg : A.Adm (-gg)) (m : ℕ) {n : ℕ}
     (t : Fin n → ℤ) {brk : Fin n → TGSWSample M k ℓ} {Abrk : ℝ}
     (hbrk : ∀ j, IsTGSW s g (brk j) (X.mono (t j)) Abrk)
     {akg akmg : Fin k → Fin ℓ' → Fin (k + 1) → M} {Aak : ℝ}
@@ -187,12 +193,12 @@ theorem IsSample.lmkCore (X : MonoAction R M) (A : AutAction R M)
           ∑ l ∈ Finset.range (m + 1), lmkC neg kk false l) * lmkMulNoise D κs Abrk +
         (2 * m + 1) * lmkAutNoise k Ds κs' Aak) := by
   have h0 : IsSample s acc (X.mono 0 • μ) η := by rwa [X.mono_zero_smul]
-  have h1 := IsSample.lmkPhase X A hX D Ds hκs hs hκs' hsσ gg t hbrk hakg neg kk true m h0
+  have h1 := IsSample.lmkPhase X A hX D Ds hκs hs hκs' hsσ gg hgg t hbrk hakg neg kk true m h0
   have h2 := IsSample.lmkLevel X D hκs hs h1 t hbrk (fun j => decide (neg j = true ∧ kk j = 0))
   rw [X.mono_smul_mono_smul] at h2
-  have h3 := IsSample.autoKS A Ds (-gg) hκs' (hsσ (-gg)) h2 hakmg
-  rw [hX] at h3
-  have h4 := IsSample.lmkPhase X A hX D Ds hκs hs hκs' hsσ gg t hbrk hakg neg kk false m h3
+  have h3 := IsSample.autoKS A Ds hmgg hκs' (hsσ (-gg)) h2 hakmg
+  rw [hX (-gg) hmgg] at h3
+  have h4 := IsSample.lmkPhase X A hX D Ds hκs hs hκs' hsσ gg hgg t hbrk hakg neg kk false m h3
   have h5 := IsSample.lmkLevel X D hκs hs h4 t hbrk (fun j => decide (neg j = false ∧ kk j = 0))
   rw [X.mono_smul_mono_smul] at h5
   simp only [TFHE.lmkCore]
@@ -250,11 +256,12 @@ theorem sum_range_lmkC_add {n : ℕ} (neg : Fin n → Bool) (kk : Fin n → ℕ)
 BlindRotateCore turns a sample of `μ` into a sample of `X^{⟨α, s⟩} · Φ(μ)`, with error
 `≤ η + n · (mult. error) + (N − 1) · (automorphism error)`. Here `q2N = 2N`, `N/2 = m + 1`. -/
 theorem IsSample.lmkCore_rotation (X : MonoAction R M) (A : AutAction R M)
-    (hX : ∀ t e (w : M), A.τ t (X.mono e • w) = X.mono (t * e) • A.τ t w)
+    (hX : ∀ t, A.Adm t → ∀ e (w : M), A.τ t (X.mono e • w) = X.mono (t * e) • A.τ t w)
     (q2N : ℕ) (hper : ∀ a b : ℤ, a ≡ b [ZMOD q2N] → ∀ v : M, X.mono a • v = X.mono b • v)
     (D : GadgetDecomp R M k ℓ g) (Ds : ScalarDecomp R M ℓ' g') {s : Fin k → R}
     {κs κs' : ℝ} (hκs : 0 ≤ κs) (hs : ∀ i (m : M), ‖s i • m‖ ≤ κs * ‖m‖) (hκs' : 0 ≤ κs')
-    (hsσ : ∀ t i (m : M), ‖A.σ t (s i) • m‖ ≤ κs' * ‖m‖) (gg : ℤ) (m : ℕ)
+    (hsσ : ∀ t i (m : M), ‖A.σ t (s i) • m‖ ≤ κs' * ‖m‖) (gg : ℤ) (hgg : A.Adm gg)
+    (hmgg : A.Adm (-gg)) (m : ℕ)
     (hg : gg ^ (m + 1) ≡ 1 [ZMOD q2N]) {n : ℕ}
     (t : Fin n → ℤ) {brk : Fin n → TGSWSample M k ℓ} {Abrk : ℝ}
     (hbrk : ∀ j, IsTGSW s g (brk j) (X.mono (t j)) Abrk)
@@ -267,7 +274,7 @@ theorem IsSample.lmkCore_rotation (X : MonoAction R M) (A : AutAction R M)
     IsSample s (TFHE.lmkCore A D Ds gg m brk akg akmg neg kk acc)
       (X.mono (∑ j, α j * t j) • (A.τ gg)^[m] (A.τ (-gg) ((A.τ gg)^[m] μ)))
       (η + n * lmkMulNoise D κs Abrk + (2 * m + 1) * lmkAutNoise k Ds κs' Aak) := by
-  have key := IsSample.lmkCore X A hX D Ds hκs hs hκs' hsσ gg m t hbrk hakg hakmg neg kk hacc
+  have key := IsSample.lmkCore X A hX D Ds hκs hs hκs' hsσ gg hgg hmgg m t hbrk hakg hakmg neg kk hacc
   rw [sum_range_lmkC_add neg kk m hk, sum_range_pow_mul_lmkS t neg kk false gg m hk,
     sum_range_pow_mul_lmkS t neg kk true gg m hk] at key
   rw [hper _ _ ?_]

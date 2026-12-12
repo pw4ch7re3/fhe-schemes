@@ -12,6 +12,7 @@ import FheSchemes.Lattice.RLWE.Algorithms
 import FheSchemes.Lattice.RLWE.Correctness
 import FheSchemes.Common.Torus
 import FheSchemes.Common.NegacyclicPoly
+import FheSchemes.Common.NegacyclicAut
 import FheSchemes.Common.Gadget
 import FheSchemes.Schemes.TFHE.TLWE
 import FheSchemes.Schemes.TFHE.TGSW
@@ -29,3 +30,8 @@ import FheSchemes.Schemes.TFHE.Variants.AP
 import FheSchemes.Schemes.TFHE.Variants.RingKeySwitch
 import FheSchemes.Schemes.TFHE.Variants.LMKCDEY
 import FheSchemes.Schemes.TFHE.Variants.FINAL
+import FheSchemes.Schemes.TFHE.Variants.FINALBase
+import FheSchemes.Schemes.TFHE.Variants.FINALCanonical
+import FheSchemes.Schemes.TFHE.Variants.CanonicalAut
+import FheSchemes.Schemes.TFHE.Variants.LMKCDEYCanonical
+import FheSchemes.Schemes.TFHE.Variants.DM15
