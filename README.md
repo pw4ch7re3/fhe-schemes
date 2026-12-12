@@ -82,6 +82,9 @@ graph TD
   RLWEAssum --> NTRU["Lattice/NTRU/Assumption<br/>BIPPS22 Def 2, 3"]
   Centered --> MSCorr
   MSDefs["Lattice/ModSwitch/Defs<br/>BGV12 Def 6 Scale"] --> MSCorr["Lattice/ModSwitch/Correctness<br/>BGV12 Lemma 4 (≤)"]
+  MSCorr --> MSRing["Lattice/ModSwitch/Ring<br/>BGV12 Lemma 4 over Z[X]/(X^N+1)"]
+  NegMul --> MSRing
+  Subg --> LPRFail
 ```
 
 ### TFHE (`Schemes/TFHE`, [CGGI20])

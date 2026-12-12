@@ -20,14 +20,20 @@ roots are `ζ_j = exp(π i (2j+1)/N)`, `j < N`. We define `σ_j` on `R = ℤ[X]/
 ring homomorphism `X ↦ ζ_j` (`AdjoinRoot.lift`); it only needs `ζ_j^N = -1`, so no
 cyclotomic or power-of-two hypothesis is required for the results below.
 
-This is the norm in which CKKS measures plaintexts and noise; on `R_q` it is applied to the
-centered lift `[x]_q` (`canNormQ`).
+This is the norm in which CKKS measures plaintexts and noise. [CKKS17, §2.2]: for
+`M = 2N`, `σ(a) = (a(ζ_M^j))_{j ∈ ℤ_M^*}` with `ζ_M = exp(-2πi/M)`, and
+`‖a‖^can_∞ = ‖σ(a)‖_∞`; the roots `ζ_M^j` (`j` odd) are the complex conjugates of our `ζ_j`,
+so the two maps differ by a permutation and conjugation and give the same norm. [CKKS17,
+§2.2] lists `‖a·b‖^can_∞ ≤ ‖a‖^can_∞·‖b‖^can_∞` and `‖a‖^can_∞ ≤ ‖a‖_1`, which are
+`canNorm_mul_le` and `canNorm_ofCoeffs_le`. On `R_q` the norm is applied to the centered
+lift `[x]_q` (`canNormQ`).
 
 ## Main results
 
-* `canNorm_mul_le` : `‖x·y‖^can_∞ ≤ ‖x‖^can_∞ · ‖y‖^can_∞` ([LPR10, §2.3.2], `p = ∞`).
+* `canNorm_mul_le` : `‖x·y‖^can_∞ ≤ ‖x‖^can_∞ · ‖y‖^can_∞` ([LPR10, §2.3.2], `p = ∞`;
+  [CKKS17, §2.2]).
 * `canNorm_add_le`, `canNorm_neg`.
-* `canNorm_ofCoeffs_le` : `‖x‖^can_∞ ≤ ‖x‖_1` (sum of absolute coefficients).
+* `canNorm_ofCoeffs_le` : `‖x‖^can_∞ ≤ ‖x‖_1` ([CKKS17, §2.2]).
 * `canNormQ_le` : `‖[x]_q‖^can_∞ ≤ N·‖x‖_∞` (coefficient infinity norm).
 -/
 
