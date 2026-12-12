@@ -16,6 +16,7 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | DM15 | L. Ducas, D. Micciancio | FHEW: Bootstrapping Homomorphic Encryption in less than a second | EUROCRYPT 2015 | IACR ePrint 2014/816 |
 | CGGI20 | I. Chillotti, N. Gama, M. Georgieva, M. Izabachène | TFHE: Fast Fully Homomorphic Encryption over the Torus | J. Cryptology 33, 2020 | IACR ePrint 2018/421 |
 | BIPPS22 | C. Bonte, I. Iliashenko, J. Park, H. V. L. Pereira, N. P. Smart | FINAL: Faster FHE instantiated with NTRU and LWE | ASIACRYPT 2022 | IACR ePrint 2022/074 |
+| LMKCDEY23 | Y. Lee, D. Micciancio, A. Kim, R. Choi, M. Deryabin, J. Eom, D. Yoo | Efficient FHEW Bootstrapping with Small Evaluation Keys, and Applications to Threshold Homomorphic Encryption | EUROCRYPT 2023 | IACR ePrint 2022/198 (version of June 10, 2023) |
 | CKKS17 | J. H. Cheon, A. Kim, M. Kim, Y. Song | Homomorphic Encryption for Arithmetic of Approximate Numbers | ASIACRYPT 2017 | IACR ePrint 2016/421 |
 | DGHV10 | M. van Dijk, C. Gentry, S. Halevi, V. Vaikuntanathan | Fully Homomorphic Encryption over the Integers | EUROCRYPT 2010 | IACR ePrint 2009/616 |
 | CMNT11 | J.-S. Coron, A. Mandal, D. Naccache, M. Tibouchi | Fully Homomorphic Encryption over the Integers with Shorter Public Keys | CRYPTO 2011 | IACR ePrint 2011/441 |
@@ -35,3 +36,4 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CMNT11 | cited by `Schemes/DGHV/Variants/CompressedKey` as the compression technique CNT12 improves; not formalized separately |
 | CNT12 | `Lattice/ApproxGCD/Assumption` (Definitions 1, 3), `Schemes/DGHV/Variants/CompressedKey` (§3.1), `Schemes/DGHV/Leveled/{ModSwitch,Correctness}` (§5.2–5.5, Lemmas 4, 5, SwitchKey, Theorem 3 induction step), `Schemes/DGHV/Leveled/Security` (simulation step of Theorem 4) |
 | DM15, CGGI20 | used by the TFHE/FHEW formalization (`Schemes/TFHE`) |
+| CGGI20, LMKCDEY23 | shared layer: `Common/NegacyclicPoly` ([CGGI20, §2, Def. 2.4] `A_N[X]` as coefficient vectors with the `ℤ[X]` action), `Common/NegacyclicAut` ([LMKCDEY23, §2.1] automorphisms `X ↦ X^t`, norm-preserving signed permutations); used by TFHE (`Schemes/TFHE/Variants`) and by CKKS homomorphic linear maps |
