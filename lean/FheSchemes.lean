@@ -35,3 +35,4 @@ import FheSchemes.Lattice.GLWE.Assumption
 import FheSchemes.Lattice.NTRU.Assumption
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness
+import FheSchemes.Lattice.ModSwitch.Ring
