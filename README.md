@@ -117,6 +117,8 @@ graph TD
   GB --> PBS["Bootstrapping/Programmable<br/>[CJP21] §4.2: programmable bootstrapping (LUT)"]
   PBS --> GPBS["Bootstrapping/GeneralizedPBS<br/>[CLOT21] Alg 3, 6, Thm 4, 7: (κ, ϑ) modulus switching, PBSmanyLUT"]
   GPBS --> WOP["Bootstrapping/WoP<br/>[CLOT21] Alg 4–5, Thm 5–6: PBS without padding"]
+  WOP --> LMT["Bootstrapping/LWEMultTensor<br/>[CLOT21] Alg 1 (N = 1), Thm 1: LWE multiplication"]
+  KS --> LMT
   KS --> GB
   Rnd --> GB
   TV --> GB

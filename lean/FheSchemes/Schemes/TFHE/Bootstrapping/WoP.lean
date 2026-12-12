@@ -17,8 +17,10 @@ torus reads the LUT with a sign `(−1)^β`. [CLOT21] remove it by multiplying c
 The LWE multiplication of [CLOT21, Algorithms 1–2, Theorems 1–3] (BFV-style tensoring over `ℤ_q`,
 relinearization, packing key switch, sample extraction) is used through its correctness
 statement only: `LWEMult` packages an operation on LWE samples under `K̄` that multiplies integer
-messages `m₁ Δ₁, m₂ Δ₂ ↦ m₁ m₂ Δ` for `|m_i| ≤ M_i`, with an error bound `E`. Instantiating it with
-Algorithms 1–2 is left to a later module. Our bounds are worst-case; the paper gives variances.
+messages `m₁ Δ₁, m₂ Δ₂ ↦ m₁ m₂ Δ` for `|m_i| ≤ M_i`, with an error bound `E`. It is instantiated
+by Algorithm 1 with `N = 1` (tensor product and relinearization of LWE ciphertexts) in
+`TFHE/Bootstrapping/LWEMultTensor` (`lweMultOfTensor`); Algorithm 2 (packing into a GLWE of
+larger `N` before multiplying, for FFT speed) is not formalized. Our bounds are worst-case; the paper gives variances.
 -/
 
 namespace FheSchemes
