@@ -63,6 +63,7 @@ import FheSchemes.Schemes.BFV.Bootstrapping.SimplifiedDecryption
 import FheSchemes.Common.Probability.Subgaussian
 import FheSchemes.Common.Probability.FiniteDivergence
 import FheSchemes.Common.Probability.BitSecurityDivergence
+import FheSchemes.Common.Probability.DiscreteGaussianKL
 import FheSchemes.Common.CanonicalEmbedding
 import FheSchemes.Lattice.GLWE.Defs
 import FheSchemes.Lattice.GLWE.Assumption
