@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026. Released under the MIT license (see LICENSE).
 -/
-import FheSchemes.Common.NegacyclicRing
+import FheSchemes.Common.NegacyclicMul
 
 /-!
 # RLWE: samples, ciphertexts and the phase
@@ -39,6 +39,26 @@ variable {q N : ℕ} [NeZero N]
 
 /-- **Definition.** The element of `R_q` whose coefficients are the integers `e_i mod q`. -/
 noncomputable def ofIntCoeffs (e : Fin N → ℤ) : Rq q N := ofCoeffs fun i => (e i : ZMod q)
+
+omit [NeZero N] in
+lemma ofIntCoeffs_add (x y : Fin N → ℤ) :
+    ofIntCoeffs (q := q) (x + y) = ofIntCoeffs x + ofIntCoeffs y := by
+  rw [ofIntCoeffs, ofIntCoeffs, ofIntCoeffs, ← ofCoeffs_add]; congr 1; funext i; simp
+
+omit [NeZero N] in
+lemma ofIntCoeffs_neg (x : Fin N → ℤ) : ofIntCoeffs (q := q) (-x) = -ofIntCoeffs x := by
+  rw [ofIntCoeffs, ofIntCoeffs, ← ofCoeffs_neg]; congr 1; funext i; simp
+
+/-- `ofIntCoeffs` turns negacyclic convolution over `ℤ` into multiplication in `R_q`. -/
+lemma ofIntCoeffs_mul (x y : Fin N → ℤ) :
+    ofIntCoeffs (q := q) x * ofIntCoeffs y = ofIntCoeffs (negConv x y) := by
+  rw [ofIntCoeffs, ofIntCoeffs, ofIntCoeffs, ofCoeffs_mul]
+  congr 1
+  exact negConv_map (Int.castRingHom (ZMod q)) x y
+
+lemma coeff_ofIntCoeffs [Fact (1 < q)] (e : Fin N → ℤ) (i : Fin N) :
+    coeff (ofIntCoeffs (q := q) e) i = (e i : ZMod q) := by
+  rw [ofIntCoeffs, coeff_ofCoeffs]
 
 /-- **Definition** (RLWE sample, [BGV12, Definition 4], [FV12, Definition 1]). `(a, a·s + e)`. -/
 noncomputable def sample (s : Secret q N) (a : Rq q N) (e : Fin N → ℤ) : Ciphertext q N :=

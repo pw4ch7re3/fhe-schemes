@@ -88,6 +88,29 @@ private lemma natDegree_negacyclicPoly [Nontrivial R] : (negacyclicPoly R N).nat
     exact Finsupp.single_eq_of_ne (fun h => hj (Fin.ext h.symm))
   · simp
 
+/-- `ofCoeffs (coeff x) = x`: every element is determined by its `N` coefficients. -/
+@[simp] theorem ofCoeffs_coeff [Nontrivial R] (x : NegacyclicRing R N) : ofCoeffs (coeff x) = x := by
+  induction x using AdjoinRoot.induction_on with
+  | ih p =>
+  set g := negacyclicPoly R N
+  have hg := negacyclicPoly_monic R N
+  have hg1 : g ≠ 1 := fun h => by
+    have := congrArg natDegree h
+    rw [natDegree_negacyclicPoly, natDegree_one] at this
+    exact NeZero.ne N this
+  have hlt : (p %ₘ g).natDegree < N := by
+    simpa [natDegree_negacyclicPoly] using natDegree_modByMonic_lt p hg hg1
+  have key : (∑ i : Fin N, monomial (i : ℕ) ((p %ₘ g).coeff i)) = p %ₘ g := by
+    rw [Fin.sum_univ_eq_sum_range (fun i => monomial i ((p %ₘ g).coeff i)) N]
+    exact (as_sum_range' _ N hlt).symm
+  simp only [ofCoeffs, coeff_apply, AdjoinRoot.modByMonicHom_mk]
+  rw [key]
+  exact AdjoinRoot.mk_leftInverse hg (AdjoinRoot.mk g p)
+
+/-- `coeff` is injective. -/
+theorem coeff_injective [Nontrivial R] : Function.Injective (coeff : NegacyclicRing R N → _) :=
+  fun x y h => by rw [← ofCoeffs_coeff x, ← ofCoeffs_coeff y, h]
+
 omit [NeZero N] in
 /-- `ofCoeffs` is additive. -/
 lemma ofCoeffs_add (v w : Fin N → R) : ofCoeffs (v + w) = ofCoeffs v + ofCoeffs w := by
