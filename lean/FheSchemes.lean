@@ -12,6 +12,8 @@ import FheSchemes.Lattice.RLWE.Defs
 import FheSchemes.Lattice.RLWE.Algorithms
 import FheSchemes.Lattice.RLWE.Correctness
 import FheSchemes.Common.NegacyclicMul
+import FheSchemes.Common.NegacyclicPoly
+import FheSchemes.Common.NegacyclicAut
 import FheSchemes.Lattice.LPR.Defs
 import FheSchemes.Lattice.LPR.Algorithms
 import FheSchemes.Lattice.LPR.Correctness
@@ -118,6 +120,10 @@ import FheSchemes.Schemes.DGHV.Correctness
 import FheSchemes.Schemes.DGHV.Bootstrapping.Squash
 import FheSchemes.Schemes.DGHV.Bootstrapping.ColumnSum
 import FheSchemes.Schemes.DGHV.Variants.CompressedKey
+import FheSchemes.Schemes.DGHV.Variants.CompressedKeySecurity
+import FheSchemes.Common.Probability.StatDist
+import FheSchemes.Common.EvalBound
+import FheSchemes.Schemes.DGHV.Bootstrapping.DecCircuit
 import FheSchemes.Schemes.DGHV.Leveled.ModSwitch
 import FheSchemes.Schemes.DGHV.Leveled.Correctness
 import FheSchemes.Common.Crypto.Bootstrappable
