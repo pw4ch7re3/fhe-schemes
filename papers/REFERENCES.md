@@ -16,13 +16,20 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | KPZ21 | A. Kim, Y. Polyakov, V. Zucca | Revisiting Homomorphic Encryption Schemes for Finite Fields | ASIACRYPT 2021 | IACR ePrint 2021/204 |
 | CKKS17 | J. H. Cheon, A. Kim, M. Kim, Y. Song | Homomorphic Encryption for Arithmetic of Approximate Numbers | ASIACRYPT 2017 | IACR ePrint 2016/421 |
 | CJP21 | I. Chillotti, M. Joye, P. Paillier | Programmable Bootstrapping Enables Efficient Homomorphic Inference of Deep Neural Networks | CSCML 2021 | IACR ePrint 2021/091 |
+| DM15 | L. Ducas, D. Micciancio | FHEW: Bootstrapping Homomorphic Encryption in less than a second | EUROCRYPT 2015 | IACR ePrint 2014/816 |
+| CGGI20 | I. Chillotti, N. Gama, M. Georgieva, M. Izabachène | TFHE: Fast Fully Homomorphic Encryption over the Torus | J. Cryptology 33, 2020 | IACR ePrint 2018/421 |
+| BIPPS22 | C. Bonte, I. Iliashenko, J. Park, H. V. L. Pereira, N. P. Smart | FINAL: Faster FHE instantiated with NTRU and LWE | ASIACRYPT 2022 | IACR ePrint 2022/074 |
 
 ## Module map
 
 | Key | Modules |
 |---|---|
-| BGV12 | `Common/Centered`, `Common/NegacyclicRing` (§2), `Lattice/LWE/Defs`, `Lattice/LWE/Assumption` (Definition 2), `Lattice/RLWE/Defs`, `Lattice/RLWE/Assumption` (Definition 4), `Lattice/Encoding` (§3.1 `E.Dec`), `Lattice/Decomp` (§3.2 `BitDecomp`, `Powersof2`, Lemma 2), `Lattice/LPR/DecryptionFailure` (Definition 3, B-bounded) |
+| Reg05 | `Lattice/LWE/Defs`, `Lattice/LWE/Assumption` (§2 `A_{s,χ}`, §4), `Lattice/LWE/Algorithms`, `Lattice/Regev/*` (§5, Lemma 5.1, Lemma 5.4), `Common/Probability/LeftoverHash` (Claim 5.3) |
+| LPR10 | `Lattice/RLWE/Defs` (Definition 3.1, original ring-LWE; we use the simplified form), `Common/CanonicalEmbedding` (§2.3.2 canonical embedding) |
+| BGV12 | `Common/Centered`, `Common/NegacyclicRing` (§2), `Lattice/LWE/Defs`, `Lattice/LWE/Assumption` (Definition 2), `Lattice/RLWE/Defs`, `Lattice/RLWE/Assumption` (Definition 4), `Lattice/Encoding` (§3.1 `E.Dec`), `Lattice/Decomp` (§3.2 `BitDecomp`, `Powersof2`, Lemma 2), `Lattice/LPR/DecryptionFailure` (Definition 3, B-bounded), `Lattice/GLWE` (Definition 5), `Lattice/ModSwitch` (Definitions 6, 7, Lemma 4) |
 | FV12 | `Common/Centered`, `Common/Rounding`, `Common/NegacyclicRing`, `Common/NegacyclicMul` (§2.1), `Lattice/Encoding`, `Lattice/LPR/*` (§3.2 `LPR.ES`, Lemma 1, semantic security), `Lattice/RLWE/Assumption` (Definition 1), `Common/InfNorm` (§2.1 `δ_R`), `Schemes/BFV` (§3.2, root of the KPZ21 variant) |
+| BIPPS22 | `Common/Probability/Subgaussian` (§2.2 Definition 1, Pythagorean additivity), `Lattice/NTRU/Assumption` (§2.4 Definitions 2, 3) |
 | KPZ21 | `Common/InfNorm` (§2 `δ_R`), `Lattice/Encoding/Rounded` (§3.1), `Lattice/PolyEncoding` (§2.1–2.2, §3.1), `Lattice/PubKeyRLWE` (§2.2), `Schemes/BGV` (§2.2.1, incl. `ModSwitch`, `KeySwitch`), `Common/NegacyclicMap` (§2.2.1), `Schemes/BFV` (§2.2.2, §3.1, `KeySwitch`, `Mult` = §3.1 Eq. (10)), `Lattice/KeySwitch` (App. B.1.1, Remark 2.1), `Common/CoeffBound` (§2 `δ_R` over ℤ, ℚ) |
 | DM15, CGGI20 | used by the TFHE/FHEW formalization (`Schemes/TFHE`) |
-| CKKS17, CJP21 | stored for the CKKS milestones (CKKS17) and the TFHE programmable-bootstrapping variant (CJP21); no modules yet |
+| CKKS17 | `Common/CanonicalEmbedding` (§2.2), CKKS milestones |
+| CJP21 | stored for the TFHE programmable-bootstrapping variant; no modules yet |

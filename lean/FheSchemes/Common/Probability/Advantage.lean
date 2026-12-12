@@ -124,6 +124,22 @@ lemma iid_succ_bind (p : PMF α) (n : ℕ) (F : (Fin (n + 1) → α) → PMF β)
     (iid p (n + 1)).bind F = p.bind fun x => (iid p n).bind fun xs => F (Fin.cons x xs) := by
   simp [iid, bind_bind, PMF.pure_bind]
 
+/-- Applying `f` to each of `n` independent samples gives `n` independent samples of the
+image distribution. -/
+theorem iid_bind_pure_comp (p : PMF α) (f : α → β) (n : ℕ) :
+    (iid p n).bind (fun xs => PMF.pure fun i => f (xs i))
+      = iid (p.bind fun x => PMF.pure (f x)) n := by
+  induction n with
+  | zero =>
+    simp only [FheSchemes.iid, PMF.pure_bind]
+    congr 1; funext i; exact i.elim0
+  | succ n ih =>
+    rw [iid_succ_bind]
+    conv_rhs => rw [FheSchemes.iid, ← ih]
+    simp only [bind_bind, PMF.pure_bind]
+    congr 1; funext x; congr 1; funext xs; congr 1; funext i
+    refine Fin.cases ?_ (fun j => ?_) i <;> simp
+
 /-- **Theorem.** Independent uniform samples are uniform on the product. -/
 theorem isUniformVia_iid {β γ : Type*} [Fintype β] {U : PMF γ} {φ : β → γ}
     (hU : IsUniformVia U φ) (n : ℕ) :
