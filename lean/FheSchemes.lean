@@ -48,6 +48,8 @@ import FheSchemes.Schemes.DGHV.Bootstrapping.ColumnSum
 import FheSchemes.Schemes.DGHV.Variants.CompressedKey
 import FheSchemes.Schemes.DGHV.Variants.CompressedKeySecurity
 import FheSchemes.Common.Probability.StatDist
+import FheSchemes.Common.EvalBound
+import FheSchemes.Schemes.DGHV.Bootstrapping.DecCircuit
 import FheSchemes.Schemes.DGHV.Leveled.ModSwitch
 import FheSchemes.Schemes.DGHV.Leveled.Correctness
 import FheSchemes.Common.Crypto.Bootstrappable
