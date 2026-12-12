@@ -40,6 +40,7 @@ import FheSchemes.Schemes.BGV.Defs
 import FheSchemes.Schemes.BGV.Algorithms
 import FheSchemes.Schemes.BGV.Correctness
 import FheSchemes.Common.NegacyclicMap
+import FheSchemes.Common.CoeffBound
 import FheSchemes.Schemes.BGV.ModSwitch.Algorithms
 import FheSchemes.Schemes.BGV.ModSwitch.Correctness
 import FheSchemes.Schemes.BFV.Defs
@@ -49,3 +50,5 @@ import FheSchemes.Lattice.KeySwitch.Algorithms
 import FheSchemes.Lattice.KeySwitch.Correctness
 import FheSchemes.Schemes.BGV.KeySwitch
 import FheSchemes.Schemes.BFV.KeySwitch
+import FheSchemes.Schemes.BFV.Mult.Algorithms
+import FheSchemes.Schemes.BFV.Mult.Correctness
