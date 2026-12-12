@@ -229,6 +229,7 @@ flowchart TD
   DSPR --> YD["NTRU/YASHE/Defs<br/>[LN14] §2.4"]
   DecZ --> YD
   YD --> YC["NTRU/YASHE/Correctness<br/>[LN14] §3.3: dec, fresh, add, KeySwitch"]
+  YC --> YM["NTRU/YASHE/Mult<br/>[LN14] §2.4 Mult: ⌊t/q·c₁c₂⌉, noise under f²"]
 ```
 
 ## Modelling conventions
