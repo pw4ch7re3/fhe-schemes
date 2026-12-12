@@ -11,6 +11,8 @@ import FheSchemes.Lattice.RLWE.Defs
 import FheSchemes.Lattice.RLWE.Algorithms
 import FheSchemes.Lattice.RLWE.Correctness
 import FheSchemes.Common.NegacyclicMul
+import FheSchemes.Common.NegacyclicPoly
+import FheSchemes.Common.NegacyclicAut
 import FheSchemes.Lattice.LPR.Defs
 import FheSchemes.Lattice.LPR.Algorithms
 import FheSchemes.Lattice.LPR.Correctness
@@ -43,8 +45,6 @@ import FheSchemes.Schemes.CHIMERA.BFVtoTFHE
 import FheSchemes.Schemes.CHIMERA.TFHEtoBFV
 import FheSchemes.Schemes.CHIMERA.BFVMult
 import FheSchemes.Common.Torus
-import FheSchemes.Common.NegacyclicPoly
-import FheSchemes.Common.NegacyclicAut
 import FheSchemes.Common.Gadget
 import FheSchemes.Schemes.TFHE.TLWE
 import FheSchemes.Schemes.TFHE.TGSW
