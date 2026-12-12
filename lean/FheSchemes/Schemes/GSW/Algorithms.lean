@@ -2,7 +2,7 @@
 Copyright (c) 2026. Released under the MIT license (see LICENSE).
 -/
 import FheSchemes.Schemes.GSW.Defs
-import Mathlib.Data.Real.Archimedean
+import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Algebra.Order.Round
 
 /-!

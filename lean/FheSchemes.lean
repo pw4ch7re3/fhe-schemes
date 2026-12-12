@@ -32,6 +32,9 @@ import FheSchemes.Lattice.Decomp.Vec
 import FheSchemes.Schemes.GSW.Defs
 import FheSchemes.Schemes.GSW.Algorithms
 import FheSchemes.Schemes.GSW.Correctness
+import FheSchemes.Schemes.GSW.AP.Defs
+import FheSchemes.Schemes.GSW.Bootstrapping.HEPerm
+import FheSchemes.Schemes.GSW.Bootstrapping.AP14
 import FheSchemes.Common.Torus
 import FheSchemes.Common.NegacyclicPoly
 import FheSchemes.Common.NegacyclicAut
