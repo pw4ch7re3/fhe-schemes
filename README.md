@@ -1,1 +1,68 @@
 # fhe-schemes
+
+Lean 4 formalization of lattice-based fully homomorphic encryption schemes, each with its
+own bootstrapping, following the published papers.
+
+## Layout
+
+```
+papers/                 PDFs of the papers we follow + REFERENCES.md (citation keys)
+lean/                   Lean 4 / Lake project (Lean v4.36.0, Mathlib v4.36.0)
+  FheSchemes/
+    Common/             scheme-independent mathematics
+    Lattice/            LWE / RLWE: samples, ciphertexts, encodings, decryption correctness
+    Schemes/<Name>/     one folder per scheme: Defs, Algorithms, Correctness, Bootstrapping/
+  FheSchemes.lean       imports every module (so `lake build` checks everything)
+```
+
+## The folder structure is the proof graph
+
+Imports only go downwards in this list, so the folders form a directed acyclic graph whose
+roots are definitions and whose leaves are theorems:
+
+1. `Common/` imports only Mathlib.
+2. `Lattice/` imports `Common/` (and Mathlib).
+3. `Schemes/<Name>/` imports `Lattice/` and `Common/`, never another scheme.
+
+Inside a topic, files are split by role, in this order:
+`Defs.lean` (definitions only) → `Algorithms.lean` (the paper's algorithms, as Lean
+functions of their inputs and random coins) → `Correctness.lean` / other theorem files.
+Each declaration's docstring is tagged **Definition**, **Algorithm** or **Theorem** and cites the
+paper (`[key, §x / Definition n]`, keys in `papers/REFERENCES.md`).
+
+Current graph (arrows = "is imported by"):
+
+```mermaid
+graph TD
+  Centered["Common/Centered<br/>def [x]_q"] --> Encoding["Lattice/Encoding/Defs<br/>Δ, encode/decode"]
+  Rounding["Common/Rounding<br/>round lemma"] --> EncCorr
+  Centered --> Negacyclic["Common/NegacyclicRing<br/>R_q = Z_q[X]/(X^N+1), coeff, ‖·‖∞"]
+  Encoding --> EncCorr["Lattice/Encoding/Correctness<br/>decodeMSB_correct, decodeLSB_correct"]
+  LWEDefs["Lattice/LWE/Defs<br/>sample, phase"] --> LWEAlg["Lattice/LWE/Algorithms<br/>enc/dec, noise"]
+  Encoding --> LWEAlg
+  LWEAlg --> LWECorr["Lattice/LWE/Correctness"]
+  EncCorr --> LWECorr
+  Negacyclic --> RLWEDefs["Lattice/RLWE/Defs<br/>sample, phase"]
+  RLWEDefs --> RLWEAlg["Lattice/RLWE/Algorithms<br/>enc/dec, noise"]
+  Encoding --> RLWEAlg
+  RLWEAlg --> RLWECorr["Lattice/RLWE/Correctness"]
+  EncCorr --> RLWECorr
+```
+
+## Modelling conventions
+
+* Randomized algorithms take their random coins as explicit arguments; correctness
+  theorems quantify over all coins that satisfy a stated size bound. Probability
+  distributions and hardness assumptions are stated separately, only where a proof uses them.
+* `ℤ_q` is Mathlib's ring `ZMod q`; the papers' representatives in `(-q/2, q/2]` are
+  recovered with `FheSchemes.centered` (`[x]_q`).
+* Any departure from a paper (simplified definitions, corrected constants) is written in the
+  module docstring under *Assumption* or *Remark*.
+
+## Building
+
+```
+cd lean
+lake exe cache get   # downloads prebuilt Mathlib
+lake build
+```
