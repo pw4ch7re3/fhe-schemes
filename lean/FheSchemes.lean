@@ -97,6 +97,7 @@ import FheSchemes.Schemes.NTRU.LTV.Correctness
 import FheSchemes.Schemes.NTRU.LTV.Security
 import FheSchemes.Schemes.NTRU.YASHE.Defs
 import FheSchemes.Schemes.NTRU.YASHE.Correctness
+import FheSchemes.Schemes.NTRU.YASHE.Mult
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness
 import FheSchemes.Lattice.ModSwitch.Ring
