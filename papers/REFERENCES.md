@@ -40,4 +40,5 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CJP21 | stored for the TFHE programmable-bootstrapping variant; no modules yet |
 | LM21 | `Common/Crypto/HE` (§2 HE schemes, Definition 2 IND-CPA^D, Lemma 1 easy direction), `Schemes/CKKS/Security` (§4.1 Eq. (2), Theorem 1) |
 | KPP22 | `Schemes/CKKS/ReducedError` (§3.2 `Mult'` = rescale then multiply) |
-| CHKKS19, GV23, LMSS22 | stored for RNS-CKKS, BGV/BFV bootstrapping and noise flooding; no modules yet |
+| GV23 | `Lattice/Bootstrapping/RoundDown` (§3.3 last step `[⌊w/p^{e-r}⌉]_{p^r}`), `Schemes/BGV/Bootstrapping/SimplifiedDecryption` (§3.2 Eq. (8), §3.3 Eqs. (10), (11)), `Schemes/BFV/Bootstrapping/SimplifiedDecryption` (§3.2 Eq. (9), §3.3 Eq. (12)) |
+| CHKKS19, LMSS22 | stored for RNS-CKKS and noise flooding; no modules yet |

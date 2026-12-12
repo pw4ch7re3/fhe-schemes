@@ -53,6 +53,9 @@ import FheSchemes.Schemes.BFV.KeySwitch
 import FheSchemes.Schemes.BFV.Mult.Algorithms
 import FheSchemes.Schemes.BFV.Mult.Correctness
 import FheSchemes.Schemes.BFV.Mult.Relin
+import FheSchemes.Lattice.Bootstrapping.RoundDown
+import FheSchemes.Schemes.BGV.Bootstrapping.SimplifiedDecryption
+import FheSchemes.Schemes.BFV.Bootstrapping.SimplifiedDecryption
 import FheSchemes.Common.Probability.Subgaussian
 import FheSchemes.Common.CanonicalEmbedding
 import FheSchemes.Lattice.GLWE.Defs
