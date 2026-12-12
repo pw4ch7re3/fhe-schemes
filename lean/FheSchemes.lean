@@ -53,3 +53,6 @@ import FheSchemes.Schemes.TFHE.Variants.FINALCanonical
 import FheSchemes.Schemes.TFHE.Variants.CanonicalAut
 import FheSchemes.Schemes.TFHE.Variants.LMKCDEYCanonical
 import FheSchemes.Schemes.TFHE.Variants.DM15
+import FheSchemes.Schemes.TFHE.Variants.DM15MsbExtract
+import FheSchemes.Schemes.TFHE.Variants.LMKCDEYWindow
+import FheSchemes.Schemes.TFHE.Bootstrapping.Programmable

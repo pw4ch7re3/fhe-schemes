@@ -98,6 +98,7 @@ graph TD
   Torus --> Rnd
   Can --> TV["Bootstrapping/TestVector<br/>Alg 9 line 3"]
   SE --> GB["Bootstrapping/GateBootstrapping<br/>Alg 9–10, Thm 6.2–6.3"]
+  GB --> PBS["Bootstrapping/Programmable<br/>[CJP21] §4.2: programmable bootstrapping (LUT)"]
   KS --> GB
   Rnd --> GB
   TV --> GB
@@ -127,6 +128,8 @@ graph TD
   CAUT --> LMKC["Variants/LMKCDEYCanonical<br/>[LMKCDEY23] Alg 4, 6, 7"]
   LMK --> LMKC
   BR --> DM15["Variants/DM15<br/>[DM15] §5.1 Alg 1: Ring-GSW accumulator"]
+  DM15 --> DM15M["Variants/DM15MsbExtract<br/>[DM15] Alg 2: msbExtract"]
+  LMKC --> LMKW["Variants/LMKCDEYWindow<br/>[LMKCDEY23] Alg 3, window w"]
 ```
 
 The papers analyse these algorithms through variances; every bound in `Variants/` is a
