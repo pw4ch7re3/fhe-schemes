@@ -11,6 +11,8 @@ import FheSchemes.Lattice.RLWE.Defs
 import FheSchemes.Lattice.RLWE.Algorithms
 import FheSchemes.Lattice.RLWE.Correctness
 import FheSchemes.Common.NegacyclicMul
+import FheSchemes.Common.NegacyclicPoly
+import FheSchemes.Common.NegacyclicAut
 import FheSchemes.Lattice.LPR.Defs
 import FheSchemes.Lattice.LPR.Algorithms
 import FheSchemes.Lattice.LPR.Correctness
