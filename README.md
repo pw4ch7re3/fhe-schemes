@@ -210,6 +210,27 @@ graph TD
   Ext --> ChMult
 ```
 
+#### NTRU-based schemes (`Schemes/NTRU`, [LTV12], [LN14])
+
+The roots of the NTRU family: the modified NTRU encryption of [LTV12, §2.7] with its
+multikey evaluation (§3.3) and its security from DSPR and RLWE (§2.7.1), and YASHE as stated
+in [LN14, §2.4]. Integer keys and noise live in `ℤ[X]/(X^N+1)` (`Common/NegacyclicIntPoly`).
+
+```mermaid
+flowchart TD
+  NMap["Common/NegacyclicMap<br/>R → S coefficient maps"] --> IntP["Common/NegacyclicIntPoly<br/>ℤ[X]/(X^N+1), red q, ‖xy‖∞ ≤ N‖x‖∞‖y‖∞"]
+  NTRUA["Lattice/NTRU/Assumption<br/>BIPPS22 Def 2"] --> DSPR["Lattice/NTRU/DSPR<br/>[LTV12] Def 2.14"]
+  IntP --> DSPR
+  IntP --> DecZ["Lattice/Decomp/IntLift<br/>digit polynomials over ℤ"]
+  DSPR --> LTVD["NTRU/LTV/Defs<br/>[LTV12] §2.7, §3.3.2"]
+  DecZ --> LTVD
+  LTVD --> LTVC["NTRU/LTV/Correctness<br/>§2.7, Claim 3.2.1 (add, mult, relin)"]
+  LTVD --> LTVS["NTRU/LTV/Security<br/>§2.7.1: CPA ≤ 2 DSPR + 2 RLWE"]
+  DSPR --> YD["NTRU/YASHE/Defs<br/>[LN14] §2.4"]
+  DecZ --> YD
+  YD --> YC["NTRU/YASHE/Correctness<br/>[LN14] §3.3: dec, fresh, add, KeySwitch"]
+```
+
 ## Modelling conventions
 
 * Randomized algorithms take their random coins as explicit arguments; correctness

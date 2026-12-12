@@ -11,6 +11,8 @@ import FheSchemes.Lattice.RLWE.Defs
 import FheSchemes.Lattice.RLWE.Algorithms
 import FheSchemes.Lattice.RLWE.Correctness
 import FheSchemes.Common.NegacyclicMul
+import FheSchemes.Common.NegacyclicPoly
+import FheSchemes.Common.NegacyclicAut
 import FheSchemes.Lattice.LPR.Defs
 import FheSchemes.Lattice.LPR.Algorithms
 import FheSchemes.Lattice.LPR.Correctness
@@ -45,8 +47,6 @@ import FheSchemes.Schemes.CHIMERA.BFVtoTFHE
 import FheSchemes.Schemes.CHIMERA.TFHEtoBFV
 import FheSchemes.Schemes.CHIMERA.BFVMult
 import FheSchemes.Common.Torus
-import FheSchemes.Common.NegacyclicPoly
-import FheSchemes.Common.NegacyclicAut
 import FheSchemes.Common.Gadget
 import FheSchemes.Schemes.TFHE.TLWE
 import FheSchemes.Schemes.TFHE.TGSW
@@ -90,6 +90,15 @@ import FheSchemes.Common.CanonicalEmbedding
 import FheSchemes.Lattice.GLWE.Defs
 import FheSchemes.Lattice.GLWE.Assumption
 import FheSchemes.Lattice.NTRU.Assumption
+import FheSchemes.Common.NegacyclicMap
+import FheSchemes.Common.NegacyclicIntPoly
+import FheSchemes.Lattice.NTRU.DSPR
+import FheSchemes.Lattice.Decomp.IntLift
+import FheSchemes.Schemes.NTRU.LTV.Defs
+import FheSchemes.Schemes.NTRU.LTV.Correctness
+import FheSchemes.Schemes.NTRU.LTV.Security
+import FheSchemes.Schemes.NTRU.YASHE.Defs
+import FheSchemes.Schemes.NTRU.YASHE.Correctness
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness
 import FheSchemes.Lattice.ModSwitch.Ring
