@@ -91,6 +91,7 @@ import FheSchemes.Common.Approx.ExpTaylor
 import FheSchemes.Common.Approx.DoubleAngle
 import FheSchemes.Common.Approx.SineApprox
 import FheSchemes.Schemes.CKKS.Bootstrapping.EvalMod
+import FheSchemes.Schemes.CKKS.Bootstrapping.ModRaise
 import FheSchemes.Schemes.CKKS.Security
 import FheSchemes.Schemes.CKKS.ReducedError
 import FheSchemes.Lattice.ModSwitch.Ring
