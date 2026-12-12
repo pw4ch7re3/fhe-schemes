@@ -107,6 +107,10 @@ graph TD
   SE --> GB["Bootstrapping/GateBootstrapping<br/>Alg 9–10, Thm 6.2–6.3"]
   SEC --> KSN["TFHE/Noise/KeySwitch<br/>[CGGI20] Thm 4.1 average case (subgaussian)"]
   SGS["Common/Probability/SubgaussianSum"] --> KSN
+  KSN --> BRN["TFHE/Noise/BlindRotate<br/>[CGGI20] Thm 3.13, 4.3 average case"]
+  SGP["Common/Probability/SubgaussianProcess"] --> BRN
+  NMC["Common/NegacyclicMulCoeff"] --> BRN
+  SEC --> CIRC["TFHE/CircularSecurity<br/>CPA with public keys ≤ 2 circ + 2 LWE"]
   LWEA["Lattice/LWE/Assumption"] --> SEC["TFHE/Security<br/>[CGGI20] §2: TLWE CPA ≤ 2 LWE adv"]
   GB --> PBS["Bootstrapping/Programmable<br/>[CJP21] §4.2: programmable bootstrapping (LUT)"]
   KS --> GB
