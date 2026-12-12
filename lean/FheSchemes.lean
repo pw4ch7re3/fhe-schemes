@@ -39,6 +39,9 @@ import FheSchemes.Lattice.PubKeyRLWE.Correctness
 import FheSchemes.Schemes.BGV.Defs
 import FheSchemes.Schemes.BGV.Algorithms
 import FheSchemes.Schemes.BGV.Correctness
+import FheSchemes.Common.NegacyclicMap
+import FheSchemes.Schemes.BGV.ModSwitch.Algorithms
+import FheSchemes.Schemes.BGV.ModSwitch.Correctness
 import FheSchemes.Schemes.BFV.Defs
 import FheSchemes.Schemes.BFV.Algorithms
 import FheSchemes.Schemes.BFV.Correctness
