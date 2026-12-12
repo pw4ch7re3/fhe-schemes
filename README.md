@@ -85,6 +85,20 @@ graph TD
   MSCorr --> MSRing["Lattice/ModSwitch/Ring<br/>BGV12 Lemma 4 over Z[X]/(X^N+1)"]
   NegMul --> MSRing
   Subg --> LPRFail
+  PolyB["Common/MvPolyBound<br/>|f(x)| ≤ |f⃗|·B^d"] --> DGHVDefs
+  Adv --> AGCD["Lattice/ApproxGCD/Defs<br/>D_γ,ρ(p)"] --> AGCDAssum["Lattice/ApproxGCD/Assumption<br/>DGHV10 Def 4.1, CNT12 Def 3"]
+  Centered --> AGCD
+  AGCD --> DGHVDefs["Schemes/DGHV/Defs<br/>r_p, pk, permitted"] --> DGHVAlg["Schemes/DGHV/Algorithms<br/>KeyGen, Encrypt, Evaluate, Decrypt"]
+  DGHVAlg --> DGHVCorr["Schemes/DGHV/Correctness<br/>Lemmas A.1, 3.5, A.2, 3.3"]
+  Rounding --> Squash["Schemes/DGHV/Bootstrapping/Squash<br/>§6.1, Lemma 6.1"]
+  DGHVCorr --> Squash
+  HW["Common/HammingWeightBits<br/>DGHV10 Lemma 6.3, e_k DP"] --> ColSum["Schemes/DGHV/Bootstrapping/ColumnSum<br/>Σ a_i = Σ 2^-j W_-j"]
+  Squash --> ColSum
+  DecompCorr --> ColSum
+  DGHVCorr --> CNTKey["Schemes/DGHV/Variants/CompressedKey<br/>CNT12 §3.1"]
+  DGHVAlg --> CNTMS["Schemes/DGHV/Leveled/ModSwitch<br/>CNT12 Lemmas 4, 5, SwitchKey"]
+  DecompCorr --> CNTMS
+  CNTMS --> CNTLev["Schemes/DGHV/Leveled/Correctness<br/>CNT12 Thm 3 step, ladder"]
 ```
 
 ## Modelling conventions
