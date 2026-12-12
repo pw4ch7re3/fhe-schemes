@@ -12,7 +12,8 @@ weights (decomposition digits) depend on everything computed before. The indepen
 * `isSubgaussian_stepDist` : if the error of `P` is `α`-subgaussian and, for every state `s`,
   the new term of `K s` is `β`-subgaussian, the new error is `√(α² + β²)`-subgaussian
   (the conditional form of the Pythagorean additivity of [BIPPS22, §2.2]);
-* `procDist`, `isSubgaussian_procDist` : `n` steps give `√(α² + n β²)`.
+* `procDist`, `isSubgaussian_procDist` : `n` steps give `√(α² + n β²)`;
+  `isSubgaussian_procDist_sum` : with step-dependent proxies `β_i`, `√(α² + ∑_{i<n} β_i²)`.
 -/
 
 namespace FheSchemes
@@ -85,5 +86,23 @@ theorem isSubgaussian_procDist {α β : ℝ} {P : PMF (S × ℤ)} {K : ℕ → S
     simp only [procDist]
     convert h using 2
     push_cast; ring
+
+/-- **Theorem.** After `n` steps, step `i` conditionally `β_i`-subgaussian, the error is
+`√(α² + ∑_{i<n} β_i²)`-subgaussian. -/
+theorem isSubgaussian_procDist_sum {α : ℝ} {β : ℕ → ℝ} {P : PMF (S × ℤ)}
+    {K : ℕ → S → PMF (S × ℤ)} (hP : IsSubgaussian α (P.map Prod.snd))
+    (hK : ∀ i s, IsSubgaussian (β i) ((K i s).map Prod.snd)) :
+    ∀ n : ℕ, IsSubgaussian (√(α ^ 2 + ∑ i ∈ Finset.range n, β i ^ 2))
+      ((procDist P K n).map Prod.snd)
+  | 0 => by
+    simp only [procDist, Finset.range_zero, Finset.sum_empty, add_zero]
+    rw [Real.sqrt_sq_eq_abs]
+    exact hP.mono le_rfl
+  | n + 1 => by
+    have h := isSubgaussian_stepDist (isSubgaussian_procDist_sum hP hK n) (hK n)
+    rw [Real.sq_sqrt (by positivity)] at h
+    simp only [procDist]
+    convert h using 2
+    rw [Finset.sum_range_succ]; ring
 
 end FheSchemes

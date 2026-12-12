@@ -65,6 +65,7 @@ import FheSchemes.Schemes.TFHE.Noise.KeySwitch
 import FheSchemes.Common.NegacyclicMulCoeff
 import FheSchemes.Common.Probability.SubgaussianProcess
 import FheSchemes.Schemes.TFHE.Noise.BlindRotate
+import FheSchemes.Schemes.TFHE.Noise.Variants
 import FheSchemes.Schemes.TFHE.CircularSecurity
 import FheSchemes.Schemes.TFHE.RingSecurity
 import FheSchemes.Common.Probability.Subgaussian
