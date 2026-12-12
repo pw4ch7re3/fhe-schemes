@@ -23,6 +23,9 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CKKS17 | J. H. Cheon, A. Kim, M. Kim, Y. Song | Homomorphic Encryption for Arithmetic of Approximate Numbers | ASIACRYPT 2017 | IACR ePrint 2016/421 |
 | GSW13 | C. Gentry, A. Sahai, B. Waters | Homomorphic Encryption from Learning with Errors: Conceptually-Simpler, Asymptotically-Faster, Attribute-Based | CRYPTO 2013 | IACR ePrint 2013/340 |
 | AP14 | J. Alperin-Sheriff, C. Peikert | Faster Bootstrapping with Polynomial Error | CRYPTO 2014 | IACR ePrint 2014/094 (version of June 13, 2014) |
+| HAO15 | R. Hiromasa, M. Abe, T. Okamoto | Packing Messages and Optimizing Bootstrapping in GSW-FHE | PKC 2015, LNCS 9020, pp. 699–715 | publisher version |
+| BGGJ20 | C. Boura, N. Gama, M. Georgieva, D. Jetchev | CHIMERA: Combining Ring-LWE-based Fully Homomorphic Encryption Schemes | J. Mathematical Cryptology 14(1), 2020 | IACR ePrint 2018/758 |
+| LHHMQ21 | W.-j. Lu, Z. Huang, C. Hong, Y. Ma, H. Qu | PEGASUS: Bridging Polynomial and Non-polynomial Evaluations in Homomorphic Encryption | IEEE S&P 2021 | IACR ePrint 2020/1606 |
 
 ## Where each paper is used
 
@@ -43,3 +46,4 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CKKS17 | `Common/CanonicalEmbedding` (§2.2 canonical embedding norm and its first two properties) |
 | GSW13 | `Lattice/Decomp/Vec` (§1.3.3, §2.3 BitDecomp, BitDecomp⁻¹, Flatten, Powersof2 in base `B`), `Schemes/GSW/{Defs, Algorithms, Correctness}` (§3.1 basic scheme and Dec, see the module remark on the wrap-around in Dec; §3.3 MultConst, Add, Mult, NAND, Circuits; §3.4 depth-`L` bound) |
 | AP14 | `Schemes/GSW/AP/Defs` (§3.1 gadget `G`, deterministic `G⁻¹`; §3.2 GSW variant; Definitions 3.2–3.3; Claim 3.4; Lemma 3.5 worst case), `Schemes/GSW/Bootstrapping/HEPerm` (§4.1–4.3 cyclic `ℤ_r` embedding, eq. (4.1), Lemma 4.1, Corollary 4.2 worst case), `Schemes/GSW/Bootstrapping/AP14` (§5.1–5.2 BootGen, Bootstrap, eqs. (5.1)–(5.2); Corollary 3.6, Lemma 5.2, Lemma 5.3 as a worst-case bound; CRT taken as a hypothesis, Lemma 2.2 not formalized) |
+| HAO15 | `Schemes/GSW/HAO15/Defs` (§3.1 matrix GSW: KeyGen, SecEnc, PubEnc, Dec, ⊕, ⊡; Definition 4; Lemma 3; Lemma 5 worst case), `Schemes/GSW/HAO15/SlotSwitch` (Corollary 2 worst case; §3.2 SwitchKeyGen, SlotSwitch), `Schemes/GSW/Bootstrapping/HAO15` (§4.1 BootKeyGen, Bootstrap, eq. (1); Lemma 7; Lemma 8 as a worst-case bound. The inner product as stated iterates SlotSwitch with the accumulator as a left factor, so its noise is not covered by Corollary 2; we also give the right-nested chain form with additive noise) |

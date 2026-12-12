@@ -82,6 +82,10 @@ graph TD
   DecompVec --> APDefs["GSW/AP/Defs<br/>[AP14] §3.1–3.3 G, G⁻¹, Lemma 3.5, Claim 3.4"]
   APDefs --> HEPerm["GSW/Bootstrapping/HEPerm<br/>[AP14] §4.1–4.3 ℤ_r indicators, Lemma 4.1, Cor 4.2"]
   HEPerm --> AP14B["GSW/Bootstrapping/AP14<br/>[AP14] §5 BootGen, Bootstrap, Lemma 5.2, 5.3 (worst case)"]
+  APDefs --> HAODefs["GSW/HAO15/Defs<br/>[HAO15] §3.1 matrix GSW, Def 4, Lemma 3, Lemma 5"]
+  HAODefs --> HAOSlot["GSW/HAO15/SlotSwitch<br/>[HAO15] Cor 2, §3.2 SwitchKeyGen, SlotSwitch"]
+  HAOSlot --> HAOB["GSW/Bootstrapping/HAO15<br/>[HAO15] §4 BootKeyGen, Bootstrap, Lemma 7, 8 (worst case)"]
+  AP14B --> HAOB
   Event --> Subg["Common/Probability/Subgaussian<br/>BIPPS22 Def 1, tails"]
   NegMul --> Can["Common/CanonicalEmbedding<br/>LPR10 §2.3.2, ‖xy‖can ≤ ‖x‖can‖y‖can"]
   RLWEDefs --> GLWEDefs["Lattice/GLWE/Defs<br/>BGV12 Def 5"] --> GLWEAssum["Lattice/GLWE/Assumption<br/>RLWE = GLWE(k=1)"]

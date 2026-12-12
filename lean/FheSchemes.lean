@@ -35,6 +35,9 @@ import FheSchemes.Schemes.GSW.Correctness
 import FheSchemes.Schemes.GSW.AP.Defs
 import FheSchemes.Schemes.GSW.Bootstrapping.HEPerm
 import FheSchemes.Schemes.GSW.Bootstrapping.AP14
+import FheSchemes.Schemes.GSW.HAO15.Defs
+import FheSchemes.Schemes.GSW.HAO15.SlotSwitch
+import FheSchemes.Schemes.GSW.Bootstrapping.HAO15
 import FheSchemes.Common.Torus
 import FheSchemes.Common.NegacyclicPoly
 import FheSchemes.Common.NegacyclicAut

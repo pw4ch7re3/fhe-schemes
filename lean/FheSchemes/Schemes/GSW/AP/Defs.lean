@@ -226,22 +226,14 @@ theorem dist0_intCast_le (y : ℤ) : (dist0 (y : ZMod Q) : ℤ) ≤ |y| := by
 /-- The integer `0/1` of a bit. -/
 def bitZ (b : Bool) : ℤ := if b then 1 else 0
 
-/-- **Theorem** ([AP14, Claim 3.4]). If `C` encrypts a bit with error `< Q/8` and the gadget
-entry `v = B^j` lies in `[Q/4, Q/2)`, `Dec` returns the bit. -/
-theorem dec_eq_of_isAP {s : Fin (n + 1) → ZMod Q} (hs : s (Fin.last n) = 1)
-    {C : Matrix (Fin (n + 1)) (Col n ℓ) (ZMod Q)} {b : Bool} {E : ℤ}
-    (h : IsAP B ℓ s C (bitZ b) E) (j : Fin ℓ) (hB0 : 0 < B) (hv1 : (Q : ℤ) ≤ 4 * (B : ℤ) ^ (j : ℕ))
-    (hv2 : 2 * (B : ℤ) ^ (j : ℕ) < Q) (hE : 8 * E < Q) : dec B ℓ s j C = b := by
-  obtain ⟨e, he, hv⟩ := h
-  set v : ℤ := (B : ℤ) ^ (j : ℕ)
-  set y := e (Fin.last n, j)
-  have hy := he (Fin.last n, j)
-  have hx : (s ᵥ* C) (Fin.last n, j) = ((y + bitZ b * v : ℤ) : ZMod Q) := by
-    rw [hv]; simp [powersOf, hs, v, y]
-  have hv0 : 0 < v := pow_pos (by exact_mod_cast hB0) _
-  simp only [dec, hx]
-  have hsub : (((y + bitZ b * v : ℤ) : ZMod Q) - (B : ZMod Q) ^ (j : ℕ)) =
-      ((y + bitZ b * v - v : ℤ) : ZMod Q) := by push_cast [v]; ring
+/-- The decoding step of [AP14, Claim 3.4] on an integer phase `y + b·v`: if `|y| ≤ E`,
+`8E < Q` and `v ∈ [Q/4, Q/2)`, then "closer to `v` than to `0`" recovers `b`. -/
+theorem decide_dist0_eq {y v E : ℤ} (b : Bool) (hy : |y| ≤ E) (hv0 : 0 < v)
+    (hv1 : (Q : ℤ) ≤ 4 * v) (hv2 : 2 * v < Q) (hE : 8 * E < Q) :
+    decide (dist0 (((y + bitZ b * v : ℤ) : ZMod Q) - (v : ZMod Q)) <
+      dist0 ((y + bitZ b * v : ℤ) : ZMod Q)) = b := by
+  have hsub : (((y + bitZ b * v : ℤ) : ZMod Q) - (v : ZMod Q)) =
+      ((y + bitZ b * v - v : ℤ) : ZMod Q) := by push_cast; ring
   rw [hsub]
   cases b
   · simp only [bitZ, Bool.false_eq_true, ↓reduceIte, zero_mul, add_zero, decide_eq_false_iff_not,
@@ -261,5 +253,20 @@ theorem dec_eq_of_isAP {s : Fin (n + 1) → ZMod Q} (hs : s (Fin.last n) = 1)
       rcases abs_cases y with ⟨_, _⟩ | ⟨_, _⟩ <;> rcases abs_cases (y + v) with ⟨_, _⟩ | ⟨_, _⟩ <;>
         simp only [lt_min_iff] <;> constructor <;> linarith
     exact_mod_cast this
+
+/-- **Theorem** ([AP14, Claim 3.4]). If `C` encrypts a bit with error `< Q/8` and the gadget
+entry `v = B^j` lies in `[Q/4, Q/2)`, `Dec` returns the bit. -/
+theorem dec_eq_of_isAP {s : Fin (n + 1) → ZMod Q} (hs : s (Fin.last n) = 1)
+    {C : Matrix (Fin (n + 1)) (Col n ℓ) (ZMod Q)} {b : Bool} {E : ℤ}
+    (h : IsAP B ℓ s C (bitZ b) E) (j : Fin ℓ) (hB0 : 0 < B) (hv1 : (Q : ℤ) ≤ 4 * (B : ℤ) ^ (j : ℕ))
+    (hv2 : 2 * (B : ℤ) ^ (j : ℕ) < Q) (hE : 8 * E < Q) : dec B ℓ s j C = b := by
+  obtain ⟨e, he, hv⟩ := h
+  have hx : (s ᵥ* C) (Fin.last n, j) =
+      ((e (Fin.last n, j) + bitZ b * (B : ℤ) ^ (j : ℕ) : ℤ) : ZMod Q) := by
+    rw [hv]; simp [powersOf, hs]
+  have := decide_dist0_eq (Q := Q) b (he (Fin.last n, j)) (pow_pos (by exact_mod_cast hB0) _)
+    hv1 hv2 hE
+  simp only [dec, hx]
+  simpa using this
 
 end FheSchemes.GSW.AP
