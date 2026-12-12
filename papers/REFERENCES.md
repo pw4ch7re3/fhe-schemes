@@ -16,6 +16,10 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | KPZ21 | A. Kim, Y. Polyakov, V. Zucca | Revisiting Homomorphic Encryption Schemes for Finite Fields | ASIACRYPT 2021 | IACR ePrint 2021/204 |
 | CKKS17 | J. H. Cheon, A. Kim, M. Kim, Y. Song | Homomorphic Encryption for Arithmetic of Approximate Numbers | ASIACRYPT 2017 | IACR ePrint 2016/421 |
 | CJP21 | I. Chillotti, M. Joye, P. Paillier | Programmable Bootstrapping Enables Efficient Homomorphic Inference of Deep Neural Networks | CSCML 2021 | IACR ePrint 2021/091 |
+| KPP22 | A. Kim, A. Papadimitriou, Y. Polyakov | Approximate Homomorphic Encryption with Reduced Approximation Error | CT-RSA 2022 | IACR ePrint 2020/1118 |
+| CHKKS19 | J. H. Cheon, K. Han, A. Kim, M. Kim, Y. Song | A Full RNS Variant of Approximate Homomorphic Encryption | SAC 2018 (LNCS 11349, 2019) | IACR ePrint 2018/931 |
+| LM21 | B. Li, D. Micciancio | On the Security of Homomorphic Encryption on Approximate Numbers | EUROCRYPT 2021 | IACR ePrint 2020/1533 |
+| GV23 | R. Geelen, F. Vercauteren | Bootstrapping for BGV and BFV Revisited | EUROCRYPT 2023 | IACR ePrint 2022/1363 |
 | DM15 | L. Ducas, D. Micciancio | FHEW: Bootstrapping Homomorphic Encryption in less than a second | EUROCRYPT 2015 | IACR ePrint 2014/816 |
 | CGGI20 | I. Chillotti, N. Gama, M. Georgieva, M. Izabachène | TFHE: Fast Fully Homomorphic Encryption over the Torus | J. Cryptology 33, 2020 | IACR ePrint 2018/421 |
 | BIPPS22 | C. Bonte, I. Iliashenko, J. Park, H. V. L. Pereira, N. P. Smart | FINAL: Faster FHE instantiated with NTRU and LWE | ASIACRYPT 2022 | IACR ePrint 2022/074 |
@@ -33,3 +37,5 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | DM15, CGGI20 | used by the TFHE/FHEW formalization (`Schemes/TFHE`) |
 | CKKS17 | `Common/CanonicalEmbedding` (§2.2), `Common/CanonicalEmbeddingReal` (§2.2, `S = ℝ[X]/(X^N+1)`), `Lattice/IntLift` (§2.1 `[z]_q`, §3.3 rounding), `Schemes/CKKS` (§3.3–3.4: valid encryption, KeyGen/Enc/Dec/Add/Mult/RS, Lemma 1 noise part, Lemmas 2–3 with worst-case constants; `Encoding`: §3.2/§3.4 `Ecd`/`Dcd`, Lemma 1 decoding part), `Common/CanonicalEmbeddingInverse` (§3.2 `σ⁻¹`, `σ : S → H` onto) |
 | CJP21 | stored for the TFHE programmable-bootstrapping variant; no modules yet |
+| LM21 | `Common/Crypto/HE` (§2 HE schemes, Definition 2 IND-CPA^D, Lemma 1 easy direction), `Schemes/CKKS/Security` (§4.1 Eq. (2), Theorem 1) |
+| KPP22, CHKKS19, GV23 | stored for the CKKS refinements and BGV/BFV bootstrapping; no modules yet |
