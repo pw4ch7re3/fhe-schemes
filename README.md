@@ -113,6 +113,10 @@ graph TD
   Rounding --> DGHVRed
   DGHVRed --> L43["Schemes/DGHV/Security/Lemma43<br/>DGHV10 Lemma 4.3 (fixed pk, precise)"]
   SD --> L43
+  SD --> Amp["Common/Probability/Amplify<br/>averaging, majority-vote bound"]
+  L43 --> LLSB["Schemes/DGHV/Security/LearnLSB<br/>DGHV10 §4.1 Learn-LSB correctness"]
+  Subg --> Amp
+  Amp --> LLSB
 ```
 
 ## Modelling conventions
