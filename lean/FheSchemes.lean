@@ -45,3 +45,7 @@ import FheSchemes.Schemes.BGV.ModSwitch.Correctness
 import FheSchemes.Schemes.BFV.Defs
 import FheSchemes.Schemes.BFV.Algorithms
 import FheSchemes.Schemes.BFV.Correctness
+import FheSchemes.Lattice.KeySwitch.Algorithms
+import FheSchemes.Lattice.KeySwitch.Correctness
+import FheSchemes.Schemes.BGV.KeySwitch
+import FheSchemes.Schemes.BFV.KeySwitch
