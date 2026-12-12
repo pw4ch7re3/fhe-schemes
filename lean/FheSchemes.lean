@@ -38,6 +38,8 @@ import FheSchemes.Schemes.GSW.Bootstrapping.AP14
 import FheSchemes.Schemes.GSW.HAO15.Defs
 import FheSchemes.Schemes.GSW.HAO15.SlotSwitch
 import FheSchemes.Schemes.GSW.Bootstrapping.HAO15
+import FheSchemes.Common.CRTMaps
+import FheSchemes.Schemes.GSW.Bootstrapping.CRT
 import FheSchemes.Schemes.CHIMERA.Slots
 import FheSchemes.Schemes.CHIMERA.BFVtoTFHE
 import FheSchemes.Schemes.CHIMERA.TFHEtoBFV
