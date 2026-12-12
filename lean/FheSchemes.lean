@@ -27,6 +27,7 @@ import FheSchemes.Common.Probability.Event
 import FheSchemes.Common.Probability.LeftoverHash
 import FheSchemes.Lattice.Regev.Security
 import FheSchemes.Lattice.Regev.DecryptionFailure
+import FheSchemes.Lattice.LWE.PublicKey
 import FheSchemes.Lattice.LPR.DecryptionFailure
 import FheSchemes.Lattice.Decomp.Defs
 import FheSchemes.Lattice.Decomp.Correctness

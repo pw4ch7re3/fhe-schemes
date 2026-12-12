@@ -16,9 +16,8 @@ Coins are explicit (see `FheSchemes.Lattice.LWE.Defs`).
   the LWE case (`R = ℤ`) of [BGV12, §3.1] (`E.Dec`), with the message encrypted as in
   [BGV12, §2.3] "`(a, ⟨a,s⟩ + 2e + m)`".
 
-*Assumption.* Public-key encryption (subset sums of public samples, [Reg05, §5],
-[BGV12, §3.1] `E.Enc`) is not formalized here; its output is again of the form above with
-a larger error, so the correctness theorems apply to it once that error is bounded.
+Public-key encryption (subset sums of public samples, [Reg05, §5], [BGV12, §3.1] `E.Enc`) is
+in `Lattice/Regev` and `Lattice/LWE/PublicKey` (`PubKey.dec_enc`, `PubKey.cpaAdv_le`).
 -/
 
 namespace FheSchemes.LWE
