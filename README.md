@@ -105,6 +105,7 @@ graph TD
   Torus --> Rnd
   Can --> TV["Bootstrapping/TestVector<br/>Alg 9 line 3"]
   SE --> GB["Bootstrapping/GateBootstrapping<br/>Alg 9–10, Thm 6.2–6.3"]
+  LWEA["Lattice/LWE/Assumption"] --> SEC["TFHE/Security<br/>[CGGI20] §2: TLWE CPA ≤ 2 LWE adv"]
   GB --> PBS["Bootstrapping/Programmable<br/>[CJP21] §4.2: programmable bootstrapping (LUT)"]
   KS --> GB
   Rnd --> GB

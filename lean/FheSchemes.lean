@@ -56,6 +56,7 @@ import FheSchemes.Schemes.TFHE.Variants.DM15
 import FheSchemes.Schemes.TFHE.Variants.DM15MsbExtract
 import FheSchemes.Schemes.TFHE.Variants.LMKCDEYWindow
 import FheSchemes.Schemes.TFHE.Bootstrapping.Programmable
+import FheSchemes.Schemes.TFHE.Security
 import FheSchemes.Common.Probability.Subgaussian
 import FheSchemes.Common.CanonicalEmbedding
 import FheSchemes.Lattice.GLWE.Defs
