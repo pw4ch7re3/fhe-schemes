@@ -119,6 +119,9 @@ graph TD
   PBS --> GPBS["Bootstrapping/GeneralizedPBS<br/>[CLOT21] Alg 3, 6, Thm 4, 7: (κ, ϑ) modulus switching, PBSmanyLUT"]
   GPBS --> WOP["Bootstrapping/WoP<br/>[CLOT21] Alg 4–5, Thm 5–6: PBS without padding"]
   WOP --> LMT["Bootstrapping/LWEMultTensor<br/>[CLOT21] Alg 1 (N = 1), Thm 1: LWE multiplication"]
+  LMT --> LMP["Bootstrapping/LWEMultPacked<br/>[CLOT21] Alg 1 (general k, N), Alg 2, Thm 1-3: PackingKS + GLWE mult"]
+  SE --> LMP
+  RKS --> LMP
   KS --> LMT
   KS --> GB
   Rnd --> GB

@@ -59,6 +59,7 @@ import FheSchemes.Schemes.TFHE.Bootstrapping.Programmable
 import FheSchemes.Schemes.TFHE.Bootstrapping.GeneralizedPBS
 import FheSchemes.Schemes.TFHE.Bootstrapping.WoP
 import FheSchemes.Schemes.TFHE.Bootstrapping.LWEMultTensor
+import FheSchemes.Schemes.TFHE.Bootstrapping.LWEMultPacked
 import FheSchemes.Schemes.TFHE.Security
 import FheSchemes.Common.Probability.SubgaussianSum
 import FheSchemes.Schemes.TFHE.Noise.KeySwitch
