@@ -96,6 +96,9 @@ graph TD
   Squash --> ColSum
   DecompCorr --> ColSum
   DGHVCorr --> CNTKey["Schemes/DGHV/Variants/CompressedKey<br/>CNT12 §3.1"]
+  Adv --> SD["Common/Probability/StatDist<br/>statistical distance, intervals"]
+  SD --> CNTKeySec["Schemes/DGHV/Variants/CompressedKeySecurity<br/>CNT12 Lemma 1 (corrected proof)"]
+  CNTKey --> CNTKeySec
   DGHVAlg --> CNTMS["Schemes/DGHV/Leveled/ModSwitch<br/>CNT12 Lemmas 4, 5, SwitchKey"]
   DecompCorr --> CNTMS
   CNTMS --> CNTLev["Schemes/DGHV/Leveled/Correctness<br/>CNT12 Thm 3 step, ladder"]

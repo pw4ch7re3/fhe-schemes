@@ -20,6 +20,8 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | DGHV10 | M. van Dijk, C. Gentry, S. Halevi, V. Vaikuntanathan | Fully Homomorphic Encryption over the Integers | EUROCRYPT 2010 | IACR ePrint 2009/616 |
 | CMNT11 | J.-S. Coron, A. Mandal, D. Naccache, M. Tibouchi | Fully Homomorphic Encryption over the Integers with Shorter Public Keys | CRYPTO 2011 | IACR ePrint 2011/441 |
 | CNT12 | J.-S. Coron, D. Naccache, M. Tibouchi | Public Key Compression and Modulus Switching for Fully Homomorphic Encryption over the Integers | EUROCRYPT 2012 | IACR ePrint 2011/440 |
+| CLT13 | J.-S. Coron, T. Lepoint, M. Tibouchi | Batch Fully Homomorphic Encryption over the Integers | EUROCRYPT 2013 | IACR ePrint 2013/036 |
+| CS15 | J. H. Cheon, D. Stehlé | Fully Homomorphic Encryption over the Integers Revisited | EUROCRYPT 2015 | IACR ePrint 2016/837 |
 
 ## Where each paper is used
 
@@ -33,5 +35,6 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CKKS17 | `Common/CanonicalEmbedding` (§2.2 canonical embedding norm and its first two properties) |
 | DGHV10 | `Lattice/ApproxGCD/*` (§3 `D_{γ,ρ}(p)`, Definition 4.1), `Common/MvPolyBound` (Lemma 3.5 bound), `Common/HammingWeightBits` (Lemma 6.3), `Schemes/DGHV/{Defs,Algorithms,Correctness}` (§3, Lemmas A.1, 3.5, A.2, 3.3; Lemma A.1 bound corrected), `Schemes/DGHV/Bootstrapping/{Squash,ColumnSum}` (§6.1, Lemma 6.1, part of Theorem 6.2), `Common/Crypto/{Bootstrappable,GentryBootstrap}` (Definitions 2.2–2.6, Theorem 2.7 correctness and compactness), `Common/Probability/SubsetSumUniform` (Lemma 4.4), `Common/CarrySave` (three-for-two trick of Theorem 6.2), `Schemes/DGHV/Security/Reduction` (deterministic steps of Theorem 4.2) |
 | CMNT11 | cited by `Schemes/DGHV/Variants/CompressedKey` as the compression technique CNT12 improves; not formalized separately |
-| CNT12 | `Lattice/ApproxGCD/Assumption` (Definitions 1, 3), `Schemes/DGHV/Variants/CompressedKey` (§3.1), `Schemes/DGHV/Leveled/{ModSwitch,Correctness}` (§5.2–5.5, Lemmas 4, 5, SwitchKey, Theorem 3 induction step), `Schemes/DGHV/Leveled/Security` (simulation step of Theorem 4) |
+| CNT12 | `Lattice/ApproxGCD/Assumption` (Definitions 1, 3), `Schemes/DGHV/Variants/CompressedKey` (§3.1), `Schemes/DGHV/Variants/CompressedKeySecurity` (Lemma 1, corrected proof), `Common/Probability/StatDist` (§3.3 statistical distance), `Schemes/DGHV/Leveled/{ModSwitch,Correctness}` (§5.2–5.5, Lemmas 4, 5, SwitchKey, Theorem 3 induction step), `Schemes/DGHV/Leveled/Security` (simulation step of Theorem 4) |
+| CLT13, CS15 | consulted for DGHV10 Theorem 4.2 (CLT13 Lemma 12 is again a sketch that defers to DGHV10; CS15 proves security of a different scheme from decisional AGCD); not formalized |
 | DM15, CGGI20 | used by the TFHE/FHEW formalization (`Schemes/TFHE`) |
