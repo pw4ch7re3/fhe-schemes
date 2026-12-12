@@ -25,8 +25,8 @@ Main results:
   `p^{ℓ'-ℓ}·m`; we state it for any `q'` with ratio `r = q'/q`;
 * `add_valid`, `mult_valid` ([CKKS17, Lemma 3]).
 
-The decoding part of Lemma 1 (`Dcd(Dec(c)) = z` for `Δ > N + 2B_clean`) needs `Ecd`/`Dcd`
-and is left to the encoding module.
+The decoding part of Lemma 1 (`Dcd(Dec(c)) = z` for `Δ > N + 2B_clean`) is
+`CKKS.Encoding.dcd_dec_enc`.
 -/
 
 namespace FheSchemes.CKKS

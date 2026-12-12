@@ -65,3 +65,5 @@ import FheSchemes.Lattice.IntLift
 import FheSchemes.Schemes.CKKS.Defs
 import FheSchemes.Schemes.CKKS.Algorithms
 import FheSchemes.Schemes.CKKS.Correctness
+import FheSchemes.Common.CanonicalEmbeddingInverse
+import FheSchemes.Schemes.CKKS.Encoding

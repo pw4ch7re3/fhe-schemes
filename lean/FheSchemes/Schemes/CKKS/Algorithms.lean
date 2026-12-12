@@ -18,7 +18,7 @@ The RLWE instantiation of [CKKS17, §3.4] (BGV with multiplication by raising th
   `c_mult = (d₀, d₁) + ⌊P⁻¹·d₂·evk⌉ (mod q_ℓ)`.
 * `RS_{ℓ→ℓ'}(c) = ⌊(q_ℓ'/q_ℓ)·c⌉ (mod q_ℓ')`.
 
-`Ecd`/`Dcd` ([CKKS17, §3.2]) are not formalized here yet.
+`Ecd`/`Dcd` ([CKKS17, §3.2]) are in `CKKS.Encoding`.
 -/
 
 namespace FheSchemes.CKKS
