@@ -57,6 +57,9 @@ inductive Query (M C G : Type*) : Type _
   | eval (g : G) (J : List ℕ) (k : Option C → Query M C G)
   /-- query `D(j)`; the answer is `none` (`⊥`) unless `S[j].m₀ = S[j].m₁` -/
   | dec (j : ℕ) (k : Option M → Query M C G)
+  /-- the adversary samples `m ← p` with its own coins (used by simulators, e.g. [LMSS22,
+  proof of Theorem 2], where the `G₁` decryption oracle is simulated) -/
+  | sample (p : PMF M) (k : M → Query M C G)
 
 /-- **Definition.** An IND-CPA^D adversary: from `pk, ek`, a distribution over strategies. -/
 def CPADAdversary (PK EK M C G : Type*) := PK → EK → PMF (Query M C G)
@@ -85,6 +88,7 @@ noncomputable def runOracles (E : HEScheme PK SK EK M C G) (b : Bool) (pk : PK) 
           if t.1 = t.2.1 then runOracles E b pk sk ek S (k (some (E.dec sk t.2.2)))
           else runOracles E b pk sk ek S (k none)
       | none => runOracles E b pk sk ek S (k none)
+  | S, .sample p k => p.bind fun m => runOracles E b pk sk ek S (k m)
 
 /-- **Definition** ([LM21, Definition 2]). The experiment `Expr_b^{ind-cpa^D}[A]`. -/
 noncomputable def indcpaDExp (E : HEScheme PK SK EK M C G) (A : CPADAdversary PK EK M C G)
