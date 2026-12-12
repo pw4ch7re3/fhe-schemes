@@ -17,6 +17,7 @@ import FheSchemes.Lattice.LPR.Defs
 import FheSchemes.Lattice.LPR.Algorithms
 import FheSchemes.Lattice.LPR.Correctness
 import FheSchemes.Common.Probability.Advantage
+import FheSchemes.Common.Probability.IidHybrid
 import FheSchemes.Common.Crypto.PKE
 import FheSchemes.Lattice.RLWE.Assumption
 import FheSchemes.Lattice.LPR.Security
@@ -98,6 +99,9 @@ import FheSchemes.Schemes.NTRU.LTV.Security
 import FheSchemes.Schemes.NTRU.YASHE.Defs
 import FheSchemes.Schemes.NTRU.YASHE.Correctness
 import FheSchemes.Schemes.NTRU.YASHE.Mult
+import FheSchemes.Schemes.NTRU.FNTRU.Defs
+import FheSchemes.Schemes.NTRU.FNTRU.Correctness
+import FheSchemes.Schemes.NTRU.FNTRU.Security
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness
 import FheSchemes.Lattice.ModSwitch.Ring

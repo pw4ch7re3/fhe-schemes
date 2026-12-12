@@ -214,7 +214,7 @@ graph TD
 
 The roots of the NTRU family: the modified NTRU encryption of [LTV12, §2.7] with its
 multikey evaluation (§3.3) and its security from DSPR and RLWE (§2.7.1), and YASHE as stated
-in [LN14, §2.4]. Integer keys and noise live in `ℤ[X]/(X^N+1)` (`Common/NegacyclicIntPoly`).
+in [LN14, §2.4], and the flattened (GSW-style) F-NTRU of [DS16]. Integer keys and noise live in `ℤ[X]/(X^N+1)` (`Common/NegacyclicIntPoly`).
 
 ```mermaid
 flowchart TD
@@ -230,6 +230,11 @@ flowchart TD
   DecZ --> YD
   YD --> YC["NTRU/YASHE/Correctness<br/>[LN14] §3.3: dec, fresh, add, KeySwitch"]
   YC --> YM["NTRU/YASHE/Mult<br/>[LN14] §2.4 Mult: ⌊t/q·c₁c₂⌉, noise under f²"]
+  LTVC --> FD["NTRU/FNTRU/Defs<br/>[DS16] §3: Flatten(μI + BitDecomp(c))"]
+  FD --> FC["NTRU/FNTRU/Correctness<br/>[DS16] §3.1, §6: dec, fresh, XOR, AND"]
+  Hyb["Common/Probability/IidHybrid<br/>hybrid over i.i.d. samples"] --> FS["NTRU/FNTRU/Security<br/>[DS16] §5: CPA ≤ 2 DSPR + 2ℓ RLWE"]
+  FC --> FS
+  LTVS --> FS
 ```
 
 ## Modelling conventions
