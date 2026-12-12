@@ -2,6 +2,7 @@
 Copyright (c) 2026. Released under the MIT license (see LICENSE).
 -/
 import FheSchemes.Common.LiftingPolynomial
+import FheSchemes.Common.DigitRetain
 import FheSchemes.Lattice.Bootstrapping.RoundDown
 
 /-!
@@ -30,6 +31,22 @@ numerator is divisible by `p`), as the paper's "exact division by `p`" requires.
 
 The lifting polynomials are any family with `IsLifting` (Lemma 3 with `e' = e`);
 `isLifting_liftingPoly` gives one from `exists_liftingPoly`.
+
+## Chen/Han digit extraction ([GV23, §6.2, Algorithm 2])
+
+```
+z ← w;  for i ← 0 to v−1: w_{i,0} ← w
+for i ← 0 to v−1:
+  z ← (z − G_{e−i}(w_{i,0}))/p
+  for j ← 0 to v−i−2:
+    w_{i,j+1} ← F_{j+1}(w_{i,j})
+    w_{i+j+1,0} ← (w_{i+j+1,0} − w_{i,j+1})/p
+return z
+```
+The `w_{k,0}` are those of Algorithm 1 with `e` replaced by `v` (the inner loop stops at
+`k = v − 1`), so we reuse `stateAfter F p v w`. `digitExtractCH_spec` and
+`digitExtractCH_roundDivInt` are the analogues of the Algorithm 1 statements, with the lowest
+digit retain polynomials `G_e` of [GV23, Lemma 4] (`IsDigitRetain`, `digitRetainPoly`).
 -/
 
 namespace FheSchemes
@@ -80,40 +97,44 @@ lemma liftChain_dvd {p : ℕ} {F : ℕ → ℤ[X]} (hF : IsLifting p F) {x d : �
     rw [liftChain, show liftChain F x j = d + p ^ (j + 1) * y by linear_combination hy]
     exact this
 
+/-- The invariant of [GV23, Algorithm 1]: `w_{k,0} ≡ T_i (mod p^{k+1-i})` for `i ≤ k < e`
+after `i` outer iterations ("`w_{i,j} = w_i (mod p^{j+1})`"). -/
+theorem stateAfter_dvd {p : ℕ} (hp : 0 < p) {F : ℕ → ℤ[X]} (hF : IsLifting p F)
+    {e v : ℕ} (T d : ℕ → ℤ) (hd : ∀ i < v, IsBalancedDigit p (d i))
+    (hT : ∀ i < v, T i = d i + p * T (i + 1)) (w : ℤ) (hw : w = T 0) :
+    ∀ i ≤ v, ∀ k, i ≤ k → k < e → (p : ℤ) ^ (k + 1 - i) ∣ stateAfter F p e w i k - T i := by
+  have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne'
+  intro i
+  induction i with
+  | zero => intro _ k _ _; simp [stateAfter, hw]
+  | succ i ih =>
+    intro hi k hik hk
+    have hiv : i < v := by omega
+    have hW := ih (by omega) k (by omega) hk
+    have hWi := ih (by omega) i le_rfl (by omega)
+    rw [show i + 1 - i = 1 by omega, pow_one, hT i hiv] at hWi
+    have hWi' : (p : ℤ) ∣ stateAfter F p e w i i - d i := by
+      obtain ⟨c, hc⟩ := hWi; exact ⟨c + T (i + 1), by linear_combination hc⟩
+    have hL := liftChain_dvd hF (hd i hiv) hWi' (k - i)
+    rw [show k - i + 1 = k + 1 - i by omega] at hL
+    obtain ⟨a, ha⟩ := hW
+    obtain ⟨b, hb⟩ := hL
+    obtain ⟨m, hm⟩ : ∃ m, k + 1 - i = m + 1 := ⟨k - i, by omega⟩
+    rw [hm] at ha hb
+    have hnum : stateAfter F p e w i k - liftChain F (stateAfter F p e w i i) (k - i)
+        = p * (T (i + 1) + p ^ m * (a - b)) := by
+      rw [hT i hiv] at ha; linear_combination ha - hb
+    simp only [stateAfter, digitStep, show i < k ∧ k < e from ⟨by omega, hk⟩, and_self,
+      ite_true, hnum, Int.mul_ediv_cancel_left _ hp0]
+    rw [show k + 1 - (i + 1) = m by omega]
+    exact ⟨a - b, by ring⟩
+
 /-- **Theorem** (correctness of [GV23, Algorithm 1]). -/
 theorem digitExtract_spec {p : ℕ} (hp : 0 < p) {F : ℕ → ℤ[X]} (hF : IsLifting p F)
     {e v : ℕ} (hve : v < e) (T d : ℕ → ℤ) (hd : ∀ i < v, IsBalancedDigit p (d i))
     (hT : ∀ i < v, T i = d i + p * T (i + 1)) (w : ℤ) (hw : w = T 0) :
     (p : ℤ) ^ (e - v) ∣ digitExtract F p e v w - T v := by
-  have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne'
-  -- invariant: `w_{k,0} ≡ T_i (mod p^{k+1-i})` for `i ≤ k < e`
-  have inv : ∀ i ≤ v, ∀ k, i ≤ k → k < e →
-      (p : ℤ) ^ (k + 1 - i) ∣ stateAfter F p e w i k - T i := by
-    intro i
-    induction i with
-    | zero => intro _ k _ _; simp [stateAfter, hw]
-    | succ i ih =>
-      intro hi k hik hk
-      have hiv : i < v := by omega
-      have hW := ih (by omega) k (by omega) hk
-      have hWi := ih (by omega) i le_rfl (by omega)
-      rw [show i + 1 - i = 1 by omega, pow_one, hT i hiv] at hWi
-      have hWi' : (p : ℤ) ∣ stateAfter F p e w i i - d i := by
-        obtain ⟨c, hc⟩ := hWi; exact ⟨c + T (i + 1), by linear_combination hc⟩
-      have hL := liftChain_dvd hF (hd i hiv) hWi' (k - i)
-      rw [show k - i + 1 = k + 1 - i by omega] at hL
-      obtain ⟨a, ha⟩ := hW
-      obtain ⟨b, hb⟩ := hL
-      obtain ⟨m, hm⟩ : ∃ m, k + 1 - i = m + 1 := ⟨k - i, by omega⟩
-      rw [hm] at ha hb
-      have hnum : stateAfter F p e w i k - liftChain F (stateAfter F p e w i i) (k - i)
-          = p * (T (i + 1) + p ^ m * (a - b)) := by
-        rw [hT i hiv] at ha; linear_combination ha - hb
-      simp only [stateAfter, digitStep, show i < k ∧ k < e from ⟨by omega, hk⟩, and_self,
-        ite_true, hnum, Int.mul_ediv_cancel_left _ hp0]
-      rw [show k + 1 - (i + 1) = m by omega]
-      exact ⟨a - b, by ring⟩
-  have := inv v le_rfl (e - 1) (by omega) (by omega)
+  have := stateAfter_dvd hp hF (e := e) T d hd hT w hw v le_rfl (e - 1) (by omega) (by omega)
   rwa [show e - 1 + 1 - v = e - v by omega] at this
 
 /-- Balanced digit expansion: for odd `p` and `2|x - p^v z| < p^v`, `x` has `v` balanced digits
@@ -166,27 +187,98 @@ theorem exists_balanced_expansion {p : ℕ} (hp : Odd p) :
       | zero => simp only; rw [hT0]; linear_combination hx'
       | succ i => exact hT i (by omega)
 
+/-- For odd `p`, `2|w − p^v·⌊w/p^v⌉| < p^v` (no ties since `p^v` is odd). -/
+lemma two_mul_abs_sub_roundDivInt {p : ℕ} (hp : Odd p) (v : ℕ) (w : ℤ) :
+    2 * |w - (p : ℤ) ^ v * roundDivInt (p ^ v) w| < (p : ℤ) ^ v := by
+  have hp0 : 0 < p := hp.pos
+  have hpv : (0 : ℚ) < (p : ℚ) ^ v := by positivity
+  set z := roundDivInt (p ^ v) w with hz
+  have h1 := abs_sub_round ((w : ℚ) / ((p ^ v : ℕ) : ℚ))
+  have h2 : 2 * |((w - (p : ℤ) ^ v * z : ℤ) : ℚ)| ≤ (p : ℚ) ^ v := by
+    have : ((w - (p : ℤ) ^ v * z : ℤ) : ℚ) = (p : ℚ) ^ v * ((w : ℚ) / ((p ^ v : ℕ) : ℚ) - z) := by
+      push_cast; field_simp
+    rw [this, abs_mul, abs_of_pos hpv, hz, roundDivInt]
+    nlinarith
+  have h3 : 2 * |w - (p : ℤ) ^ v * z| ≤ (p : ℤ) ^ v := by exact_mod_cast h2
+  have hodd : Odd ((p : ℤ) ^ v) := by exact_mod_cast hp.pow
+  rcases h3.lt_or_eq with h | h
+  · exact h
+  · exfalso; rw [← h] at hodd; exact (Int.not_odd_iff_even.2 ⟨_, two_mul _⟩) hodd
+
 /-- **Theorem** ([GV23, §6]: digit extraction computes `⌊w/p^v⌉ (mod p^{e−v})` for odd `p`). -/
 theorem digitExtract_roundDivInt {p : ℕ} (hp : Odd p) {F : ℕ → ℤ[X]} (hF : IsLifting p F)
     {e v : ℕ} (hve : v < e) (w : ℤ) :
     (p : ℤ) ^ (e - v) ∣ digitExtract F p e v w - roundDivInt (p ^ v) w := by
-  have hp0 : 0 < p := hp.pos
-  have hpv : (0 : ℚ) < (p : ℚ) ^ v := by positivity
-  set z := roundDivInt (p ^ v) w with hz
-  have hb : 2 * |w - (p : ℤ) ^ v * z| < (p : ℤ) ^ v := by
-    have h1 := abs_sub_round ((w : ℚ) / ((p ^ v : ℕ) : ℚ))
-    have h2 : 2 * |((w - (p : ℤ) ^ v * z : ℤ) : ℚ)| ≤ (p : ℚ) ^ v := by
-      have : ((w - (p : ℤ) ^ v * z : ℤ) : ℚ) = (p : ℚ) ^ v * ((w : ℚ) / ((p ^ v : ℕ) : ℚ) - z) := by
-        push_cast; field_simp
-      rw [this, abs_mul, abs_of_pos hpv, hz, roundDivInt]
-      nlinarith
-    have h3 : 2 * |w - (p : ℤ) ^ v * z| ≤ (p : ℤ) ^ v := by exact_mod_cast h2
-    have hodd : Odd ((p : ℤ) ^ v) := by exact_mod_cast hp.pow
-    rcases h3.lt_or_eq with h | h
-    · exact h
-    · exfalso; rw [← h] at hodd; exact (Int.not_odd_iff_even.2 ⟨_, two_mul _⟩) hodd
-  obtain ⟨T, d, hT0, hTv, hd, hT⟩ := exists_balanced_expansion hp v w z hb
-  have := digitExtract_spec hp0 hF hve T d hd hT w hT0.symm
+  obtain ⟨T, d, hT0, hTv, hd, hT⟩ :=
+    exists_balanced_expansion hp v w _ (two_mul_abs_sub_roundDivInt hp v w)
+  have := digitExtract_spec hp.pos hF hve T d hd hT w hT0.symm
+  rwa [hTv] at this
+
+/-- `G_e(w₀ + p·w₁) ≡ w₀ (mod p^e)` for balanced `w₀` ([GV23, Lemma 4]). -/
+def IsDigitRetain (p : ℕ) (G : ℕ → ℤ[X]) : Prop :=
+  ∀ e, ∀ w₀ w₁ : ℤ, IsBalancedDigit p w₀ → (p : ℤ) ^ e ∣ (G e).eval (w₀ + p * w₁) - w₀
+
+/-- **Definition** (the lowest digit retain polynomials `G_e` of [GV23, Lemma 4]). -/
+noncomputable def digitRetainPoly (p : ℕ) [Fact p.Prime] (e : ℕ) : ℤ[X] :=
+  (exists_digitRetainPoly p e).choose
+
+lemma natDegree_digitRetainPoly_le (p : ℕ) [Fact p.Prime] (e : ℕ) :
+    (digitRetainPoly p e).natDegree ≤ (e - 1) * (p - 1) + 1 :=
+  (exists_digitRetainPoly p e).choose_spec.1
+
+lemma isDigitRetain_digitRetainPoly (p : ℕ) [Fact p.Prime] :
+    IsDigitRetain p (digitRetainPoly p) :=
+  fun e => (exists_digitRetainPoly p e).choose_spec.2
+
+/-- **Algorithm** (the variable `z` of [GV23, Algorithm 2] after `i` iterations). -/
+noncomputable def chenHanZ (F G : ℕ → ℤ[X]) (p e v : ℕ) (w : ℤ) : ℕ → ℤ
+  | 0 => w
+  | i + 1 => (chenHanZ F G p e v w i - (G (e - i)).eval (stateAfter F p v w i i)) / p
+
+/-- **Algorithm** (Chen/Han digit extraction, [GV23, §6.2, Algorithm 2]). -/
+noncomputable def digitExtractCH (F G : ℕ → ℤ[X]) (p e v : ℕ) (w : ℤ) : ℤ :=
+  chenHanZ F G p e v w v
+
+/-- **Theorem** (correctness of [GV23, Algorithm 2]). -/
+theorem digitExtractCH_spec {p : ℕ} (hp : 0 < p) {F G : ℕ → ℤ[X]} (hF : IsLifting p F)
+    (hG : IsDigitRetain p G) {e v : ℕ} (hve : v ≤ e) (T d : ℕ → ℤ)
+    (hd : ∀ i < v, IsBalancedDigit p (d i)) (hT : ∀ i < v, T i = d i + p * T (i + 1)) (w : ℤ)
+    (hw : w = T 0) :
+    (p : ℤ) ^ (e - v) ∣ digitExtractCH F G p e v w - T v := by
+  have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne'
+  have inv : ∀ i ≤ v, (p : ℤ) ^ (e - i) ∣ chenHanZ F G p e v w i - T i := by
+    intro i
+    induction i with
+    | zero => intro _; simp [chenHanZ, hw]
+    | succ i ih =>
+      intro hi
+      have hiv : i < v := by omega
+      -- `w_{i,0} ≡ d_i (mod p)`
+      have hWi := stateAfter_dvd hp hF (e := v) T d hd hT w hw i (by omega) i le_rfl hiv
+      rw [show i + 1 - i = 1 by omega, pow_one, hT i hiv] at hWi
+      obtain ⟨c, hc⟩ := hWi
+      have hGi := hG (e - i) (d i) (c + T (i + 1)) (hd i hiv)
+      rw [show d i + p * (c + T (i + 1)) = stateAfter F p v w i i by linear_combination -hc]
+        at hGi
+      obtain ⟨a, ha⟩ := ih (by omega)
+      obtain ⟨b, hb⟩ := hGi
+      obtain ⟨m, hm⟩ : ∃ m, e - i = m + 1 := ⟨e - i - 1, by omega⟩
+      rw [hm] at ha hb
+      have hnum : chenHanZ F G p e v w i - (G (e - i)).eval (stateAfter F p v w i i)
+          = p * (T (i + 1) + p ^ m * (a - b)) := by
+        rw [hT i hiv] at ha; rw [hm]; linear_combination ha - hb
+      simp only [chenHanZ, hnum, Int.mul_ediv_cancel_left _ hp0]
+      rw [show e - (i + 1) = m by omega]
+      exact ⟨a - b, by ring⟩
+  exact inv v le_rfl
+
+/-- **Theorem** ([GV23, §6.2]: Algorithm 2 computes `⌊w/p^v⌉ (mod p^{e−v})` for odd `p`). -/
+theorem digitExtractCH_roundDivInt {p : ℕ} (hp : Odd p) {F G : ℕ → ℤ[X]} (hF : IsLifting p F)
+    (hG : IsDigitRetain p G) {e v : ℕ} (hve : v ≤ e) (w : ℤ) :
+    (p : ℤ) ^ (e - v) ∣ digitExtractCH F G p e v w - roundDivInt (p ^ v) w := by
+  obtain ⟨T, d, hT0, hTv, hd, hT⟩ :=
+    exists_balanced_expansion hp v w _ (two_mul_abs_sub_roundDivInt hp v w)
+  have := digitExtractCH_spec hp.pos hF hG hve T d hd hT w hT0.symm
   rwa [hTv] at this
 
 end FheSchemes

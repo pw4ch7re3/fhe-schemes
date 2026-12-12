@@ -20,6 +20,7 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CHKKS19 | J. H. Cheon, K. Han, A. Kim, M. Kim, Y. Song | A Full RNS Variant of Approximate Homomorphic Encryption | SAC 2018 (LNCS 11349, 2019) | IACR ePrint 2018/931 |
 | LM21 | B. Li, D. Micciancio | On the Security of Homomorphic Encryption on Approximate Numbers | EUROCRYPT 2021 | IACR ePrint 2020/1533 |
 | GV23 | R. Geelen, F. Vercauteren | Bootstrapping for BGV and BFV Revisited | EUROCRYPT 2023 | IACR ePrint 2022/1363 |
+| CH18 | H. Chen, K. Han | Homomorphic Lower Digits Removal and Improved FHE Bootstrapping | EUROCRYPT 2018 | IACR ePrint 2018/067 |
 | LMSS22 | B. Li, D. Micciancio, M. Schultz, J. Sorrell | Securing Approximate Homomorphic Encryption Using Differential Privacy | CRYPTO 2022 | IACR ePrint 2022/816 |
 | DM15 | L. Ducas, D. Micciancio | FHEW: Bootstrapping Homomorphic Encryption in less than a second | EUROCRYPT 2015 | IACR ePrint 2014/816 |
 | CGGI20 | I. Chillotti, N. Gama, M. Georgieva, M. Izabachène | TFHE: Fast Fully Homomorphic Encryption over the Torus | J. Cryptology 33, 2020 | IACR ePrint 2018/421 |
@@ -40,5 +41,6 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CJP21 | stored for the TFHE programmable-bootstrapping variant; no modules yet |
 | LM21 | `Common/Crypto/HE` (§2 HE schemes, Definition 2 IND-CPA^D, Lemma 1 easy direction), `Schemes/CKKS/Security` (§4.1 Eq. (2), Theorem 1) |
 | KPP22 | `Schemes/CKKS/ReducedError` (§3.2 `Mult'` = rescale then multiply) |
-| GV23 | `Lattice/Bootstrapping/RoundDown` (§3.3 last step `[⌊w/p^{e-r}⌉]_{p^r}`), `Schemes/BGV/Bootstrapping/SimplifiedDecryption` (§3.2 Eq. (8), §3.3 Eqs. (10), (11)), `Schemes/BFV/Bootstrapping/SimplifiedDecryption` (§3.2 Eq. (9), §3.3 Eq. (12)), `Common/LiftingPolynomial` (§6.1 Lemma 3, via interpolation modulo `p^e`), `Lattice/Bootstrapping/DigitExtract` (§6.1 Algorithm 1, output `⌊w/p^v⌉ mod p^{e−v}` for odd `p`) |
+| GV23 | `Lattice/Bootstrapping/RoundDown` (§3.3 last step `[⌊w/p^{e-r}⌉]_{p^r}`), `Schemes/BGV/Bootstrapping/SimplifiedDecryption` (§3.2 Eq. (8), §3.3 Eqs. (10), (11)), `Schemes/BFV/Bootstrapping/SimplifiedDecryption` (§3.2 Eq. (9), §3.3 Eq. (12)), `Common/LiftingPolynomial` (§6.1 Lemma 3, via interpolation modulo `p^e`), `Common/DigitRetain` (§6.2 Lemma 4), `Lattice/Bootstrapping/DigitExtract` (§6.1 Algorithm 1 and §6.2 Algorithm 2, output `⌊w/p^v⌉ mod p^{e−v}` for odd `p`), `Common/DiagonalMethod` (§4.1 Eqs. (14), (15), baby-step/giant-step split) |
+| CH18 | `Common/DigitRetain` (Lemma 3 = GV23 Lemma 4, via forward differences of `n − [n]_p`) |
 | CHKKS19, LMSS22 | stored for RNS-CKKS and noise flooding; no modules yet |

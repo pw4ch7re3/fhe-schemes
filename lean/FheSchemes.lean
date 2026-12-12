@@ -55,6 +55,8 @@ import FheSchemes.Schemes.BFV.Mult.Correctness
 import FheSchemes.Schemes.BFV.Mult.Relin
 import FheSchemes.Lattice.Bootstrapping.RoundDown
 import FheSchemes.Common.LiftingPolynomial
+import FheSchemes.Common.DigitRetain
+import FheSchemes.Common.DiagonalMethod
 import FheSchemes.Lattice.Bootstrapping.DigitExtract
 import FheSchemes.Schemes.BGV.Bootstrapping.SimplifiedDecryption
 import FheSchemes.Schemes.BFV.Bootstrapping.SimplifiedDecryption
