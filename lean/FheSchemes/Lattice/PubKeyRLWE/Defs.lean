@@ -34,4 +34,17 @@ lemma eval_eq_phase (s : Rq Q N) (ct : Ct Q N) :
     eval s ct = RLWE.phase s ⟨-ct.c1, ct.c0⟩ := by
   simp [eval, RLWE.phase]
 
+/-- **Definition** (degree-2 ciphertext, [KPZ21, §2.2.1]: "`ct_mult = (…) ∈ R_Q³` is a degree-2
+ciphertext"). -/
+@[ext] structure Ct2 (Q N : ℕ) where
+  /-- the coefficient of `1` -/
+  d0 : Rq Q N
+  /-- the coefficient of `s` -/
+  d1 : Rq Q N
+  /-- the coefficient of `s²` -/
+  d2 : Rq Q N
+
+/-- **Definition** (evaluation of a degree-2 ciphertext). `ct(s) = d₀ + d₁·s + d₂·s²`. -/
+noncomputable def eval2 (s : Rq Q N) (ct : Ct2 Q N) : Rq Q N := ct.d0 + ct.d1 * s + ct.d2 * s ^ 2
+
 end FheSchemes.PubKeyRLWE

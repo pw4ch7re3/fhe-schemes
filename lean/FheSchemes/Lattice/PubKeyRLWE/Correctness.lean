@@ -10,6 +10,7 @@ import FheSchemes.Common.InfNorm
 * `eval_keyGen` : `pk(s) = τ·e` ("`A·s = 2e`" in [BGV12, §3.1]).
 * `eval_enc` ([KPZ21, §2.2.1, Eq. (1)]): `ct(s) = μ + τ·(u·e + e₁·s + e₀)`.
 * `eval_add` ([KPZ21, §2.2.1]): `ct_add(s) = ct(s) + ct'(s)`.
+* `eval2_tensor` ([KPZ21, §2.2.1]): `ct_mult(s) = ct(s)·ct'(s)`.
 * `infNorm_freshNoise_le` ([KPZ21, §3.1]: "the noise of fresh ciphertexts … is bounded by
   `B_err(2δ_R B_key + 1)`").
 -/
@@ -31,6 +32,11 @@ theorem eval_enc (τ : ℕ) (s a e μ u e₀ e₁ : Rq Q N) :
 /-- **Theorem** ([KPZ21, §2.2.1]). -/
 theorem eval_add (s : Rq Q N) (ct ct' : Ct Q N) : eval s (add ct ct') = eval s ct + eval s ct' := by
   simp only [eval, add]; ring
+
+/-- **Theorem** ([KPZ21, §2.2.1]: `(c₀ + c₁·s)·(c₀' + c₁'·s)` is the evaluation of `ct_mult`). -/
+theorem eval2_tensor (s : Rq Q N) (ct ct' : Ct Q N) :
+    eval2 s (tensor ct ct') = eval s ct * eval s ct' := by
+  simp only [eval2, tensor, eval]; ring
 
 /-- **Theorem** (fresh noise bound, [KPZ21, §3.1]). If `‖u‖_∞, ‖s‖_∞ ≤ B_key`,
 `‖e‖_∞, ‖e₀‖_∞, ‖e₁‖_∞ ≤ B_err` and `δ` is an expansion factor, then

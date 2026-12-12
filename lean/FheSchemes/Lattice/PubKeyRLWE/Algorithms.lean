@@ -34,6 +34,11 @@ noncomputable def enc (τ : ℕ) (pk : Ct Q N) (μ u e₀ e₁ : Rq Q N) : Ct Q 
 `ct_add = ([c₀ + c₀']_Q, [c₁ + c₁']_Q)`. -/
 noncomputable def add (ct ct' : Ct Q N) : Ct Q N := ⟨ct.c0 + ct'.c0, ct.c1 + ct'.c1⟩
 
+/-- **Algorithm** (tensoring, [KPZ21, §2.2.1]; [KPZ21, §2.2.2] for BFV, there computed in `R`).
+`ct ⊗ ct' = (c₀c₀', c₀c₁' + c₁c₀', c₁c₁')`. -/
+noncomputable def tensor (ct ct' : Ct Q N) : Ct2 Q N :=
+  ⟨ct.c0 * ct'.c0, ct.c0 * ct'.c1 + ct.c1 * ct'.c0, ct.c1 * ct'.c1⟩
+
 /-- **Definition** (fresh noise, [KPZ21, §2.2.1, Eq. (1)]).
 `v_fresh = u·e + e₁·s + e₀`. -/
 noncomputable def freshNoise (s e u e₀ e₁ : Rq Q N) : Rq Q N := u * e + e₁ * s + e₀
