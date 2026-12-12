@@ -83,6 +83,7 @@ import FheSchemes.Lattice.IntLift
 import FheSchemes.Schemes.CKKS.Defs
 import FheSchemes.Schemes.CKKS.Algorithms
 import FheSchemes.Schemes.CKKS.Correctness
+import FheSchemes.Schemes.CKKS.KeySwitch
 import FheSchemes.Common.CanonicalEmbeddingInverse
 import FheSchemes.Schemes.CKKS.Encoding
 import FheSchemes.Common.Crypto.HE
@@ -98,6 +99,7 @@ import FheSchemes.Schemes.CKKS.Bootstrapping.EvalModCos
 import FheSchemes.Common.Approx.ChebyshevSplit
 import FheSchemes.Schemes.CKKS.Bootstrapping.EvalRecurse
 import FheSchemes.Schemes.CKKS.Bootstrapping.EncapsulatedModRaise
+import FheSchemes.Schemes.CKKS.Bootstrapping.EncapsulatedModRaiseKS
 import FheSchemes.Common.Approx.VarianceMin
 import FheSchemes.Schemes.CKKS.Bootstrapping.EvalModVarMin
 import FheSchemes.Schemes.CKKS.Bootstrapping.CoeffToSlot
