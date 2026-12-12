@@ -115,6 +115,8 @@ graph TD
   SEC --> RSEC
   LWEA["Lattice/LWE/Assumption"] --> SEC["TFHE/Security<br/>[CGGI20] §2: TLWE CPA ≤ 2 LWE adv"]
   GB --> PBS["Bootstrapping/Programmable<br/>[CJP21] §4.2: programmable bootstrapping (LUT)"]
+  PBS --> GPBS["Bootstrapping/GeneralizedPBS<br/>[CLOT21] Alg 3, 6, Thm 4, 7: (κ, ϑ) modulus switching, PBSmanyLUT"]
+  GPBS --> WOP["Bootstrapping/WoP<br/>[CLOT21] Alg 4–5, Thm 5–6: PBS without padding"]
   KS --> GB
   Rnd --> GB
   TV --> GB

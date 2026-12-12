@@ -56,6 +56,8 @@ import FheSchemes.Schemes.TFHE.Variants.DM15
 import FheSchemes.Schemes.TFHE.Variants.DM15MsbExtract
 import FheSchemes.Schemes.TFHE.Variants.LMKCDEYWindow
 import FheSchemes.Schemes.TFHE.Bootstrapping.Programmable
+import FheSchemes.Schemes.TFHE.Bootstrapping.GeneralizedPBS
+import FheSchemes.Schemes.TFHE.Bootstrapping.WoP
 import FheSchemes.Schemes.TFHE.Security
 import FheSchemes.Common.Probability.SubgaussianSum
 import FheSchemes.Schemes.TFHE.Noise.KeySwitch
