@@ -62,6 +62,19 @@ graph TD
   RLWEAssum --> LPRSec
   PKE --> LPRSec
   LWEDefs --> RegAlg["Lattice/Regev/Algorithms<br/>Reg05 §5"] --> RegCorr["Lattice/Regev/Correctness<br/>Reg05 Lemma 5.1"]
+  Adv --> LHL["Common/Probability/LeftoverHash<br/>Reg05 Claim 5.3"]
+  Event["Common/Probability/Event<br/>Pr[E], union bound, conditioning"]
+  RegAlg --> RegSec["Lattice/Regev/Security<br/>IND-CPA ≤ 2 LWE adv. + √(q^(n+1)/2^m)"]
+  LWEAssum --> RegSec
+  PKE --> RegSec
+  LHL --> RegSec
+  RegCorr --> RegFail["Lattice/Regev/DecryptionFailure<br/>Reg05 Lemma 5.1, Pr ≤ δ"]
+  Event --> RegFail
+  LPRCorr --> LPRFail["Lattice/LPR/DecryptionFailure<br/>B-bounded χ, Pr ≤ 5δ"]
+  Event --> LPRFail
+  Negacyclic --> DecompDefs["Lattice/Decomp/Defs<br/>BitDecomp, Powersof2 (base B)"]
+  DecompDefs --> DecompCorr["Lattice/Decomp/Correctness<br/>BGV12 Lemma 2, ‖u_j‖∞ ≤ B-1"]
+  NegMul --> DecompCorr
 ```
 
 ### TFHE (`Schemes/TFHE`, [CGGI20])

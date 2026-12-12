@@ -88,4 +88,67 @@ theorem bind_uniform_neg [AddGroup α] [Fintype α] [Nonempty α] (f : α → PM
     (uniform α).bind (fun a => f (-a)) = (uniform α).bind f :=
   bind_uniform_equiv (Equiv.neg α) f
 
+/-! ### Computing `probTrue` as a finite average -/
+
+lemma probTrue_nonneg (p : PMF Bool) : 0 ≤ probTrue p := ENNReal.toReal_nonneg
+
+lemma probTrue_le_one (p : PMF Bool) : probTrue p ≤ 1 := by
+  unfold probTrue
+  have := p.coe_le_one true
+  exact ENNReal.toReal_le_of_le_ofReal zero_le_one (by simpa using this)
+
+@[simp] lemma probTrue_pure_bind (x : α) (D : α → PMF Bool) :
+    probTrue ((PMF.pure x).bind D) = probTrue (D x) := by
+  simp [PMF.pure_bind]
+
+/-- **Theorem.** `Pr[F(a) = true : a ← U(α)] = (1/|α|) Σ_a Pr[F(a) = true]`. -/
+theorem probTrue_bind_uniform [Fintype α] [Nonempty α] (F : α → PMF Bool) :
+    probTrue ((uniform α).bind F) = (∑ a, probTrue (F a)) / Fintype.card α := by
+  unfold probTrue
+  rw [PMF.bind_apply, tsum_fintype]
+  simp only [uniform_apply]
+  rw [ENNReal.toReal_sum (fun a _ => ENNReal.mul_ne_top (by simp [Fintype.card_ne_zero])
+    (PMF.apply_ne_top _ _))]
+  simp only [ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast, ← Finset.mul_sum]
+  rw [div_eq_inv_mul]
+
+/-- **Definition.** `U` behaves like the uniform distribution on `β`, pushed forward along
+`φ : β → γ`, as far as Boolean experiments are concerned. -/
+def IsUniformVia {β γ : Type*} [Fintype β] (U : PMF γ) (φ : β → γ) : Prop :=
+  ∀ F : γ → PMF Bool, probTrue (U.bind F) = (∑ y, probTrue (F (φ y))) / Fintype.card β
+
+lemma isUniformVia_uniform [Fintype α] [Nonempty α] : IsUniformVia (uniform α) id :=
+  probTrue_bind_uniform
+
+lemma iid_succ_bind (p : PMF α) (n : ℕ) (F : (Fin (n + 1) → α) → PMF β) :
+    (iid p (n + 1)).bind F = p.bind fun x => (iid p n).bind fun xs => F (Fin.cons x xs) := by
+  simp [iid, bind_bind, PMF.pure_bind]
+
+/-- **Theorem.** Independent uniform samples are uniform on the product. -/
+theorem isUniformVia_iid {β γ : Type*} [Fintype β] {U : PMF γ} {φ : β → γ}
+    (hU : IsUniformVia U φ) (n : ℕ) :
+    IsUniformVia (iid U n) (fun g : Fin n → β => fun i => φ (g i)) := by
+  induction n with
+  | zero =>
+    intro F
+    simp only [FheSchemes.iid, probTrue_pure_bind, Fintype.card_unique, Nat.cast_one, div_one,
+      Finset.univ_unique, Finset.sum_singleton]
+    congr 2
+    funext i; exact i.elim0
+  | succ n ih =>
+    intro F
+    rw [iid_succ_bind, hU]
+    unfold IsUniformVia at ih
+    simp_rw [ih]
+    rw [← Finset.sum_div, div_div]
+    rw [Fintype.card_fun, Fintype.card_fin, Fintype.card_fun, Fintype.card_fin, pow_succ]
+    push_cast
+    rw [mul_comm ((Fintype.card β : ℝ) ^ n)]
+    congr 1
+    rw [← Fintype.sum_prod_type']
+    refine Fintype.sum_equiv (Fin.consEquiv fun _ => β) _ _ fun yg => ?_
+    congr 2
+    funext i
+    refine Fin.cases ?_ (fun j => ?_) i <;> simp [Fin.consEquiv]
+
 end FheSchemes

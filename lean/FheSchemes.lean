@@ -21,6 +21,13 @@ import FheSchemes.Lattice.LPR.Security
 import FheSchemes.Lattice.LWE.Assumption
 import FheSchemes.Lattice.Regev.Algorithms
 import FheSchemes.Lattice.Regev.Correctness
+import FheSchemes.Common.Probability.Event
+import FheSchemes.Common.Probability.LeftoverHash
+import FheSchemes.Lattice.Regev.Security
+import FheSchemes.Lattice.Regev.DecryptionFailure
+import FheSchemes.Lattice.LPR.DecryptionFailure
+import FheSchemes.Lattice.Decomp.Defs
+import FheSchemes.Lattice.Decomp.Correctness
 import FheSchemes.Common.Torus
 import FheSchemes.Common.NegacyclicPoly
 import FheSchemes.Common.NegacyclicAut
