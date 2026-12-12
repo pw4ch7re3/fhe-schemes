@@ -31,5 +31,5 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | BIPPS22 | `Common/Probability/Subgaussian` (§2.2 Definition 1, Pythagorean additivity), `Lattice/NTRU/Assumption` (§2.4 Definitions 2, 3) |
 | KPZ21 | `Common/InfNorm` (§2 `δ_R`), `Lattice/Encoding/Rounded` (§3.1), `Lattice/PolyEncoding` (§2.1–2.2, §3.1), `Lattice/PubKeyRLWE` (§2.2), `Schemes/BGV` (§2.2.1, incl. `ModSwitch`, `KeySwitch`), `Common/NegacyclicMap` (§2.2.1), `Schemes/BFV` (§2.2.2, §3.1, `KeySwitch`, `Mult` = §3.1 Eq. (10)), `Lattice/KeySwitch` (App. B.1.1, Remark 2.1), `Common/CoeffBound` (§2 `δ_R` over ℤ, ℚ) |
 | DM15, CGGI20 | used by the TFHE/FHEW formalization (`Schemes/TFHE`) |
-| CKKS17 | `Common/CanonicalEmbedding` (§2.2), CKKS milestones |
+| CKKS17 | `Common/CanonicalEmbedding` (§2.2), `Common/CanonicalEmbeddingReal` (§2.2, `S = ℝ[X]/(X^N+1)`), `Lattice/IntLift` (§2.1 `[z]_q`, §3.3 rounding), `Schemes/CKKS` (§3.3–3.4: valid encryption, KeyGen/Enc/Dec/Add/Mult/RS, Lemma 1 noise part, Lemmas 2–3 with worst-case constants) |
 | CJP21 | stored for the TFHE programmable-bootstrapping variant; no modules yet |

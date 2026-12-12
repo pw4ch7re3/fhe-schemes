@@ -60,3 +60,8 @@ import FheSchemes.Lattice.GLWE.Assumption
 import FheSchemes.Lattice.NTRU.Assumption
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness
+import FheSchemes.Common.CanonicalEmbeddingReal
+import FheSchemes.Lattice.IntLift
+import FheSchemes.Schemes.CKKS.Defs
+import FheSchemes.Schemes.CKKS.Algorithms
+import FheSchemes.Schemes.CKKS.Correctness
