@@ -88,6 +88,8 @@ import FheSchemes.Common.CanonicalEmbeddingInverse
 import FheSchemes.Schemes.CKKS.Encoding
 import FheSchemes.Common.Crypto.HE
 import FheSchemes.Common.Crypto.HEDecMech
+import FheSchemes.Common.Crypto.HEHybrid
+import FheSchemes.Common.Crypto.HEDecMechHybrid
 import FheSchemes.Common.Approx.ExpTaylor
 import FheSchemes.Common.Approx.DoubleAngle
 import FheSchemes.Common.Approx.SineApprox
