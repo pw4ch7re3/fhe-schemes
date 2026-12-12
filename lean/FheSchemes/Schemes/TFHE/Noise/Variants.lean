@@ -1,4 +1,5 @@
 import FheSchemes.Schemes.TFHE.Noise.BlindRotate
+import FheSchemes.Schemes.TFHE.Variants.LMKCDEYCanonical
 
 /-!
 # Average-case noise of the LMKCDEY and FINAL blind rotations
@@ -26,6 +27,15 @@ the input are fixed, and a sign is absorbed into the digits.
   rows (both keys used once) with digits `d (X^{±c} − 1)` bounded by `2β`; this gives
   `√(α₀² + 8 n ℓ N β² α²)`, a factor 2 above BIPPS22's `4 n N ℓ γ² Var(bsk)` because we bound
   digits coefficientwise instead of by `‖X^c − 1‖₂² = 2`.
+* `isSubgaussian_lmkStepsError` and its instances `isSubgaussian_lmkRoundToOddError`
+  ([LMKCDEY23, Algorithm 7]: `n` products, `2m+1` automorphisms, i.e. `N − 1` for
+  `g^{N/2} ≡ 1`), `isSubgaussian_lmkNsumError` ([LMKCDEY23, Algorithm 6]: `n + 1` products,
+  the extra one with `brk_nsum`), `isSubgaussian_lmkMEError` ([LMKCDEY23, Algorithm 4]:
+  `n + [flip] + |{i : α′_i even}|` products) and `isSubgaussian_lmkMEError_le` (the same with
+  `≤ (3n+2)/2` products, from `two_mul_card_even_alpha'_le`). This matches the count of
+  [LMKCDEY23, §4.2, Table 1] (`σ_acc² = σ_⊙² · #⊙`, a `⊛` being two `⊙`s through its
+  `(k+1) ℓ` rows). In Algorithm 4 the key `brk_i` of an even `α′_i` is used twice (in the core
+  and in the last loop), so there the independence heuristic also covers `brk`.
 * `prob_mixedRotateError_le` : the failure probability.
 -/
 
@@ -135,6 +145,119 @@ theorem prob_mixedRotateError_le {S : Type*} (typ : ℕ → Bool) {χ₁ χ₂ :
   have h := prob_le_abs_le (isSubgaussian_mixedRotateError typ hα₁ hα₂ hβ₁ hβ₂ hχ₁ hχ₂ u₁ hu₁
     next₁ u₂ hu₂ next₂ idx hP hn₁ hT) (Real.sqrt_pos.mpr hpos) hx
   rwa [Real.sq_sqrt hpos.le] at h
+
+/-! ### LMKCDEY Algorithms 4, 6, 7 -/
+
+/-- **Theorem.** LMKCDEY blind rotation with `n₁` products `acc ⊛ brk` (`(k+1) ℓ` rows) and
+`n₂` automorphisms (`k ℓ'` rows), in any order (subgaussian form, our statement, under the
+independence heuristic of [LMKCDEY23, §4.2]). -/
+theorem isSubgaussian_lmkStepsError {S : Type*} (k ℓ ℓ' : ℕ) (typ : ℕ → Bool)
+    {χ χ' : PMF ℤ} {α α' β β' α₀ : ℝ} (hα : 0 ≤ α) (hα' : 0 ≤ α') (hβ : 0 ≤ β) (hβ' : 0 ≤ β')
+    (hχ : IsSubgaussian α χ) (hχ' : IsSubgaussian α' χ')
+    (u₁ : ℕ → S → Fin ((k + 1) * ℓ) → Fin N → ℤ) (hu₁ : ∀ i s r j, |(u₁ i s r j : ℝ)| ≤ β)
+    (next₁ : ℕ → S → (Fin ((k + 1) * ℓ * N) → ℤ) → S)
+    (u₂ : ℕ → S → Fin (k * ℓ') → Fin N → ℤ) (hu₂ : ∀ i s r j, |(u₂ i s r j : ℝ)| ≤ β')
+    (next₂ : ℕ → S → (Fin (k * ℓ' * N) → ℤ) → S) (idx : ℕ → Fin N)
+    {P : PMF (S × ℤ)} (hP : IsSubgaussian α₀ (P.map Prod.snd)) (n₁ n₂ : ℕ)
+    (hn : ((Finset.range (n₁ + n₂)).filter fun i => typ i = true).card = n₁) :
+    IsSubgaussian (√(α₀ ^ 2 + n₁ * (((k + 1) * ℓ : ℕ) * N * β ^ 2 * α ^ 2) +
+        n₂ * ((k * ℓ' : ℕ) * N * β' ^ 2 * α' ^ 2)))
+      ((procDist P (mixedKernel typ χ χ' u₁ next₁ u₂ next₂ idx) (n₁ + n₂)).map Prod.snd) :=
+  isSubgaussian_mixedRotateError typ hα hα' hβ hβ' hχ hχ' u₁ hu₁ next₁ u₂ hu₂ next₂ idx hP hn rfl
+
+/-- **Theorem.** [LMKCDEY23, Algorithm 7, §4.2] (BlindRotateRoundToOdd; subgaussian form, our
+statement): `n` products and the `2m + 1` automorphisms of `IsSample.lmkRoundToOdd`. -/
+theorem isSubgaussian_lmkRoundToOddError {S : Type*} (k ℓ ℓ' : ℕ) (typ : ℕ → Bool)
+    {χ χ' : PMF ℤ} {α α' β β' α₀ : ℝ} (hα : 0 ≤ α) (hα' : 0 ≤ α') (hβ : 0 ≤ β) (hβ' : 0 ≤ β')
+    (hχ : IsSubgaussian α χ) (hχ' : IsSubgaussian α' χ')
+    (u₁ : ℕ → S → Fin ((k + 1) * ℓ) → Fin N → ℤ) (hu₁ : ∀ i s r j, |(u₁ i s r j : ℝ)| ≤ β)
+    (next₁ : ℕ → S → (Fin ((k + 1) * ℓ * N) → ℤ) → S)
+    (u₂ : ℕ → S → Fin (k * ℓ') → Fin N → ℤ) (hu₂ : ∀ i s r j, |(u₂ i s r j : ℝ)| ≤ β')
+    (next₂ : ℕ → S → (Fin (k * ℓ' * N) → ℤ) → S) (idx : ℕ → Fin N)
+    {P : PMF (S × ℤ)} (hP : IsSubgaussian α₀ (P.map Prod.snd)) (n m : ℕ)
+    (hn : ((Finset.range (n + (2 * m + 1))).filter fun i => typ i = true).card = n) :
+    IsSubgaussian (√(α₀ ^ 2 + n * (((k + 1) * ℓ : ℕ) * N * β ^ 2 * α ^ 2) +
+        ((2 * m + 1 : ℕ) : ℝ) * ((k * ℓ' : ℕ) * N * β' ^ 2 * α' ^ 2)))
+      ((procDist P (mixedKernel typ χ χ' u₁ next₁ u₂ next₂ idx) (n + (2 * m + 1))).map
+        Prod.snd) :=
+  isSubgaussian_lmkStepsError k ℓ ℓ' typ hα hα' hβ hβ' hχ hχ' u₁ hu₁ next₁ u₂ hu₂ next₂ idx hP
+    n (2 * m + 1) hn
+
+/-- **Theorem.** [LMKCDEY23, Algorithm 6, §4.2] (BlindRotateOptim; subgaussian form, our
+statement): `n + 1` products (the first with `brk_nsum`) and `2m + 1` automorphisms. -/
+theorem isSubgaussian_lmkNsumError {S : Type*} (k ℓ ℓ' : ℕ) (typ : ℕ → Bool)
+    {χ χ' : PMF ℤ} {α α' β β' α₀ : ℝ} (hα : 0 ≤ α) (hα' : 0 ≤ α') (hβ : 0 ≤ β) (hβ' : 0 ≤ β')
+    (hχ : IsSubgaussian α χ) (hχ' : IsSubgaussian α' χ')
+    (u₁ : ℕ → S → Fin ((k + 1) * ℓ) → Fin N → ℤ) (hu₁ : ∀ i s r j, |(u₁ i s r j : ℝ)| ≤ β)
+    (next₁ : ℕ → S → (Fin ((k + 1) * ℓ * N) → ℤ) → S)
+    (u₂ : ℕ → S → Fin (k * ℓ') → Fin N → ℤ) (hu₂ : ∀ i s r j, |(u₂ i s r j : ℝ)| ≤ β')
+    (next₂ : ℕ → S → (Fin (k * ℓ' * N) → ℤ) → S) (idx : ℕ → Fin N)
+    {P : PMF (S × ℤ)} (hP : IsSubgaussian α₀ (P.map Prod.snd)) (n m : ℕ)
+    (hn : ((Finset.range (n + 1 + (2 * m + 1))).filter fun i => typ i = true).card = n + 1) :
+    IsSubgaussian (√(α₀ ^ 2 + ((n + 1 : ℕ) : ℝ) * (((k + 1) * ℓ : ℕ) * N * β ^ 2 * α ^ 2) +
+        ((2 * m + 1 : ℕ) : ℝ) * ((k * ℓ' : ℕ) * N * β' ^ 2 * α' ^ 2)))
+      ((procDist P (mixedKernel typ χ χ' u₁ next₁ u₂ next₂ idx) (n + 1 + (2 * m + 1))).map
+        Prod.snd) :=
+  isSubgaussian_lmkStepsError k ℓ ℓ' typ hα hα' hβ hβ' hχ hχ' u₁ hu₁ next₁ u₂ hu₂ next₂ idx hP
+    (n + 1) (2 * m + 1) hn
+
+/-- The number of products in [LMKCDEY23, Algorithm 4]: `n` in the core, one with `brk_nsum`
+when the exponents were flipped, one per even `α′_i` in the last loop. -/
+def lmkMESteps {n : ℕ} (α : Fin n → ℤ) : ℕ :=
+  n + (if lmkFlip α then 1 else 0) + (Finset.univ.filter fun i => Even (lmkAlpha' α i)).card
+
+/-- **Theorem.** `2 · #products ≤ 3n + 2` in [LMKCDEY23, Algorithm 4]. -/
+theorem two_mul_lmkMESteps_le {n : ℕ} (α : Fin n → ℤ) : 2 * lmkMESteps α ≤ 3 * n + 2 := by
+  have h := two_mul_card_even_alpha'_le α
+  have hf : (if lmkFlip α then 1 else 0) ≤ 1 := by split_ifs <;> omega
+  unfold lmkMESteps; omega
+
+/-- **Theorem.** [LMKCDEY23, Algorithm 4, §4.2] (BlindRotateME; subgaussian form, our
+statement): `lmkMESteps α` products and `2m + 1` automorphisms. -/
+theorem isSubgaussian_lmkMEError {S : Type*} (k ℓ ℓ' : ℕ) (typ : ℕ → Bool)
+    {χ χ' : PMF ℤ} {α α' β β' α₀ : ℝ} (hα : 0 ≤ α) (hα' : 0 ≤ α') (hβ : 0 ≤ β) (hβ' : 0 ≤ β')
+    (hχ : IsSubgaussian α χ) (hχ' : IsSubgaussian α' χ')
+    (u₁ : ℕ → S → Fin ((k + 1) * ℓ) → Fin N → ℤ) (hu₁ : ∀ i s r j, |(u₁ i s r j : ℝ)| ≤ β)
+    (next₁ : ℕ → S → (Fin ((k + 1) * ℓ * N) → ℤ) → S)
+    (u₂ : ℕ → S → Fin (k * ℓ') → Fin N → ℤ) (hu₂ : ∀ i s r j, |(u₂ i s r j : ℝ)| ≤ β')
+    (next₂ : ℕ → S → (Fin (k * ℓ' * N) → ℤ) → S) (idx : ℕ → Fin N)
+    {P : PMF (S × ℤ)} (hP : IsSubgaussian α₀ (P.map Prod.snd)) {n : ℕ} (a : Fin n → ℤ) (m : ℕ)
+    (hn : ((Finset.range (lmkMESteps a + (2 * m + 1))).filter fun i => typ i = true).card =
+      lmkMESteps a) :
+    IsSubgaussian (√(α₀ ^ 2 + (lmkMESteps a : ℝ) * (((k + 1) * ℓ : ℕ) * N * β ^ 2 * α ^ 2) +
+        ((2 * m + 1 : ℕ) : ℝ) * ((k * ℓ' : ℕ) * N * β' ^ 2 * α' ^ 2)))
+      ((procDist P (mixedKernel typ χ χ' u₁ next₁ u₂ next₂ idx)
+        (lmkMESteps a + (2 * m + 1))).map Prod.snd) :=
+  isSubgaussian_lmkStepsError k ℓ ℓ' typ hα hα' hβ hβ' hχ hχ' u₁ hu₁ next₁ u₂ hu₂ next₂ idx hP
+    (lmkMESteps a) (2 * m + 1) hn
+
+/-- **Theorem.** [LMKCDEY23, Algorithm 4] with the data-independent count `(3n+2)/2`
+(subgaussian form, our statement). -/
+theorem isSubgaussian_lmkMEError_le {S : Type*} (k ℓ ℓ' : ℕ) (typ : ℕ → Bool)
+    {χ χ' : PMF ℤ} {α α' β β' α₀ : ℝ} (hα : 0 ≤ α) (hα' : 0 ≤ α') (hβ : 0 ≤ β) (hβ' : 0 ≤ β')
+    (hχ : IsSubgaussian α χ) (hχ' : IsSubgaussian α' χ')
+    (u₁ : ℕ → S → Fin ((k + 1) * ℓ) → Fin N → ℤ) (hu₁ : ∀ i s r j, |(u₁ i s r j : ℝ)| ≤ β)
+    (next₁ : ℕ → S → (Fin ((k + 1) * ℓ * N) → ℤ) → S)
+    (u₂ : ℕ → S → Fin (k * ℓ') → Fin N → ℤ) (hu₂ : ∀ i s r j, |(u₂ i s r j : ℝ)| ≤ β')
+    (next₂ : ℕ → S → (Fin (k * ℓ' * N) → ℤ) → S) (idx : ℕ → Fin N)
+    {P : PMF (S × ℤ)} (hP : IsSubgaussian α₀ (P.map Prod.snd)) {n : ℕ} (a : Fin n → ℤ) (m : ℕ)
+    (hn : ((Finset.range (lmkMESteps a + (2 * m + 1))).filter fun i => typ i = true).card =
+      lmkMESteps a) :
+    IsSubgaussian (√(α₀ ^ 2 + ((3 * n + 2 : ℕ) : ℝ) / 2 * (((k + 1) * ℓ : ℕ) * N * β ^ 2 * α ^ 2) +
+        ((2 * m + 1 : ℕ) : ℝ) * ((k * ℓ' : ℕ) * N * β' ^ 2 * α' ^ 2)))
+      ((procDist P (mixedKernel typ χ χ' u₁ next₁ u₂ next₂ idx)
+        (lmkMESteps a + (2 * m + 1))).map Prod.snd) := by
+  refine (isSubgaussian_lmkMEError k ℓ ℓ' typ hα hα' hβ hβ' hχ hχ' u₁ hu₁ next₁ u₂ hu₂ next₂
+    idx hP a m hn).mono ?_
+  rw [abs_of_nonneg (Real.sqrt_nonneg _)]
+  refine Real.sqrt_le_sqrt ?_
+  have h2 : (2 * lmkMESteps a : ℕ) ≤ 3 * n + 2 := two_mul_lmkMESteps_le a
+  have h2' : (lmkMESteps a : ℝ) ≤ ((3 * n + 2 : ℕ) : ℝ) / 2 := by
+    rw [le_div_iff₀ (by norm_num)]
+    have : ((2 * lmkMESteps a : ℕ) : ℝ) ≤ ((3 * n + 2 : ℕ) : ℝ) := by exact_mod_cast h2
+    push_cast at this ⊢; linarith
+  have hX : (0 : ℝ) ≤ ((k + 1) * ℓ : ℕ) * N * β ^ 2 * α ^ 2 := by positivity
+  nlinarith
 
 end TFHE
 

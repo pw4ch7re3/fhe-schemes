@@ -110,7 +110,8 @@ graph TD
   KSN --> BRN["TFHE/Noise/BlindRotate<br/>[CGGI20] Thm 3.13, 4.3 average case"]
   SGP["Common/Probability/SubgaussianProcess"] --> BRN
   NMC["Common/NegacyclicMulCoeff"] --> BRN
-  BRN --> VN["TFHE/Noise/Variants<br/>[LMKCDEY23] §4.2, [BIPPS22] Lemma 5: LMKCDEY / FINAL average case"]
+  BRN --> VN["TFHE/Noise/Variants<br/>[LMKCDEY23] §4.2, [BIPPS22] Lemma 5: LMKCDEY (Alg 3, 4, 6, 7) / FINAL average case"]
+  LMKC --> VN
   SEC --> CIRC["TFHE/CircularSecurity<br/>CPA with public keys ≤ 2 circ + 2 LWE"]
   GLWEAssum --> RSEC["TFHE/RingSecurity<br/>[CGGI20] Def 3.1, 3.8: TRLWE/TGSW CPA ≤ 2 GLWE adv"]
   SEC --> RSEC
