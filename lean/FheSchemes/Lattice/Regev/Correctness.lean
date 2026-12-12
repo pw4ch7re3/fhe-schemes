@@ -13,7 +13,7 @@ bound. We prove this deterministic statement:
 
 * `decrypt_encrypt` : if `2·|Σ_{i∈S} e_i| < ⌊p/2⌋` then `decrypt s (encrypt pk bit S) = bit`.
 
-The probabilistic statement follows by integrating over the coins; it is not formalized yet.
+The probabilistic statement is `Regev.prob_decrypt_ne_le` in `Lattice/Regev/DecryptionFailure`.
 -/
 
 namespace FheSchemes.Regev
