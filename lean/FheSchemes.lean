@@ -52,3 +52,4 @@ import FheSchemes.Schemes.BGV.KeySwitch
 import FheSchemes.Schemes.BFV.KeySwitch
 import FheSchemes.Schemes.BFV.Mult.Algorithms
 import FheSchemes.Schemes.BFV.Mult.Correctness
+import FheSchemes.Schemes.BFV.Mult.Relin
