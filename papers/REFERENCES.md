@@ -55,4 +55,5 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | MW17 | `Common/Probability/AdaptiveTranscript` (Lemma 3.2 + KL sub-additivity), `Common/Probability/Pinsker` (pythagorean property of `√(D/2)`, cited in §3), `Common/Probability/BitSecurityTransfer` (Lemma 3.3 for `δ = √(D/2)`) |
 | CHKKS19 | `Common/RNS` (q̂_j, CRT lift `[·]_q`→ℤ with absolute value ≤ ℓQ/2, §2.2 Lemma 1 style `Conv`), `Lattice/RNS/ModSwitch` (§2.2 ModUp/ModDown), `Lattice/RNS/Rescale` (§4 RS = App. A rescaling, error ≤ 1/2) |
 | CHKKS18 | `Common/Approx/SineApprox` (§3.1), `Common/Approx/ExpTaylor` (§3.2 Taylor remainder), `Common/Approx/DoubleAngle` (§3.2 squaring, exact error `(1+e)^{2^r} − 1`), `Schemes/CKKS/Bootstrapping/EvalMod` (§3.2 algorithm, §3.1–3.2 accuracy), `Schemes/CKKS/Bootstrapping/ModRaise` (§5.1 ModRaise, §5.3 bound on `I`; even `q` needs `(h+2)/2`) |
-| HK20, LLKKNK22, BMTH21, BTH22 | stored for CKKS bootstrapping (EvalMod and sparse-secret variants); no modules yet |
+| HK20 | `Common/Approx/Interpolation` (§4.1 Theorem 1 via generalized Rolle, Eq. 3 bound for `cos 2πt`), `Common/Approx/CosDoubleAngle` (§4.3 double angle, worst-case error `e ↦ 2e(2+e)`), `Schemes/CKKS/Bootstrapping/EvalModCos` (§4 EvalMod; node bound on `w` not yet) |
+| LLKKNK22, BMTH21, BTH22 | stored; no modules yet |

@@ -92,6 +92,9 @@ import FheSchemes.Common.Approx.DoubleAngle
 import FheSchemes.Common.Approx.SineApprox
 import FheSchemes.Schemes.CKKS.Bootstrapping.EvalMod
 import FheSchemes.Schemes.CKKS.Bootstrapping.ModRaise
+import FheSchemes.Common.Approx.Interpolation
+import FheSchemes.Common.Approx.CosDoubleAngle
+import FheSchemes.Schemes.CKKS.Bootstrapping.EvalModCos
 import FheSchemes.Schemes.CKKS.Security
 import FheSchemes.Schemes.CKKS.ReducedError
 import FheSchemes.Lattice.ModSwitch.Ring
