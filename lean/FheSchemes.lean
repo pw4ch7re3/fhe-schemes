@@ -72,6 +72,7 @@ import FheSchemes.Schemes.TFHE.Variants.LMKCDEYCanonical
 import FheSchemes.Schemes.TFHE.Variants.DM15
 import FheSchemes.Schemes.TFHE.Variants.DM15MsbExtract
 import FheSchemes.Schemes.TFHE.Variants.LMKCDEYWindow
+import FheSchemes.Schemes.TFHE.Variants.LMKCDEYCount
 import FheSchemes.Schemes.TFHE.Bootstrapping.Programmable
 import FheSchemes.Schemes.TFHE.Bootstrapping.GeneralizedPBS
 import FheSchemes.Schemes.TFHE.Bootstrapping.WoP
