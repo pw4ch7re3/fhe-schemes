@@ -66,6 +66,9 @@ import FheSchemes.Lattice.ApproxGCD.BatchToSingle
 import FheSchemes.Common.Probability.UniformFinset
 import FheSchemes.Common.PrimeCountLower
 import FheSchemes.Schemes.DGHV.Variants.CompressedKeySecurity
+import FheSchemes.Schemes.DGHV.Variants.CompressedKeyTheorem1
+import FheSchemes.Schemes.DGHV.Leveled.SecuritySim
+import FheSchemes.Common.Probability.CondTV
 import FheSchemes.Common.Probability.StatDist
 import FheSchemes.Common.Probability.Amplify
 import FheSchemes.Common.BinaryGCD
@@ -76,6 +79,8 @@ import FheSchemes.Common.Probability.FiniteCoins
 import FheSchemes.Common.PowerSum
 import FheSchemes.Common.EvalBound
 import FheSchemes.Schemes.DGHV.Bootstrapping.DecCircuit
+import FheSchemes.Schemes.DGHV.Bootstrapping.DecCircuitCS
+import FheSchemes.Schemes.DGHV.Bootstrapping.SquashEval
 import FheSchemes.Schemes.DGHV.Security.Lemma43
 import FheSchemes.Schemes.DGHV.Security.LearnLSB
 import FheSchemes.Schemes.DGHV.Security.BinaryGCDOracle
@@ -96,6 +101,9 @@ import FheSchemes.Common.Crypto.Bootstrappable
 import FheSchemes.Common.Crypto.GentryBootstrap
 import FheSchemes.Common.Probability.SubsetSumUniform
 import FheSchemes.Common.CarrySave
+import FheSchemes.Common.CarrySaveTree
+import FheSchemes.Common.RoundingPolyUnique
+import FheSchemes.Common.MvPolyDegree
 import FheSchemes.Schemes.DGHV.Security.Reduction
 import FheSchemes.Schemes.DGHV.Leveled.Security
 import FheSchemes.Common.CRT
