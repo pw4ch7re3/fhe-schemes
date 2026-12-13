@@ -48,10 +48,9 @@ ring isomorphism, [CHKKS19, §2.2]); the link lemmas `modUp_digitRes` and
   `‖d̃₂^{(j)}‖_∞ ≤ (α + 1)·Q_j`; the factor coming from `ModUp` (`α_j/2` with centered
   `Conv`, [CHKKS19, §2.3]) is missing, so the condition `P > 2Nβ·e_fresh·max Q_j` does not
   make `‖E'/P‖_∞ < 1/2`. We keep the factor: the `P⁻¹·Σ_j N(α_j Q_j/2)B_e` term.
-* We prove the case `ℓ = L` with blocks of any sizes `α_j`, as the paper's proof does. For
-  `ℓ < L` the paper's zero-padding multiplies by `[Q']_{q_i}` and its `ModDown_{D_β → C_ℓ}`
-  then divides by `P·Q'` (it also drops the padded primes), which is the same computation with
-  special modulus `P·Q'`.
+* Here we prove the case `ℓ = L` with blocks of any sizes `α_j`, as the paper's proof does.
+  The case `ℓ < L` (zero-padding by `[Q']_{q_i}`, `ModDown_{D_β → C_ℓ}` dividing by `P·Q'`) is
+  `Schemes/CKKS/RNS/HybridKeySwitchLevel`.
 -/
 
 namespace FheSchemes.CKKS.Hybrid
