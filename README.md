@@ -140,6 +140,8 @@ graph TD
   KL44 --> SB
   Ver --> SB
   SB --> RP["Schemes/DGHV/Security/RunProb<br/>§4.1.1 success of one run of B"]
+  RP --> Resh["Schemes/DGHV/Security/Reshape<br/>iid samples split into independent runs"]
+  Resh --> T42["Schemes/DGHV/Security/Theorem42<br/>Theorem 4.2: attack ⇒ approx-GCD solver"]
 ```
 
 ## Modelling conventions
