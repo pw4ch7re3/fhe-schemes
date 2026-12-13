@@ -61,10 +61,12 @@ import FheSchemes.Lattice.Bootstrapping.RoundDown
 import FheSchemes.Common.LiftingPolynomial
 import FheSchemes.Common.DigitRetain
 import FheSchemes.Common.TwoPowUnits
+import FheSchemes.Common.CosetReps
 import FheSchemes.Common.DiagonalMethod
 import FheSchemes.Lattice.Bootstrapping.DigitExtract
 import FheSchemes.Lattice.Bootstrapping.CoeffSelect
 import FheSchemes.Lattice.Bootstrapping.PowTwoHypercube
+import FheSchemes.Lattice.Bootstrapping.HypercubeCRT
 import FheSchemes.Lattice.Bootstrapping.PowTwoCoeffToSlot
 import FheSchemes.Schemes.BGV.Bootstrapping.SimplifiedDecryption
 import FheSchemes.Schemes.BFV.Bootstrapping.SimplifiedDecryption
