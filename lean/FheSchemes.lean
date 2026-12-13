@@ -91,6 +91,7 @@ import FheSchemes.Common.TracePairing
 import FheSchemes.Schemes.GL.MatrixEncoding
 import FheSchemes.Schemes.GL.Scheme
 import FheSchemes.Schemes.GL.Automorphisms
+import FheSchemes.Schemes.GL.BaseRing
 import FheSchemes.Lattice.NTRU.Assumption
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness
