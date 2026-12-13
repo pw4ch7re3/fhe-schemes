@@ -3,6 +3,8 @@ import FheSchemes.Common.Centered
 import FheSchemes.Common.Rounding
 import FheSchemes.Common.NegacyclicRing
 import FheSchemes.Common.NegacyclicRingUnits
+import FheSchemes.Common.NegacyclicHensel
+import FheSchemes.Common.NegacyclicMod3
 import FheSchemes.Common.InfNorm
 import FheSchemes.Lattice.Encoding.Defs
 import FheSchemes.Lattice.Encoding.Correctness
