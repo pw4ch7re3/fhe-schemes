@@ -66,6 +66,7 @@ import FheSchemes.Common.RippleCarryDepth
 import FheSchemes.Schemes.DGHV.Leveled.DecDepth
 import FheSchemes.Common.DiscreteLogBSGS
 import FheSchemes.Schemes.DGHV.Variants.CompressedCiphertext
+import FheSchemes.Common.Probability.TwoUniversal
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyLemmaD1
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyLemmaD1Avg
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyQ0

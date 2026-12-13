@@ -104,6 +104,7 @@ graph TD
   DGHVCorr --> QKey["Schemes/DGHV/Variants/QuadraticKey<br/>CMNT11 §3, Lemma 3.1, Remark 3.3"]
   AC["Common/ArithCircuit<br/>circuits reduced after every gate"] --> QKey
   FC --> PH["Common/Probability/PairwiseHash<br/>CMNT11 Def 4.1, Lemma 4.1"]
+  PH --> TU["Common/Probability/TwoUniversal<br/>DGHV10 Lemma 2.1, Lemma 4.4 via LHL"]
   BZ["Common/BilinearZeros<br/>zeros of a bilinear form mod q"] --> QH["Common/Probability/QuadraticHash<br/>CMNT11 Lemma 4.2"]
   PH --> QH
   QH --> QHC["Common/Probability/QuadraticHashCRT<br/>CMNT11 Corollary 4.1 (CRT)"]
