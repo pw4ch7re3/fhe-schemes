@@ -115,6 +115,11 @@ graph TD
   QD1A --> QQ0["Schemes/DGHV/Variants/QuadraticKeyQ0<br/>q_0: Cor 4.1 modulus, Pr[p | q_0]"]
   QHC --> QQ0
   PCL["Common/PrimeCountLower<br/>Chebyshev π(2^k) ≥ 2^k/k"] --> QQ0
+  QQ0 --> QSolv["Schemes/DGHV/Variants/QuadraticKeySolver<br/>CMNT11 App. D: one run of B (Learn-LSB, binary GCD, check)"]
+  QD1A --> QSolv
+  RP --> QSolv
+  QSolv --> QRes["Schemes/DGHV/Variants/QuadraticKeyReshape<br/>sample blocks for T runs"]
+  QRes --> QT41["Schemes/DGHV/Variants/QuadraticKeyTheorem41<br/>CMNT11 Theorem 4.1: attack ⇒ error-free AGCD solver"]
   Adv --> SD["Common/Probability/StatDist<br/>statistical distance, intervals"]
   SD --> CNTKeySec["Schemes/DGHV/Variants/CompressedKeySecurity<br/>CNT12 Lemma 1 (corrected proof)"]
   CNTKey --> CNTKeySec

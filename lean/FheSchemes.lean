@@ -57,6 +57,9 @@ import FheSchemes.Common.Probability.QuadraticHashCRT
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyLemmaD1
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyLemmaD1Avg
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyQ0
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKeySolver
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyReshape
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyTheorem41
 import FheSchemes.Lattice.ApproxGCD.ErrorFree
 import FheSchemes.Common.Probability.UniformFinset
 import FheSchemes.Common.PrimeCountLower
