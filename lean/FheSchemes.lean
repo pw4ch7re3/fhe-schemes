@@ -104,6 +104,7 @@ import FheSchemes.Common.Approx.CosDoubleAngle
 import FheSchemes.Schemes.CKKS.Bootstrapping.EvalModCos
 import FheSchemes.Common.Approx.ChebyshevSplit
 import FheSchemes.Schemes.CKKS.Bootstrapping.EvalRecurse
+import FheSchemes.Schemes.CKKS.Bootstrapping.EvalRecurseRound
 import FheSchemes.Schemes.CKKS.Bootstrapping.EncapsulatedModRaise
 import FheSchemes.Schemes.CKKS.Bootstrapping.EncapsulatedModRaiseKS
 import FheSchemes.Common.Approx.VarianceMin
