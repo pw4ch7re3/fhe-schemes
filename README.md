@@ -90,6 +90,8 @@ graph TD
   Centered --> AGCD
   AGCD --> DGHVDefs["Schemes/DGHV/Defs<br/>r_p, pk, permitted"] --> DGHVAlg["Schemes/DGHV/Algorithms<br/>KeyGen, Encrypt, Evaluate, Decrypt"]
   DGHVAlg --> DGHVCorr["Schemes/DGHV/Correctness<br/>Lemmas A.1, 3.5, A.2, 3.3"]
+  DLogB["Common/DiscreteLogBSGS<br/>BSGS, DL mod q_i, CRT"] --> CCt["Schemes/DGHV/Variants/CompressedCiphertext<br/>DGHV10 App. D: c* = g^c, Thm D.5"]
+  DGHVAlg --> CCt
   Rounding --> Squash["Schemes/DGHV/Bootstrapping/Squash<br/>§6.1, Lemma 6.1"]
   DGHVCorr --> Squash
   HW["Common/HammingWeightBits<br/>DGHV10 Lemma 6.3, e_k DP"] --> ColSum["Schemes/DGHV/Bootstrapping/ColumnSum<br/>Σ a_i = Σ 2^-j W_-j"]
@@ -105,6 +107,15 @@ graph TD
   BZ["Common/BilinearZeros<br/>zeros of a bilinear form mod q"] --> QH["Common/Probability/QuadraticHash<br/>CMNT11 Lemma 4.2"]
   PH --> QH
   QH --> QHC["Common/Probability/QuadraticHashCRT<br/>CMNT11 Corollary 4.1 (CRT)"]
+  MLF["Common/MultilinearFactor<br/>CNT12 §4.1: reducible P_a splits"] --> MLZ["Common/MultilinearZeros<br/>#V_a ≤ q^(N−1)+(d−1)²q^(N−2) for irreducible P_a"]
+  LZ["Common/LinearZeros<br/>kernel counts, CNT12 Lemma 2 part 1 (Schwartz–Zippel)"] --> MLZ
+  PH --> MLH["Common/Probability/MultilinearHash<br/>CNT12 Theorem 2 (no Lang–Weil)"]
+  MLZ --> MLH
+  LZ --> CM["Common/CafureMatera<br/>CNT12 Lemma 2 part 2 (stated)"]
+  MLH --> MLHCM["Common/Probability/MultilinearHashCM<br/>CNT12 Theorem 2 via Cafure–Matera hypothesis"]
+  CM --> MLHCM
+  EPB["Common/EulerProductBound<br/>CNT12 §6 Lemma 6 + corollaries"]
+  AGCD --> SPA["Lattice/ApproxGCD/SmoothPartAttack<br/>CNT12 §6 attack: g = gcd(y_j), g/g'"]
   QKey --> QD1["Schemes/DGHV/Variants/QuadraticKeyLemmaD1<br/>CMNT11 Lemma D.1 (fixed key)"]
   L43 --> QD1
   QH --> QD1
@@ -132,6 +143,9 @@ graph TD
   CNTMS --> CNTLev["Schemes/DGHV/Leveled/Correctness<br/>CNT12 Thm 3 step, ladder"]
   CNTMS --> CNTSec["Schemes/DGHV/Leveled/Security<br/>CNT12 Thm 4 simulation shape"]
   CNTSec --> CNTSim["Schemes/DGHV/Leveled/SecuritySim<br/>CNT12 Thm 4 statistical steps (b = 1 close, b = 0 hides m)"]
+  AC --> RCD["Common/RippleCarryDepth<br/>CNT12 Lemma 7 (adder depth), Θ-number loop"]
+  RCD --> DecD["Schemes/DGHV/Leveled/DecDepth<br/>CNT12 §8.2 Eq. (8) circuit of depth n"]
+  Squash --> DecD
   L43 --> CNTSim
   BootDef["Common/Crypto/Bootstrappable<br/>DGHV10 Def 2.2–2.6"] --> Gentry["Common/Crypto/GentryBootstrap<br/>Thm 2.7: E^(d) correct, compact"]
   LHL --> SSU["Common/Probability/SubsetSumUniform<br/>DGHV10 Lemma 4.4"]
