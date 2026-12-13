@@ -133,6 +133,8 @@ graph TD
   CS --> CST["Common/CarrySaveTree<br/>reduction tree ≤ ⌈log_{3/2} k⌉ levels, rounding polynomial"]
   CST --> DecCS["Schemes/DGHV/Bootstrapping/DecCircuitCS<br/>DGHV10 Thm 6.2 step 3 with three-for-two adders"]
   DecC --> DecCS
+  DecCS --> SqE["Schemes/DGHV/Bootstrapping/SquashEval<br/>Encrypt → Evaluate → squashed Decrypt (Lemma 6.1 hypotheses discharged)"]
+  DGHVCorr --> SqE
   MPD["Common/MvPolyDegree<br/>degree under substitution"] --> DecCS
   DGHVDefs --> DGHVRed["Schemes/DGHV/Security/Reduction<br/>Thm 4.2: Learn-LSB bit, binary GCD noise, recover p"]
   Rounding --> DGHVRed
