@@ -297,6 +297,56 @@ theorem tv_L1_L2 (hm : CRTModuli (mods q0 p)) (hw : ∀ i j, |w i j| < 2 ^ ρ) (
         · unfold eps8; positivity
         · unfold eps9; positivity
 
+/-- **Claim 3**, first half ([CLT13, App. B.7]): a uniform `u ∈ Y` is replaced by `[v]`. -/
+theorem tv_L2_L3 (hm : CRTModuli (mods q0 p)) (hw : ∀ i j, |w i j| < 2 ^ ρ) (hℓ : 1 ≤ ℓ)
+    (hρ : 1 ≤ ρ) (hP : ℓ * 2 ^ (ρ + 2) ≤ 2 ^ ρ')
+    [Fintype (ZQuot (piMat' q0 cq ρ' w))] [Nonempty (ZQuot (piMat' q0 cq ρ' w))] :
+    tv (gameL2 q0 p ρ' α' cq w X' (τ := τ)) (gameL3 q0 p ρ' α' cq w X') ≤
+      ENNReal.ofReal (ℓ ^ 2 * 2 ^ ρ * 4 / 2 ^ ρ') := by
+  classical
+  have hB : DiagDom (piMat ρ' w) := fun i => by
+    have := (piMat_margin ρ' w hw hP i).1
+    have : (0 : ℤ) < 2 ^ (ρ' - 1) := by positivity
+    linarith
+  haveI : Fintype (ZQuot (piMat ρ' w)) := @Fintype.ofFinite _ (finite_zQuot _ hB)
+  haveI : Fintype (genK q0 cq (piMat ρ' w)) := Fintype.ofFinite _
+  haveI : Fintype (ZQuot (piMat' q0 cq ρ' w) ⧸ genK q0 cq (piMat ρ' w)) := Fintype.ofFinite _
+  refine tv_bind_right _ _ _ fun xc _ => ?_
+  have hcol : (uniform (ColCoin q0 (ρ' - 1) ℓ)).map (fun c => modB (piMat' q0 cq ρ' w) (xcol c)) =
+      colDist q0 cq ρ' w := by
+    rw [colDist, uniform_prod, PMF.map_bind]
+    congr 1; funext r
+    rw [PMF.map_comp]; rfl
+  have e3 : ((uniform (ColCoin q0 (ρ' - 1) ℓ)).bind fun v =>
+      (uniform (Fin ℓ → Fin (rCount α'))).map fun b' =>
+        (pkOfX q0 p ρ' cq w X' fun i => xcol (xc i),
+          vecRep q0 p (secY cq ρ' w (modB (piMat' q0 cq ρ' w) (xcol v))) + piSum q0 p ρ' α' cq w b')) =
+      (colDist q0 cq ρ' w).bind fun u => (uniform (Fin ℓ → Fin (rCount α'))).map fun b' =>
+        (pkOfX q0 p ρ' cq w X' fun i => xcol (xc i), vecRep q0 p (secY cq ρ' w u) +
+          piSum q0 p ρ' α' cq w b') := by
+    rw [← hcol, PMF.bind_map]; rfl
+  rw [e3, tv_comm]
+  exact (tv_bind_left _ _ _).trans (tv_colDist_le cq w hw hℓ hρ hP)
+
+/-- **Claim 3**, second half: `f⁻¹(s([v]))` is replaced by `f⁻¹(v)` (`|y_j| ⩽ 3`). -/
+theorem tv_L3_L4 (hm : CRTModuli (mods q0 p)) (hw : ∀ i j, |w i j| < 2 ^ ρ)
+    (hP : ℓ * 2 ^ (ρ + 2) ≤ 2 ^ ρ') :
+    tv (gameL3 q0 p ρ' α' cq w X' (τ := τ)) (gameL4 q0 p ρ' α' cq w X') ≤
+      (ℓ * (3 : ℕ) : ENNReal) / rCount α' := by
+  refine tv_bind_right _ _ _ fun xc _ => tv_bind_right _ _ _ fun v _ => ?_
+  obtain ⟨y, hy, hv⟩ := vecRep_eq_sec_add cq w hm hw hP (xcol v) (abs_xcol_succ_le v)
+  rw [hv, tv_comm]
+  refine tv_piSum_shift q0 p ρ' α' cq w (fun g => (pkOfX q0 p ρ' cq w X' fun i => xcol (xc i), g))
+    _ y _ fun j => ?_
+  have hρ' := one_le_rho' hP j
+  have h2 : (2 : ℤ) ^ ρ' = 2 * 2 ^ (ρ' - 1) := by rw [← pow_succ']; congr 1; omega
+  have hpos : (0 : ℤ) < 2 ^ (ρ' - 1) := by positivity
+  have hyj := hy j
+  have key : 2 ^ (ρ' - 1) * |y j| ≤ 2 ^ (ρ' - 1) * 3 := by nlinarith
+  have := le_of_mul_le_mul_left key hpos
+  push_cast
+  linarith
+
 end
 
 end FheSchemes.BatchDGHV
