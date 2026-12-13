@@ -117,6 +117,12 @@ import FheSchemes.Schemes.NTRU.NTRUnu.Security
 import FheSchemes.Schemes.NTRU.NTRUnu.FBootstrap
 import FheSchemes.Schemes.NTRU.NTRUnu.Compute
 import FheSchemes.Schemes.NTRU.NTRUnu.Pack
+import FheSchemes.Common.NegacyclicAutNeg
+import FheSchemes.Schemes.NTRU.AmortNTRU.Ops
+import FheSchemes.Schemes.NTRU.AmortNTRU.MPMul
+import FheSchemes.Schemes.NTRU.AmortNTRU.Sparse
+import FheSchemes.Schemes.NTRU.AmortNTRU.Bootstrap
+import FheSchemes.Schemes.NTRU.AmortNTRU.Counterexamples
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness
 import FheSchemes.Lattice.ModSwitch.Ring

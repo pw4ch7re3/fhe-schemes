@@ -240,7 +240,7 @@ graph TD
 
 The roots of the NTRU family: the modified NTRU encryption of [LTV12, §2.7] with its
 multikey evaluation (§3.3) and its security from DSPR and RLWE (§2.7.1), and YASHE as stated
-in [LN14, §2.4], the flattened (GSW-style) F-NTRU of [DS16], and the small-modulus NTRU bootstrapping NTRU-ν-um of [Klu22]. Integer keys and noise live in `ℤ[X]/(X^N+1)` (`Common/NegacyclicIntPoly`).
+in [LN14, §2.4], the flattened (GSW-style) F-NTRU of [DS16], the small-modulus NTRU bootstrapping NTRU-ν-um of [Klu22], and the sparse-key amortized NTRU bootstrapping of [LW26] (Algorithm 2 in a corrected form, with counterexamples to the version as written). Integer keys and noise live in `ℤ[X]/(X^N+1)` (`Common/NegacyclicIntPoly`).
 
 ```mermaid
 flowchart TD
@@ -270,6 +270,16 @@ flowchart TD
   NUT --> NUF["NTRU/NTRUnu/FBootstrap<br/>Fig 2 F-Bootstrap, any F"]
   NUF --> NUC["NTRU/NTRUnu/Compute<br/>§4.2 multiplication, amortization"]
   NUC --> NUP["NTRU/NTRUnu/Pack<br/>§4.2 packing key: [LW26] §4.2, [WWHZH26] Alg 2"]
+  NMap --> AutNeg["Common/NegacyclicAutNeg<br/>σ: X ↦ X⁻¹, coefficient formula"]
+  AutNeg --> AOps["NTRU/AmortNTRU/Ops<br/>[LW26] select, aut. key switching (App D)"]
+  NUR --> AOps
+  AOps --> AMP["NTRU/AmortNTRU/MPMul<br/>[LW26] Alg 1"]
+  NUB --> ASp["NTRU/AmortNTRU/Sparse<br/>[LW26] §4.1 sparse-key recurrence"]
+  AMP --> ABS["NTRU/AmortNTRU/Bootstrap<br/>[LW26] Alg 2 (corrected), NAND refresh"]
+  ASp --> ABS
+  NUP --> ABS
+  NUT --> ABS
+  ABS --> ACE["NTRU/AmortNTRU/Counterexamples<br/>[LW26] Alg 1–2 as written fail"]
   NUD --> NUSec["NTRU/NTRUnu/Security<br/>Theorem 2 (DSPR, RLWE, circular)"]
   Hyb --> NUSec
   LTVS --> FS
