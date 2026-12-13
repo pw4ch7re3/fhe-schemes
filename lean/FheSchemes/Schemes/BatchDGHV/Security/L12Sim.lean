@@ -153,4 +153,66 @@ theorem tv_simO (hm : CRTModuli (mods q0 (fun _ : Fin 1 => p))) [NeZero q0] (hod
         add_le_add s1 ((tv_bind_left _ _ _).trans hB)
     _ = _ := add_comm _ _
 
+/-! ### What `A_1` sees -/
+
+section View
+variable {N : ℕ} {σ : Type*}
+
+/-- `A_1`'s view besides `x_0`: its queries and state, the challenge and the answers. -/
+abbrev View (N : ℕ) (σ : Type*) := ((Fin N → Fin 1 → ℤ) × σ) × ℤ × (Fin N → ℤ)
+
+/-- The real view for a fixed `(p, q_0)` and challenge secret `v = m`. -/
+noncomputable def realView (ρ q0 p : ℕ) (A : EFDecAdversary 1 N σ) (m : ZMod 2) :
+    PMF (View N σ) :=
+  A.queries.bind fun qs => (oracleO ρ q0 (fun _ : Fin 1 => p) (fun _ => (m.val : ℤ))).bind
+    fun z => (piDist fun k => oracleO ρ q0 (fun _ : Fin 1 => p) (qs.1 k)).map fun ans => (qs, z, ans)
+
+/-- The simulated view built from a target `w` and samples `x_j`. -/
+noncomputable def simView (ρ : ℕ) (x0 : ℤ) (xs : Fin τ → ℤ) (A : EFDecAdversary 1 N σ) (w : ℤ) :
+    PMF (View N σ) :=
+  A.queries.bind fun qs => (simO ρ x0 xs w).bind fun z =>
+    (piDist fun k => simO ρ x0 xs (qs.1 k 0)).map fun ans => (qs, z, ans)
+
+/-- `A_1`'s guess as a bit, possibly flipped. -/
+noncomputable def guessBit (A : EFDecAdversary 1 N σ) (flip : Bool) (x0 : ℤ) (c : View N σ) :
+    PMF (ZMod 2) :=
+  (A.guess c.1.2 x0 c.2.1 c.2.2).map fun b => if xor b flip then 1 else 0
+
+lemma tv_bind_map_le {X Y W : Type*} (Z1 Z2 : PMF X) (P1 P2 : PMF Y) (g : X → Y → W) :
+    tv (Z1.bind fun z => P1.map (g z)) (Z2.bind fun z => P2.map (g z)) ≤ tv Z1 Z2 + tv P1 P2 :=
+  (tv_triangle _ (Z2.bind fun z => P1.map (g z)) _).trans (add_le_add (tv_bind_left _ _ _)
+    (tv_bind_right _ _ _ fun z _ => tv_map _ _ _))
+
+/-- **The simulated view is close to the real one**: for samples `x_j = q_j·p + r_j`
+(`|r_j| ≤ 2^{ρ_s}`) and a target `w = Q·p + (m + 2s)`, the distance is at most
+`(N + 1)·(d(Σ_S q_j mod q_0, U) + 4(|s| + τ2^{ρ_s})/(2^{ρ+1} − 1))`. -/
+theorem tv_view (hm : CRTModuli (mods q0 (fun _ : Fin 1 => p))) [NeZero q0] (hodd : Odd q0)
+    {ρ ρs : ℕ} {xs q rr : Fin τ → ℤ} (hx : ∀ j, xs j = q j * p + rr j) (hr : ∀ j, |rr j| ≤ 2 ^ ρs)
+    (A : EFDecAdversary 1 N σ) (Q s : ℤ) (m : ZMod 2) :
+    tv (simView ρ ((q0 * p : ℕ) : ℤ) xs A (Q * p + ((m.val : ℤ) + 2 * s))) (realView ρ q0 p A m) ≤
+      (N + 1) * (tv (sigmaDist (q0 : ℤ) q) (uniform (ZMod (q0 : ℤ).toNat)) +
+        ((4 * (s.natAbs + τ * 2 ^ ρs) : ℕ) : ENNReal) / (rCount ρ : ℕ)) := by
+  set E := tv (sigmaDist (q0 : ℤ) q) (uniform (ZMod (q0 : ℤ).toNat)) +
+    ((4 * (s.natAbs + τ * 2 ^ ρs) : ℕ) : ENNReal) / (rCount ρ : ℕ)
+  have hans : ∀ a : ℤ, tv (simO ρ ((q0 * p : ℕ) : ℤ) xs a) (oracleO ρ q0 (fun _ : Fin 1 => p)
+      (fun _ => a)) ≤ E := fun a => by
+    have h := tv_simO hm hodd hx hr 0 a 0 (ρ := ρ)
+    simp only [zero_mul, zero_add, mul_zero, add_zero, Int.natAbs_zero] at h
+    refine h.trans (add_le_add le_rfl (ENNReal.div_le_div_right ?_ _))
+    exact_mod_cast Nat.mul_le_mul_left 4 (Nat.le_add_left _ _)
+  refine tv_bind_right _ _ _ fun qs _ => ?_
+  refine (tv_bind_map_le _ _ _ _ _).trans ?_
+  have hq : ∀ k, qs.1 k = fun _ => qs.1 k 0 := fun k => funext fun i => by
+    rw [Subsingleton.elim i 0]
+  have hP : tv (piDist fun k => simO ρ ((q0 * p : ℕ) : ℤ) xs (qs.1 k 0))
+      (piDist fun k => oracleO ρ q0 (fun _ : Fin 1 => p) (qs.1 k)) ≤ N * E := by
+    refine (tv_piDist_le _ _).trans ?_
+    calc ∑ k, tv (simO ρ ((q0 * p : ℕ) : ℤ) xs (qs.1 k 0)) (oracleO ρ q0 (fun _ : Fin 1 => p) (qs.1 k))
+        ≤ ∑ _k : Fin N, E := Finset.sum_le_sum fun k _ => by rw [hq k]; exact hans _
+      _ = N * E := by simp
+  calc _ ≤ E + N * E := add_le_add (tv_simO hm hodd hx hr Q (m.val : ℤ) s) hP
+    _ = (N + 1) * E := by ring
+
+end View
+
 end FheSchemes.BatchDGHV.L12
