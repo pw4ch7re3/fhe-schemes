@@ -148,6 +148,7 @@ import FheSchemes.Lattice.NTRU.Regularity.Lemma36
 import FheSchemes.Lattice.NTRU.Regularity.Theorem32Setup
 import FheSchemes.Lattice.NTRU.Regularity.Theorem32
 import FheSchemes.Lattice.NTRU.Regularity.Theorem32Second
+import FheSchemes.Lattice.NTRU.Regularity.DSPRStatistical
 import FheSchemes.Common.Probability.StatDistFinite
 import FheSchemes.Schemes.NTRU.AmortNTRU.Ops
 import FheSchemes.Schemes.NTRU.AmortNTRU.MPMul

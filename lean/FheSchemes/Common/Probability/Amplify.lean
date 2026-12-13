@@ -40,6 +40,13 @@ theorem probTrue_bind_le_add_tv (P Q : PMF α) (D : α → PMF Bool) :
   rw [← ENNReal.toReal_add (PMF.apply_ne_top _ _) htv]
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨PMF.apply_ne_top _ _, htv⟩) h2
 
+/-- **Lemma.** A distinguisher's advantage is at most the statistical distance. -/
+theorem distAdv_le_tv (D : α → PMF Bool) (P Q : PMF α) : distAdv D P Q ≤ (tv P Q).toReal := by
+  have h1 := probTrue_bind_le_add_tv P Q D
+  have h2 := probTrue_bind_le_add_tv Q P D
+  rw [tv_comm] at h2
+  exact abs_sub_le_iff.mpr ⟨by linarith, by linarith⟩
+
 /-- **Lemma** (averaging, [DGHV10, §4.1.1]): `E[f] ≥ ε`, `0 ≤ f ≤ 1` ⇒
 `Pr[f ≥ ε/2] ≥ ε/2`. -/
 theorem prob_ge_half_of_avg (P : PMF α) (f : α → ℝ) (hf0 : ∀ x, 0 ≤ f x) (hf1 : ∀ x, f x ≤ 1)
