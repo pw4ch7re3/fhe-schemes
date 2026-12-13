@@ -104,4 +104,88 @@ theorem learnLSB_errL12 {q0 p : ℕ} (hm : CRTModuli (mods q0 (fun _ : Fin 1 => 
         rw [← ENNReal.ofReal_add ht0 (by positivity), ← ENNReal.ofReal_mul (by positivity)]
     _ ≤ ENNReal.ofReal δ := ENNReal.ofReal_le_ofReal htδ
 
+/-! ### One run -/
+
+/-- The quotients of the pool. -/
+noncomputable def poolQ (p : ℕ) (key : Fin β → Fin 2 → ℤ) (j : Fin (β * 2)) : ℤ := qp p (pool key j)
+
+/-- The candidate of one run before the check. -/
+noncomputable def candL12 (η ρs ρ n fuel k : ℕ) (A : EFDecAdversary 1 N σ) (flip : Bool) (x0 : ℤ)
+    (key : Fin β → Fin 2 → ℤ) (z : ℤ × ℤ) : PMF (Option ℤ) :=
+  runR (lsbL12 ρ k A flip x0 key) (pairC η (2 ^ ρs) n fuel x0 z)
+
+/-- **Algorithm** (one run of the solver of Lemma 12). -/
+noncomputable def runL12 (η ρs ρ n fuel k : ℕ) (A : EFDecAdversary 1 N σ) (flip : Bool) (x0 : ℤ)
+    {L : ℕ} (blk : (Fin β → Fin 2 → ℤ) × (ℤ × ℤ) × (Fin L → ℤ)) : PMF (Option ℤ) :=
+  (candL12 η ρs ρ n fuel k A flip x0 blk.1 blk.2.1).map (checkB η ρs blk.2.2)
+
+/-- **One run recovers `p`** on a good pool and a good pair. -/
+theorem runL12_correct {η ρs ρ n fuel k L p : ℕ} (A : EFDecAdversary 1 N σ) (flip : Bool)
+    (hp : Odd p) (hlo : 2 ^ (η - 1) ≤ p) (hhi : p < 2 ^ η) (h4 : 4 * 2 ^ ρs < p)
+    {q0 : ℕ} [NeZero q0] (hodd : Odd q0) (hm : CRTModuli (mods q0 (fun _ : Fin 1 => p)))
+    (key : Fin β → Fin 2 → ℤ) (hks : key ∈ (iid (iid (sampEF p ρs q0) 2) β).support)
+    {t δ ηA : ℝ}
+    (ht : (tv (sigmaDist (q0 : ℤ) (poolQ p key)) (uniform (ZMod (q0 : ℤ).toNat))).toReal ≤ t)
+    (htδ : (N + 1) * (t + 4 * (2 ^ ρs + β * 2 * 2 ^ ρs) / (rCount ρ : ℝ)) ≤ δ)
+    (hηA0 : 0 ≤ ηA) (hηA1 : ηA ≤ 1 / 2)
+    (hsucc : 1 / 2 + ηA + δ ≤ succOf (realView ρ q0 p A) (guessBit A flip ((q0 : ℤ) * p)))
+    (z : ℤ × ℤ) (hz : pairGood p (2 ^ ρs) n fuel q0 z) (ys : Fin L → ℤ)
+    (hys : ys ∈ (iid (sampEF p ρs q0) L).support) :
+    prob (runL12 η ρs ρ n fuel k A flip ((q0 : ℤ) * p) (key, z, ys)) {o | o ≠ some (p : ℤ)} ≤
+      (2 * n + 3 * fuel) * (1 - 2 * ηA ^ 2) ^ k := by
+  have hp0 : 0 < p := hp.pos
+  have hR : 2 * 2 ^ ρs < p := by omega
+  have hdec := key_decomp hR hks
+  have hpool : ∀ j, pool key j = poolQ p key j * p + rp p (pool key j) ∧
+      |rp p (pool key j)| < 2 ^ ρs := fun j => hdec _ _
+  have he : (0 : ℝ) ≤ (1 - 2 * ηA ^ 2) ^ k := pow_nonneg (by nlinarith) k
+  have hO' := learnLSB_errL12 hm hodd hp (R := 2 ^ ρs) Nat.one_le_two_pow hR
+    (fun j => (hpool j).1) (fun j => (hpool j).2.le) A flip ht (by exact_mod_cast htδ) hηA0 hηA1
+    hsucc k
+  have hx0 : ((q0 * p : ℕ) : ℤ) = (q0 : ℤ) * p := by push_cast; ring
+  rw [hx0] at hO'
+  obtain ⟨m₁, m₂, h₁, h₂, hm₁, hm₂, hcop, hRm, hn, hf⟩ := hz
+  have hbelow : ∀ {w : ℤ} {m : ℕ}, Rep p (2 ^ ρs) w m → (m : ℤ) < q0 → w ≤ (q0 : ℤ) * p := by
+    intro w m hw hm
+    obtain ⟨r, rfl, hr'⟩ := hw
+    have hm' : (m : ℤ) + 1 ≤ q0 := hm
+    have h5 := mul_le_mul_of_nonneg_right hm' (Nat.cast_nonneg (α := ℤ) p)
+    have h7 := abs_le.mp hr'
+    have hR' : 2 * (2 : ℤ) ^ ρs < p := by exact_mod_cast hR
+    push_cast at h7
+    nlinarith
+  set O : ℤ → ZMod 2 := fun w => ((qp p w : ℤ) : ZMod 2)
+  have hO : OracleOK p (2 ^ ρs) O := by
+    intro q r hr
+    simp only [O]
+    push_cast at hr
+    rw [qp_mul_add hp0 (q : ℤ) r (by
+      have : 2 * |r| ≤ 2 * (2 : ℤ) ^ ρs := by linarith
+      have : 2 * (2 : ℤ) ^ ρs < p := by exact_mod_cast hR
+      linarith)]
+    simp
+  have hz' : z = (z.1, z.2) := rfl
+  have hb1 := hbelow h₁ hm₁
+  have hb2 := hbelow h₂ hm₂
+  have hq1 : m₁ ≤ q0 := by have : (m₁ : ℤ) < q0 := hm₁; omega
+  have hq2 : m₂ ≤ q0 := by have : (m₂ : ℤ) < q0 := hm₂; omega
+  have hQ1 : 1 ≤ q0 := NeZero.one_le
+  obtain ⟨hrun, hgood, hdepth⟩ := pairC_spec (x0 := (q0 : ℤ) * p) (η := η) (n := n)
+    (fuel := fuel) (Q := q0) hR hO hlo hhi h₁ h₂ hb1 hb2 hq1 hq2 hQ1 hcop hRm hn hf
+  rw [← hz'] at hrun hgood hdepth
+  have := runR_err O _ (GoodQ p (2 ^ ρs) q0) he (fun w hw => hO' q0 w hw) _ hgood
+  rw [hrun] at this
+  have hc : prob (candL12 η ρs ρ n fuel k A flip ((q0 : ℤ) * p) key z) {o | o ≠ some (p : ℤ)} ≤
+      (2 * n + 3 * fuel) * (1 - 2 * ηA ^ 2) ^ k :=
+    this.trans (mul_le_mul_of_nonneg_right (by exact_mod_cast hdepth) he)
+  unfold runL12
+  rw [prob_map]
+  refine (prob_mono _ ?_).trans hc
+  intro o ho
+  simp only [Set.mem_preimage, Set.mem_setOf_eq] at ho ⊢
+  intro hop
+  subst hop
+  apply ho
+  simp [checkB, verifyOK_self_EF hp hlo hhi hR hys]
+
 end FheSchemes.BatchDGHV.L12
