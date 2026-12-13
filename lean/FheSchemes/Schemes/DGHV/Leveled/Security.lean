@@ -16,8 +16,8 @@ simulated from a decisional approximate-GCD instance `z = x + b·⌊2^j·p/2^{η
 `b = 0`": with `x = q_x·p + r_x`, `x_i = q_i·p + r_i` and `x_0 = q_0·p`, the simulated `c` is
 `b·m·⌊2^j·p/2^{η+1}⌉ + (r + m·r_x + 2Σ r_i) + Q·p`. The remaining, statistical, steps (the
 quotient `Q` is close to uniform by the leftover hash lemma, `DGHV10` Lemma 4.4 =
-`LeftoverHash.subsetSum_statDist_le`; the noise `r` drowns `m·r_x + 2Σ r_i`) are not
-formalized here.
+`LeftoverHash.subsetSum_statDist_le`; the noise `r` drowns `m·r_x + 2Σ r_i`) are in
+`Leveled/SecuritySim`.
 -/
 
 namespace FheSchemes.DGHV.CNT12
