@@ -124,6 +124,24 @@ graph TD
   BGO --> Solv["Schemes/DGHV/Security/Solver<br/>DGHV10 §4.1 solver B for one public key"]
   LLSB --> Solv
   OC --> Solv
+  KeyS --> KGP["Schemes/DGHV/Security/KeyGenProb<br/>Pr[G] lower bound via largest sample"]
+  MD["Common/Probability/MaxDecomp<br/>sums split at the largest sample"] --> KGP
+  FC["Common/Probability/FiniteCoins<br/>iid of uniform coins, conditioning, tv = ½ℓ₁"] --> KGP
+  PS["Common/PowerSum<br/>power-sum bounds"] --> KGP
+  DGHVAlg --> KeyS["Schemes/DGHV/Security/KeyStructure<br/>KeyGen distribution, Step 1, key shape"]
+  KGP --> KL44["Schemes/DGHV/Security/KeyLemma44<br/>Lemma 4.4 for KeyGen keys, Markov"]
+  L43 --> KL44
+  SSU --> KL44
+  FC --> Tr["Common/Probability/Trials<br/>repetition with verification"]
+  NM["Common/NearMultiples<br/>q·p close to multiples of p'"] --> Ver["Schemes/DGHV/Security/Verify<br/>checking a candidate p (gap in §4.1.1)"]
+  KGP --> Ver
+  Tr --> Ver
+  Solv --> SB["Schemes/DGHV/Security/SolverB<br/>one run of B: restarts, retries, check"]
+  KL44 --> SB
+  Ver --> SB
+  SB --> RP["Schemes/DGHV/Security/RunProb<br/>§4.1.1 success of one run of B"]
+  RP --> Resh["Schemes/DGHV/Security/Reshape<br/>iid samples split into independent runs"]
+  Resh --> T42["Schemes/DGHV/Security/Theorem42<br/>Theorem 4.2: attack ⇒ approx-GCD solver"]
 ```
 
 ## Modelling conventions
