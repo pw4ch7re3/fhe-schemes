@@ -204,6 +204,10 @@ graph TD
   FINALB --> FINALD["Variants/FINALDec<br/>[BIPPS22] Lemma 2, Theorem 1: NAND decryption over Z_q"]
   FINALC --> FINALBS["Variants/FINALBootstrap<br/>[BIPPS22] Algorithm 2 complete, worst case"]
   GB --> FINALBS
+  Subg --> SGSc["Common/Probability/SubgaussianScaled<br/>real-scaled sum tail"]
+  SGSc --> FINALH["TFHE/Noise/FINALHeuristic<br/>[BIPPS22] Heuristic (3), Theorem 1 average case"]
+  VN --> FINALH
+  FINALD --> FINALH
   NAUT["Common/NegacyclicAut<br/>X ↦ X^t on T_N[X]"] --> CAUT["Variants/CanonicalAut<br/>concrete AutAction"]
   RKS --> CAUT
   CAUT --> LMKC["Variants/LMKCDEYCanonical<br/>[LMKCDEY23] Alg 4, 6, 7"]
