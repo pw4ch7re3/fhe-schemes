@@ -4,7 +4,7 @@ Copyright (c) 2026. Released under the MIT license (see LICENSE).
 import FheSchemes.Common.LangWeil.Basic
 
 /-!
-# Averaging the point count over planes ([CM06, §5.1, (sinregularidad)])
+# Averaging the point count over planes ([CM06, §5.1, proof of Theorem 5.2])
 
 The proof of [CM06, Theorem 5.2] estimates `N = #(V(f) ∩ 𝔽_qⁿ)` through the counts
 `N(f_L)` of the restrictions of `f` to the `𝔽_q`-planes `L`, using that every point of
@@ -12,16 +12,16 @@ The proof of [CM06, Theorem 5.2] estimates `N = #(V(f) ∩ 𝔽_qⁿ)` through t
 `N − q^{n−1} = E⁻¹ · Σ_L (N(f_L) − q)`.
 
 We work with parametrizations `(s, t) ↦ ν + s·u + t·v` of planes instead of the planes
-themselves ([CM06, §4] also counts planes through their parametrizations (4.1)). For a set
+themselves ([CM06, §4] also counts planes through their parametrizations (“equation:paramet”, §4)). For a set
 `I` of direction pairs `(u, v)`, translation invariance in `ν` gives the exact identity
 `Σ_{ν ∈ 𝔽_qⁿ} Σ_{(u,v) ∈ I} N(f_{ν,u,v}) = q²·#I·N` (`sum_planeCount`) for *any* `I`, and so
 
   `q²·#I·(N − q^{n−1}) = Σ_{ν, (u,v) ∈ I} (N(f_{ν,u,v}) − q)` (`avg_identity`).
 
-Taking for `I` the directions of the parametrizations (4.1), `u = (1, ω)`, `v = (0, η)`
+Taking for `I` the directions of the parametrizations (“equation:paramet”, §4), `u = (1, ω)`, `v = (0, η)`
 with `η ≠ 0`, gives the paper's average over `M^{(2)}` directly, without the correction
-term `D = #M_T^{(2)} − #M^{(2)}` of (5.4); this only removes a nonnegative term from the
-paper's bound (5.7).
+term `D = #M_T^{(2)} − #M^{(2)}` of §5.1; this only removes a nonnegative term from the
+paper's bound in the proof of Theorem 5.2.
 -/
 
 namespace FheSchemes.LangWeil
@@ -30,7 +30,7 @@ open MvPolynomial Finset
 
 variable {F : Type*} [Field F] [Fintype F] [DecidableEq F] {n : ℕ}
 
-/-- The point `ν + s·u + t·v` of the plane parametrized by `(ν, u, v)` [CM06, (4.1)]. -/
+/-- The point `ν + s·u + t·v` of the plane parametrized by `(ν, u, v)` [CM06, (“equation:paramet”, §4)]. -/
 def planePt (ν u v : Fin n → F) (s t : F) : Fin n → F := fun i ↦ ν i + s * u i + t * v i
 
 /-- `N(f_L)`: the number of `(s, t) ∈ 𝔽_q²` with `f(ν + s·u + t·v) = 0` [CM06, §5.1]. -/
@@ -73,7 +73,7 @@ theorem sum_planeCount (f : MvPolynomial (Fin n) F) (I : Finset ((Fin n → F) �
   simp_rw [h2, sum_const, card_univ, Fintype.card_prod, smul_eq_mul]
   ring
 
-/-- **The averaging identity** [CM06, (5.6) with `E`, `A` as in §5.1]:
+/-- **The averaging identity** [CM06, §5.1, first display of the proof of Theorem 5.2]:
 `q²·#I·(N − q^{n−1}) = Σ_{ν, (u,v) ∈ I} (N(f_{ν,u,v}) − q)` (over `ℤ`, `n ≥ 1`). -/
 theorem avg_identity (f : MvPolynomial (Fin n) F) (I : Finset ((Fin n → F) × (Fin n → F)))
     (hn : 1 ≤ n) :
@@ -91,7 +91,7 @@ theorem avg_identity (f : MvPolynomial (Fin n) F) (I : Finset ((Fin n → F) × 
   push_cast
   rw [hq]; ring
 
-/-- **(5.6)** as an inequality: `q²·#I·|N − q^{n−1}| ≤ Σ_{ν,(u,v)∈I} |N(f_{ν,u,v}) − q|`. -/
+/-- **[CM06, §5.1, proof of Theorem 5.2, first display]** as an inequality: `q²·#I·|N − q^{n−1}| ≤ Σ_{ν,(u,v)∈I} |N(f_{ν,u,v}) − q|`. -/
 theorem avg_abs_le (f : MvPolynomial (Fin n) F) (I : Finset ((Fin n → F) × (Fin n → F)))
     (hn : 1 ≤ n) :
     ((Fintype.card F : ℤ) ^ 2 * #I) * |(zeroCount f : ℤ) - (Fintype.card F : ℤ) ^ (n - 1)| ≤
