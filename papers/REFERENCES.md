@@ -23,7 +23,10 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CNT12 | J.-S. Coron, D. Naccache, M. Tibouchi | Public Key Compression and Modulus Switching for Fully Homomorphic Encryption over the Integers | EUROCRYPT 2012 | IACR ePrint 2011/440 |
 | CLT13 | J.-S. Coron, T. Lepoint, M. Tibouchi | Batch Fully Homomorphic Encryption over the Integers | EUROCRYPT 2013 | IACR ePrint 2013/036 |
 | CS15 | J. H. Cheon, D. Stehlé | Fully Homomorphic Encryption over the Integers Revisited | EUROCRYPT 2015 | IACR ePrint 2016/837 |
-| CM06 | A. Cafure, G. Matera | Improved explicit estimates on the number of solutions of equations over a finite field | Finite Fields Appl. 12(2), 2006 | arXiv math/0405302v1 (PDF to be added; numbering follows the arXiv version) |
+| CM06 | A. Cafure, G. Matera | Improved explicit estimates on the number of solutions of equations over a finite field | Finite Fields Appl. 12(2), 2006, 155–185 | arXiv math/0405302v1 (numbering follows this version) |
+| Sch74 | W. M. Schmidt | A lower bound for the number of solutions of equations over finite fields | J. Number Theory 6, 1974, 448–480 | journal version |
+| Kal95 | E. Kaltofen | Effective Noether irreducibility forms and applications | J. Comput. Syst. Sci. 50(2), 1995, 274–295 | author's version (38 pp.; page numbers differ from the journal) |
+| Bom73 | E. Bombieri | Counting points on curves over finite fields (d'après S. A. Stepanov) | Séminaire Bourbaki exp. 430, 1972/73 (publ. 1974), 234–241 | Numdam scan |
 
 ## Where each paper is used
 
@@ -41,3 +44,4 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CLT13, CS15 | consulted for DGHV10 Theorem 4.2 (CLT13 Lemma 12 is again a sketch that defers to DGHV10; CS15 proves security of a different scheme from decisional AGCD); not formalized |
 | DM15, CGGI20 | used by the TFHE/FHEW formalization (`Schemes/TFHE`) |
 | CGGI20, LMKCDEY23 | shared layer: `Common/NegacyclicPoly` ([CGGI20, §2, Def. 2.4] `A_N[X]` as coefficient vectors with the `ℤ[X]` action), `Common/NegacyclicAut` ([LMKCDEY23, §2.1] automorphisms `X ↦ X^t`, norm-preserving signed permutations); used by TFHE (`Schemes/TFHE/Variants`) and by CKKS homomorphic linear maps |
+| CM06, Sch74, Kal95, Bom73 | explicit Lang–Weil bound cited by [CNT12, Lemma 2]: `Common/LangWeil/Basic` ([CM06, Lemma 2.1] for hypersurfaces via Schwartz–Zippel), `Common/LangWeil/PlaneAverage` ([CM06, §5.1] averaging over plane parametrizations); Kal95 (§3 effective Bertini), Sch74 (Lemma 5, Lemma 6) and Bom73 (Weil bound for curves) to follow |
