@@ -40,13 +40,6 @@ open NegacyclicRing
 
 variable {R : Type*} [CommRing R] {N : ℕ}
 
-/-- `ofCoeffs v = Σ_j v_j x^j`. -/
-lemma ofCoeffs_eq_sum (v : Fin N → R) :
-    ofCoeffs (N := N) v =
-      ∑ j : Fin N, AdjoinRoot.of _ (v j) * AdjoinRoot.root (negacyclicPoly R N) ^ (j : ℕ) := by
-  simp only [ofCoeffs, map_sum, ← C_mul_X_pow_eq_monomial, map_mul, map_pow,
-    AdjoinRoot.mk_C, AdjoinRoot.mk_X]
-
 /-- The exponent `N/2^i + 1` of [GV23, §5.2]. -/
 def selExp (N i : ℕ) : ℕ := N / 2 ^ i + 1
 
