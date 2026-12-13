@@ -137,7 +137,8 @@ include hi in
 /-- `Y^{−j} = −i·Y^{n−j}` for `j ≤ n`. -/
 lemma yInv_pow_of_pos {j : ℕ} (hj : j ≤ n) :
     (yInv : RY i n) ^ j = ιS (-i) * X' ^ (n - j) := by
-  have h1 : (yInv : RY i n) ^ j * X' ^ j = 1 := by rw [← mul_pow, mul_comm, Y_mul_yInv hi, one_pow]
+  have h1 : (yInv : RY i n) ^ j * X' ^ j = 1 := by
+    rw [← mul_pow, mul_comm, Y_mul_yInv hi, one_pow]
   have h2 : (X' : RY i n) ^ j * (ιS (-i) * X' ^ (n - j)) = 1 := by
     rw [mul_left_comm, ← pow_add, Nat.add_sub_cancel' hj, root_pow, ← map_mul, ← map_mul,
       show -i * i = 1 by rw [neg_mul, hi, neg_neg], map_one, map_one]
