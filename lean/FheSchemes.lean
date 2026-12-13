@@ -99,8 +99,11 @@ import FheSchemes.Schemes.DGHV.Leveled.Security
 import FheSchemes.Common.CRT
 import FheSchemes.Common.KernelCard
 import FheSchemes.Common.DiagDominant
+import FheSchemes.Common.Probability.TvIid
+import FheSchemes.Common.LatticeQuotient
 import FheSchemes.Schemes.BatchDGHV.Defs
 import FheSchemes.Schemes.BatchDGHV.Algorithms
 import FheSchemes.Schemes.BatchDGHV.Correctness
 import FheSchemes.Schemes.BatchDGHV.Bootstrapping.Squash
 import FheSchemes.Schemes.BatchDGHV.Bootstrapping.Recrypt
+import FheSchemes.Schemes.BatchDGHV.Security.Lemma8
