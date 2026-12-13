@@ -108,6 +108,13 @@ graph TD
   QKey --> QD1["Schemes/DGHV/Variants/QuadraticKeyLemmaD1<br/>CMNT11 Lemma D.1 (fixed key)"]
   L43 --> QD1
   QH --> QD1
+  QD1 --> QD1A["Schemes/DGHV/Variants/QuadraticKeyLemmaD1Avg<br/>CMNT11 Lemma D.1 over pk (LHL + Markov)"]
+  PH --> QD1A
+  EF["Lattice/ApproxGCD/ErrorFree<br/>CMNT11 Def 4.2, D'_ρ(p, q_0)"] --> QD1A
+  UF["Common/Probability/UniformFinset"] --> EF
+  QD1A --> QQ0["Schemes/DGHV/Variants/QuadraticKeyQ0<br/>q_0: Cor 4.1 modulus, Pr[p | q_0]"]
+  QHC --> QQ0
+  PCL["Common/PrimeCountLower<br/>Chebyshev π(2^k) ≥ 2^k/k"] --> QQ0
   Adv --> SD["Common/Probability/StatDist<br/>statistical distance, intervals"]
   SD --> CNTKeySec["Schemes/DGHV/Variants/CompressedKeySecurity<br/>CNT12 Lemma 1 (corrected proof)"]
   CNTKey --> CNTKeySec

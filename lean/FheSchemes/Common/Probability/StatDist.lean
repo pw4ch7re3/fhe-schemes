@@ -40,6 +40,11 @@ theorem tv_comm (P Q : PMF α) : tv P Q = tv Q P := by
     exact tsum_congr fun x => by rw [tsub_add_eq_max, max_comm]
   exact (ENNReal.add_left_inj ENNReal.one_ne_top).mp (h1.trans h2.symm)
 
+lemma tv_le_one (P Q : PMF α) : tv P Q ≤ 1 := by
+  unfold tv
+  calc ∑' x, (P x - Q x) ≤ ∑' x, P x := ENNReal.tsum_le_tsum fun x => tsub_le_self
+    _ = 1 := P.tsum_coe
+
 theorem tv_triangle (P Q R : PMF α) : tv P R ≤ tv P Q + tv Q R := by
   rw [tv, tv, tv, ← tsum_add]
   exact tsum_le_tsum fun x => tsub_le_tsub_add_tsub
@@ -58,6 +63,12 @@ theorem tv_bind_left (P Q : PMF α) (K : α → PMF β) : tv (P.bind K) (Q.bind 
 
 theorem tv_map (P Q : PMF α) (f : α → β) : tv (P.map f) (Q.map f) ≤ tv P Q := by
   rw [← bind_pure_comp, ← bind_pure_comp]; exact tv_bind_left P Q _
+
+/-- A bijection preserves the distance. -/
+theorem tv_map_equiv (P Q : PMF α) (e : α ≃ β) : tv (P.map e) (Q.map e) = tv P Q := by
+  refine le_antisymm (tv_map _ _ _) ?_
+  have := tv_map (P.map e) (Q.map e) e.symm
+  rwa [PMF.map_comp, PMF.map_comp, Equiv.symm_comp_self, PMF.map_id, PMF.map_id] at this
 
 /-- Same first sample, different kernels: the distance is at most the average distance of the
 kernels. -/
@@ -81,6 +92,28 @@ theorem tv_bind_right {ε : ENNReal} (P : PMF α) (K K' : α → PMF β)
         · exact mul_le_mul_right (h x hx) _
         · rw [(PMF.apply_eq_zero_iff P x).mpr hx]; simp
     _ = ε := by rw [ENNReal.tsum_mul_right, P.tsum_coe, one_mul]
+
+/-- Pointwise form of a sample `(a, y)` with `y ← K a`. -/
+lemma bind_map_pair_apply (P : PMF α) (K : α → PMF β) (a : α) (y : β) :
+    (P.bind fun a => (K a).map (Prod.mk a)) (a, y) = P a * K a y := by
+  rw [bind_apply, tsum_eq_single a]
+  · congr 1
+    rw [map_apply, tsum_eq_single y]
+    · simp
+    · intro y' hy; rw [if_neg]; intro h; exact hy (Prod.ext_iff.mp h).2.symm
+  · intro a' ha
+    rw [map_apply, tsum_eq_zero_iff.mpr, mul_zero]
+    intro y'; rw [if_neg]; intro h; exact ha (Prod.ext_iff.mp h).1.symm
+
+/-- **The distance of joint samples `(a, K a)` is the average distance of the kernels.** -/
+theorem tv_bind_pair (P : PMF α) (K K' : α → PMF β) :
+    tv (P.bind fun a => (K a).map (Prod.mk a)) (P.bind fun a => (K' a).map (Prod.mk a)) =
+      ∑' a, P a * tv (K a) (K' a) := by
+  unfold tv
+  refine ENNReal.tsum_prod'.trans (tsum_congr fun a => ?_)
+  simp only [bind_map_pair_apply]
+  rw [← ENNReal.tsum_mul_left]
+  exact tsum_congr fun y => (ENNReal.mul_sub fun _ _ => PMF.apply_ne_top P a).symm
 
 /-! ### Uniform samples -/
 

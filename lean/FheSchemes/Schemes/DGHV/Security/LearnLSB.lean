@@ -28,25 +28,32 @@ namespace FheSchemes.DGHV
 
 open PMF
 
-variable {τ : ℕ} (pk : PublicKey τ) (ρ' : ℕ) (A : ℤ → PMF (ZMod 2))
+section Generic
+
+/-! ### Generic form
+
+Learn-LSB only uses the scheme through `encD m` (`Encrypt(pk, m)`) and `cD x*` (`C_pk(x*)`), so
+it is stated for arbitrary such distributions; [CMNT11, App. D] reuses it. -/
+
+variable (encD : ZMod 2 → PMF ℤ) (cD : ℤ → PMF ℤ) (A : ℤ → PMF (ZMod 2))
 
 /-- **Definition** (success probability of `A` on encryptions of a uniform bit). -/
-noncomputable def succ : ℝ :=
+noncomputable def succOf : ℝ :=
   probTrue ((uniform (ZMod 2)).bind fun m =>
-    (encDist pk ρ' m).bind fun c => (A c).map fun a => decide (a = m))
+    (encD m).bind fun c => (A c).map fun a => decide (a = m))
 
 /-- **Algorithm** (Learn-LSB, lines 2–5): one vote `b_j = a_j ⊕ parity(z) ⊕ m_j`. -/
-noncomputable def vote (z : ℤ) : PMF (ZMod 2) :=
+noncomputable def voteOf (z : ℤ) : PMF (ZMod 2) :=
   (uniform (ZMod 2)).bind fun mj =>
-    (cDist pk ρ' (z + (mj.val : ℤ))).bind fun c => (A c).map fun a => a + (z : ZMod 2) + mj
+    (cD (z + (mj.val : ℤ))).bind fun c => (A c).map fun a => a + (z : ZMod 2) + mj
 
 /-- The majority of `k` votes (ties go to `0`). -/
 def majority {k : ℕ} (xs : Fin k → ZMod 2) : ZMod 2 :=
   if k < 2 * (Finset.univ.filter fun i => xs i = 1).card then 1 else 0
 
 /-- **Algorithm** (Learn-LSB): majority of `k` independent votes. -/
-noncomputable def learnLSB (k : ℕ) (z : ℤ) : PMF (ZMod 2) :=
-  (iid (vote pk ρ' A z) k).map majority
+noncomputable def learnLSBOf (k : ℕ) (z : ℤ) : PMF (ZMod 2) :=
+  (iid (voteOf cD A z) k).map majority
 
 lemma zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
   fin_cases a
@@ -77,32 +84,32 @@ lemma vote_iff {p : ℕ} (hp : Odd p) (q r : ℤ) (m a : ZMod 2) :
     rcases zmod2_cases Z with rfl | rfl <;> rcases zmod2_cases R with rfl | rfl <;> decide
 
 /-- A vote is correct with probability `≥ succ − δ`. -/
-theorem probTrue_vote_ge {p : ℕ} (hp : Odd p) (q r : ℤ) {δ : ℝ}
-    (hδ : ∀ m : ZMod 2, (tv (cDist pk ρ' (q * p + r + (m.val : ℤ)))
-      (encDist pk ρ' ((r : ZMod 2) + m))).toReal ≤ δ) :
-    succ pk ρ' A - δ ≤ probTrue ((vote pk ρ' A (q * p + r)).map fun b => decide (b = (q : ZMod 2))) := by
-  have hv : (vote pk ρ' A (q * p + r)).map (fun b => decide (b = (q : ZMod 2))) =
+theorem probTrue_voteOf_ge {p : ℕ} (hp : Odd p) (q r : ℤ) {δ : ℝ}
+    (hδ : ∀ m : ZMod 2, (tv (cD (q * p + r + (m.val : ℤ)))
+      (encD ((r : ZMod 2) + m))).toReal ≤ δ) :
+    succOf encD A - δ ≤ probTrue ((voteOf cD A (q * p + r)).map fun b => decide (b = (q : ZMod 2))) := by
+  have hv : (voteOf cD A (q * p + r)).map (fun b => decide (b = (q : ZMod 2))) =
       (uniform (ZMod 2)).bind fun m =>
-        (cDist pk ρ' (q * p + r + (m.val : ℤ))).bind fun c => (A c).map fun a =>
+        (cD (q * p + r + (m.val : ℤ))).bind fun c => (A c).map fun a =>
           decide (a = (r : ZMod 2) + m) := by
-    unfold vote
+    unfold voteOf
     simp only [PMF.map_bind, PMF.map_comp]
     congr 1; funext m; congr 1; funext c; congr 1; funext a
     simp only [Function.comp_apply]
     exact decide_eq_decide.mpr (vote_iff hp q r m a)
-  rw [hv, probTrue_bind_uniform, succ, probTrue_bind_uniform]
+  rw [hv, probTrue_bind_uniform, succOf, probTrue_bind_uniform]
   have hcard : (Fintype.card (ZMod 2) : ℝ) = 2 := by simp
   rw [hcard]
-  have hsum : ∑ m : ZMod 2, probTrue ((encDist pk ρ' m).bind fun c => (A c).map fun a =>
+  have hsum : ∑ m : ZMod 2, probTrue ((encD m).bind fun c => (A c).map fun a =>
         decide (a = m)) =
-      ∑ m : ZMod 2, probTrue ((encDist pk ρ' ((r : ZMod 2) + m)).bind fun c => (A c).map
+      ∑ m : ZMod 2, probTrue ((encD ((r : ZMod 2) + m)).bind fun c => (A c).map
         fun a => decide (a = (r : ZMod 2) + m)) :=
-    (Equiv.sum_comp (Equiv.addLeft ((r : ZMod 2))) (fun m => probTrue ((encDist pk ρ' m).bind
+    (Equiv.sum_comp (Equiv.addLeft ((r : ZMod 2))) (fun m => probTrue ((encD m).bind
       fun c => (A c).map fun a => decide (a = m)))).symm
   rw [hsum]
-  have hle : ∀ m : ZMod 2, probTrue ((encDist pk ρ' ((r : ZMod 2) + m)).bind fun c => (A c).map
+  have hle : ∀ m : ZMod 2, probTrue ((encD ((r : ZMod 2) + m)).bind fun c => (A c).map
         fun a => decide (a = (r : ZMod 2) + m)) ≤
-      probTrue ((cDist pk ρ' (q * p + r + (m.val : ℤ))).bind fun c => (A c).map fun a =>
+      probTrue ((cD (q * p + r + (m.val : ℤ))).bind fun c => (A c).map fun a =>
         decide (a = (r : ZMod 2) + m)) + δ := fun m => by
     refine (probTrue_bind_le_add_tv _ _ _).trans (add_le_add le_rfl ?_)
     rw [tv_comm]; exact hδ m
@@ -115,18 +122,18 @@ theorem probTrue_vote_ge {p : ℕ} (hp : Odd p) (q r : ℤ) {δ : ℝ}
 `C_pk(z + m)` is `δ`-close to `Encrypt(pk, [r_p(z)]_2 ⊕ m)` (Lemma 4.3) and
 `Pr[A(Encrypt(pk, m)) = m] ≥ 1/2 + η + δ` with `0 ≤ η ≤ 1/2`, then Learn-LSB(z, pk) with `k`
 votes returns `[q_p(z)]_2` except with probability `≤ (1 − 2η²)^k`. -/
-theorem learnLSB_correct {p : ℕ} (hp : Odd p) (q r : ℤ) {δ η : ℝ}
-    (hδ : ∀ m : ZMod 2, (tv (cDist pk ρ' (q * p + r + (m.val : ℤ)))
-      (encDist pk ρ' ((r : ZMod 2) + m))).toReal ≤ δ)
-    (hη0 : 0 ≤ η) (hη1 : η ≤ 1 / 2) (hsucc : 1 / 2 + η + δ ≤ succ pk ρ' A) (k : ℕ) :
-    prob (learnLSB pk ρ' A k (q * p + r)) {b | b ≠ (q : ZMod 2)} ≤ (1 - 2 * η ^ 2) ^ k := by
+theorem learnLSBOf_correct {p : ℕ} (hp : Odd p) (q r : ℤ) {δ η : ℝ}
+    (hδ : ∀ m : ZMod 2, (tv (cD (q * p + r + (m.val : ℤ)))
+      (encD ((r : ZMod 2) + m))).toReal ≤ δ)
+    (hη0 : 0 ≤ η) (hη1 : η ≤ 1 / 2) (hsucc : 1 / 2 + η + δ ≤ succOf encD A) (k : ℕ) :
+    prob (learnLSBOf cD A k (q * p + r)) {b | b ≠ (q : ZMod 2)} ≤ (1 - 2 * η ^ 2) ^ k := by
   classical
-  set V := vote pk ρ' A (q * p + r)
+  set V := voteOf cD A (q * p + r)
   set f : ZMod 2 → Bool := fun b => decide (b = (q : ZMod 2))
   have hb : 1 / 2 + η ≤ probTrue (V.map f) := by
-    have := probTrue_vote_ge pk ρ' A hp q r hδ; linarith
+    have := probTrue_voteOf_ge encD cD A hp q r hδ; linarith
   have hmaj := prob_majority_wrong_le (V.map f) hη0 hη1 hb k
-  rw [learnLSB, prob_map]
+  rw [learnLSBOf, prob_map]
   have hiid : iid (V.map f) k = (iid V k).map fun xs i => f (xs i) := by
     show iid (V.bind fun x => PMF.pure (f x)) k = _
     rw [← iid_bind_pure_comp]; rfl
@@ -141,5 +148,32 @@ theorem learnLSB_correct {p : ℕ} (hp : Odd p) (q r : ℤ) {δ η : ℝ}
   have : (Finset.univ.filter fun i => f (xs i) = true) = Finset.univ.filter fun i => xs i = (q : ZMod 2) := by
     ext i; simp [f]
   rwa [this] at hlt
+
+end Generic
+
+/-! ### The DGHV instance -/
+
+variable {τ : ℕ} (pk : PublicKey τ) (ρ' : ℕ) (A : ℤ → PMF (ZMod 2))
+
+/-- **Definition** (success probability of `A` on encryptions of a uniform bit). -/
+noncomputable def succ : ℝ := succOf (encDist pk ρ') A
+
+/-- **Algorithm** (Learn-LSB, lines 2–5): one vote `b_j = a_j ⊕ parity(z) ⊕ m_j`. -/
+noncomputable def vote (z : ℤ) : PMF (ZMod 2) := voteOf (cDist pk ρ') A z
+
+/-- **Algorithm** (Learn-LSB): majority of `k` independent votes. -/
+noncomputable def learnLSB (k : ℕ) (z : ℤ) : PMF (ZMod 2) :=
+  learnLSBOf (cDist pk ρ') A k z
+
+/-- **Learn-LSB is correct** ([DGHV10, §4.1 and §4.1.1]): if every simulated ciphertext
+`C_pk(z + m)` is `δ`-close to `Encrypt(pk, [r_p(z)]_2 ⊕ m)` (Lemma 4.3) and
+`Pr[A(Encrypt(pk, m)) = m] ≥ 1/2 + η + δ` with `0 ≤ η ≤ 1/2`, then Learn-LSB(z, pk) with `k`
+votes returns `[q_p(z)]_2` except with probability `≤ (1 − 2η²)^k`. -/
+theorem learnLSB_correct {p : ℕ} (hp : Odd p) (q r : ℤ) {δ η : ℝ}
+    (hδ : ∀ m : ZMod 2, (tv (cDist pk ρ' (q * p + r + (m.val : ℤ)))
+      (encDist pk ρ' ((r : ZMod 2) + m))).toReal ≤ δ)
+    (hη0 : 0 ≤ η) (hη1 : η ≤ 1 / 2) (hsucc : 1 / 2 + η + δ ≤ succ pk ρ' A) (k : ℕ) :
+    prob (learnLSB pk ρ' A k (q * p + r)) {b | b ≠ (q : ZMod 2)} ≤ (1 - 2 * η ^ 2) ^ k :=
+  learnLSBOf_correct (encDist pk ρ') (cDist pk ρ') A hp q r hδ hη0 hη1 hsucc k
 
 end FheSchemes.DGHV

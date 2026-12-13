@@ -181,4 +181,28 @@ theorem lemma_4_1 [DecidableEq X] (hash : H → X → Y) {ε : ℝ} (hε : Pairw
         gcongr
     _ ≤ (1 / 2) * √(nY / nX + ε) := by gcongr
 
+/-- `(h, h(x))` for uniform `h`, `x` versus uniform: the average over `h` of `d(h(x), U)`. -/
+theorem tv_hashPair_eq (hash : H → X → Y) :
+    tv (hashPair hash) (uniform (H × Y)) =
+      ∑ h, (Fintype.card H : ENNReal)⁻¹ * tv ((uniform X).map (hash h)) (uniform Y) := by
+  have e1 : hashPair hash =
+      (uniform H).bind fun h => ((uniform X).map (hash h)).map (Prod.mk h) := by
+    unfold hashPair
+    rw [uniform_prod, PMF.map_bind]
+    congr 1; funext h
+    rw [PMF.map_comp, PMF.map_comp]; rfl
+  rw [e1, uniform_prod, tv_bind_pair, tsum_fintype]
+  simp only [uniform_apply]
+
+/-- **Lemma 4.1, averaged form**: `E_h[d(h(x), U_Y)] ≤ ½·√(|Y|/|X| + ε)`. -/
+theorem avg_tv_hash_le [DecidableEq X] (hash : H → X → Y) {ε : ℝ} (hε : PairwiseIndep hash ε) :
+    (∑ h, (tv ((uniform X).map (hash h)) (uniform Y)).toReal) / Fintype.card H ≤
+      (1 / 2) * √(Fintype.card Y / Fintype.card X + ε) := by
+  have h := lemma_4_1 hash hε
+  rw [tv_hashPair_eq, ENNReal.toReal_sum (fun h _ => ENNReal.mul_ne_top (by simp)
+    (ne_top_of_le_ne_top ENNReal.one_ne_top (tv_le_one _ _)))] at h
+  simp only [ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast] at h
+  rw [← Finset.mul_sum, inv_mul_eq_div] at h
+  exact h
+
 end FheSchemes
