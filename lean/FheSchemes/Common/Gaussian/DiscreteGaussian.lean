@@ -217,4 +217,40 @@ theorem lemma2_4 {σ δ : ℝ} (hσ : 0 < σ) (c : Fin N → ℝ) (H : AddSubgro
     _ ≤ 2 * (2 * δ) := by
         rw [div_le_iff₀ (by linarith)]; nlinarith
 
+/-- **Lemma** (pointwise form of [SS11, Lemma 2.4] = [GPV08, Cor. 2.8]). For `σ ≥ η_δ(L_H)` and
+`δ ≤ 1/2`, every coset `C` of `ℤ^N/L_H` has
+`|Pr_{x ← D_{ℤ^N,σ,c}}[x mod L_H = C] − 1/|ℤ^N/L_H|| ≤ 4δ/|ℤ^N/L_H|`. -/
+theorem lemma2_4_pointwise {σ δ : ℝ} (hσ : 0 < σ) (c : Fin N → ℝ)
+    (H : AddSubgroup (Fin N → ZMod q)) (hδ : dualTail σ H ≤ δ) (hδ2 : δ ≤ 1 / 2)
+    (C : (Fin N → ZMod q) ⧸ H) :
+    |(((dgauss hσ c).map (modLat H)) C).toReal - 1 / Nat.card ((Fin N → ZMod q) ⧸ H)|
+      ≤ 4 * δ / Nat.card ((Fin N → ZMod q) ⧸ H) := by
+  classical
+  have hq : (0 : ℝ) < q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q)
+  have hδ0 : 0 ≤ δ := (dualTail_nonneg σ H).trans hδ
+  set k : ℕ := Nat.card ((Fin N → ZMod q) ⧸ H) with hk
+  have hkpos : (0 : ℝ) < k := by
+    rw [hk, Nat.card_eq_fintype_card]; exact_mod_cast Fintype.card_pos
+  have hcard : (k : ℝ) * Nat.card H = (q : ℝ) ^ N := by
+    have h := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup H
+    have hG : Nat.card (Fin N → ZMod q) = q ^ N := by simp
+    rw [hG] at h
+    rw [hk]; exact_mod_cast h.symm
+  have hAk : (σ / q) ^ N * Nat.card H * k = σ ^ N := by
+    rw [mul_assoc, mul_comm (Nat.card H : ℝ), hcard, div_pow]; field_simp
+  have hcardTop : (Nat.card (⊤ : AddSubgroup (Fin N → ZMod q)) : ℝ) = (q : ℝ) ^ N := by
+    rw [AddSubgroup.card_top]; simp
+  have hZ : |gwTotal σ c - σ ^ N| ≤ σ ^ N * δ := by
+    have h := lemma2_2 hσ (⊤ : AddSubgroup (Fin N → ZMod q)) 0 (fun i => -c i)
+    rw [← gwTotal_eq hσ c, hcardTop, div_pow, div_mul_cancel₀ _ (pow_ne_zero _ hq.ne')] at h
+    exact h.trans (mul_le_mul_of_nonneg_left
+      ((dualTail_anti hσ le_top).trans hδ) (pow_nonneg hσ.le _))
+  obtain ⟨g, rfl⟩ := QuotientAddGroup.mk_surjective C
+  rw [dgauss_mod_apply hσ c H g,
+    ENNReal.toReal_ofReal (div_nonneg (cosetLatSum_pos hσ _ _ _).le (gwTotal_pos hσ c).le)]
+  refine (abs_div_sub_inv_le hkpos (pow_pos hσ N) hAk hδ0 (by linarith) ?_ hZ).trans ?_
+  · exact (lemma2_2 hσ H g _).trans (mul_le_mul_of_nonneg_left hδ (by positivity))
+  · rw [div_le_div_iff_of_pos_right hkpos, div_le_iff₀ (by linarith)]
+    nlinarith
+
 end FheSchemes.Gaussian

@@ -130,6 +130,8 @@ import FheSchemes.Common.Matrix.HadamardIneq
 import FheSchemes.Common.NegacyclicIdealLattice
 import FheSchemes.Common.NegacyclicNorm
 import FheSchemes.Common.Probability.FilterBound
+import FheSchemes.Common.Probability.InclusionExclusion
+import FheSchemes.Common.Gaussian.DiscreteGaussianProd
 import FheSchemes.Common.PackingCount
 import FheSchemes.Lattice.NTRU.Regularity.ModuleLattice
 import FheSchemes.Lattice.NTRU.Regularity.IdealMinimum
@@ -142,6 +144,8 @@ import FheSchemes.Lattice.NTRU.Regularity.Lemma34
 import FheSchemes.Lattice.NTRU.Regularity.Theorem31
 import FheSchemes.Lattice.NTRU.Regularity.Lemma35
 import FheSchemes.Lattice.NTRU.Regularity.Lemma36
+import FheSchemes.Lattice.NTRU.Regularity.Theorem32Setup
+import FheSchemes.Lattice.NTRU.Regularity.Theorem32
 import FheSchemes.Common.Probability.StatDistFinite
 import FheSchemes.Schemes.NTRU.AmortNTRU.Ops
 import FheSchemes.Schemes.NTRU.AmortNTRU.MPMul

@@ -344,6 +344,11 @@ flowchart TD
   L35 --> L36["Lattice/NTRU/Regularity/Lemma36<br/>[SS11] Fig. 1 key generation, Lemma 3.6"]
   NNorm --> L36
   FiltB["Common/Probability/FilterBound<br/>rejection sampling Pr ≤ Pr/acc"] --> L36
+  DGProd["Common/Gaussian/DiscreteGaussianProd<br/>D_ℤ^2n = D_ℤ^n × D_ℤ^n"] --> T32S
+  InclEx["Common/Probability/InclusionExclusion<br/>Pr[∀j ¬B_j] = Σ_S (−1)^|S| Pr[∀j∈S B_j]"] --> T32
+  L36 --> T32S["Lattice/NTRU/Regularity/Theorem32Setup<br/>[SS11] Thm 3.2: ratio law, coset events"]
+  T32S --> T32["Lattice/NTRU/Regularity/Theorem32<br/>[SS11] Theorem 3.2, first bound"]
+  L34 --> T32
   NMap --> AutNeg["Common/NegacyclicAutNeg<br/>σ: X ↦ X⁻¹, coefficient formula"]
   AutNeg --> AOps["NTRU/AmortNTRU/Ops<br/>[LW26] select, aut. key switching (App D)"]
   NUR --> AOps
