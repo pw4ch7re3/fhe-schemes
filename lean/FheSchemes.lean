@@ -82,6 +82,9 @@ import FheSchemes.Lattice.GLWE.Defs
 import FheSchemes.Lattice.GLWE.Assumption
 import FheSchemes.Lattice.GLWE.Encryption
 import FheSchemes.Lattice.GLWE.KeySwitch
+import FheSchemes.Lattice.GLWE.Tensor
+import FheSchemes.Lattice.GLWE.Refresh
+import FheSchemes.Schemes.BGV.Leveled.GLWE
 import FheSchemes.Lattice.NTRU.Assumption
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness

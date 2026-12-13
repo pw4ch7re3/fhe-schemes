@@ -38,6 +38,7 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CNT12 | J.-S. Coron, D. Naccache, M. Tibouchi | Public Key Compression and Modulus Switching for Fully Homomorphic Encryption over the Integers | EUROCRYPT 2012 | IACR ePrint 2011/440 |
 | CLT13 | J.-S. Coron, T. Lepoint, M. Tibouchi | Batch Fully Homomorphic Encryption over the Integers | EUROCRYPT 2013 | IACR ePrint 2013/036 |
 | CS15 | J. H. Cheon, D. Stehlé | Fully Homomorphic Encryption over the Integers Revisited | EUROCRYPT 2015 | IACR ePrint 2016/837 |
+| GL25 | C. Gentry, Y. Lee | Fully Homomorphic Encryption for Matrix Arithmetic | IACR ePrint 2025/1935 | IACR ePrint 2025/1935 (October 16, 2025) |
 
 ## Module map
 
@@ -45,7 +46,7 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 |---|---|
 | Reg05 | `Lattice/LWE/Defs`, `Lattice/LWE/Assumption` (§2 `A_{s,χ}`, §4), `Lattice/LWE/Algorithms`, `Lattice/Regev/*` (§5, Lemma 5.1, Lemma 5.4), `Common/Probability/LeftoverHash` (Claim 5.3) |
 | LPR10 | `Lattice/RLWE/Defs` (Definition 3.1, original ring-LWE; we use the simplified form), `Common/CanonicalEmbedding` (§2.3.2 canonical embedding) |
-| BGV12 | `Common/Centered`, `Common/NegacyclicRing` (§2), `Lattice/LWE/Defs`, `Lattice/LWE/Assumption` (Definition 2), `Lattice/RLWE/Defs`, `Lattice/RLWE/Assumption` (Definition 4), `Lattice/Encoding` (§3.1 `E.Dec`), `Lattice/Decomp` (§3.2 `BitDecomp`, `Powersof2`, Lemma 2), `Lattice/LPR/DecryptionFailure` (Definition 3, B-bounded), `Lattice/GLWE` (Definition 5; `Encryption`: §3.1 basic GLWE scheme `E`, correctness; `KeySwitch`: §3.2 `SwitchKeyGen`/`SwitchKey`, Lemma 3), `Lattice/ModSwitch` (Definitions 6, 7, Lemma 4 for `ℤ` and `ℤ[X]/(X^N+1)`) |
+| BGV12 | `Common/Centered`, `Common/NegacyclicRing` (§2), `Lattice/LWE/Defs`, `Lattice/LWE/Assumption` (Definition 2), `Lattice/RLWE/Defs`, `Lattice/RLWE/Assumption` (Definition 4), `Lattice/Encoding` (§3.1 `E.Dec`), `Lattice/Decomp` (§3.2 `BitDecomp`, `Powersof2`, Lemma 2), `Lattice/LPR/DecryptionFailure` (Definition 3, B-bounded), `Lattice/GLWE` (Definition 5; `Encryption`: §3.1 basic GLWE scheme `E`, correctness; `KeySwitch`: §3.2 `SwitchKeyGen`/`SwitchKey`, Lemma 3; `Tensor`: §3.4 tensoring, Lemmas 6, 7; `Refresh`: §3.4 `FHE.Refresh`, §4.3 Lemmas 8, 9), `Schemes/BGV/Leveled/GLWE` (§3.4 leveled FHE, Lemma 5, §4.4 Properties 1–2 induction step), `Lattice/ModSwitch` (Definitions 6, 7, Lemma 4 for `ℤ` and `ℤ[X]/(X^N+1)`) |
 | FV12 | `Common/Centered`, `Common/Rounding`, `Common/NegacyclicRing`, `Common/NegacyclicMul` (§2.1), `Lattice/Encoding`, `Lattice/LPR/*` (§3.2 `LPR.ES`, Lemma 1, semantic security), `Lattice/RLWE/Assumption` (Definition 1), `Common/InfNorm` (§2.1 `δ_R`), `Schemes/BFV` (§3.2, root of the KPZ21 variant) |
 | BIPPS22 | `Common/Probability/Subgaussian` (§2.2 Definition 1, Pythagorean additivity), `Lattice/NTRU/Assumption` (§2.4 Definitions 2, 3) |
 | KPZ21 | `Common/InfNorm` (§2 `δ_R`), `Lattice/Encoding/Rounded` (§3.1), `Lattice/PolyEncoding` (§2.1–2.2, §3.1), `Lattice/PubKeyRLWE` (§2.2), `Schemes/BGV` (§2.2.1, incl. `ModSwitch`, `KeySwitch`), `Common/NegacyclicMap` (§2.2.1), `Schemes/BFV` (§2.2.2, §3.1, `KeySwitch`, `Mult` = §3.1 Eq. (10)), `Lattice/KeySwitch` (App. B.1.1, Remark 2.1), `Common/CoeffBound` (§2 `δ_R` over ℤ, ℚ) |
