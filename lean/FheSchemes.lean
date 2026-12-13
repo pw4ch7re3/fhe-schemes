@@ -27,6 +27,7 @@ import FheSchemes.Common.Probability.Event
 import FheSchemes.Common.Probability.LeftoverHash
 import FheSchemes.Lattice.Regev.Security
 import FheSchemes.Lattice.Regev.DecryptionFailure
+import FheSchemes.Lattice.LWE.PublicKey
 import FheSchemes.Lattice.LPR.DecryptionFailure
 import FheSchemes.Lattice.Decomp.Defs
 import FheSchemes.Lattice.Decomp.Correctness
@@ -103,6 +104,7 @@ import FheSchemes.Schemes.DGHV.Leveled.ModSwitch
 import FheSchemes.Schemes.DGHV.Leveled.Correctness
 import FheSchemes.Common.Crypto.Bootstrappable
 import FheSchemes.Common.Crypto.GentryBootstrap
+import FheSchemes.Common.Crypto.GentrySecurity
 import FheSchemes.Common.Probability.SubsetSumUniform
 import FheSchemes.Common.CarrySave
 import FheSchemes.Common.CarrySaveTree

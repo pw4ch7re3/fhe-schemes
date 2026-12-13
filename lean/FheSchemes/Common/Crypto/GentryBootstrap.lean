@@ -24,8 +24,8 @@ construction:
 `evalHom_correct` is item 2 (by induction on the layer: every recryption only feeds *fresh*
 ciphertexts to `D_add`/`D_mul`, exactly what Definition 2.6 guarantees); `evalHom_size` is
 item 1 (outputs of `E^(d)` are outputs of `E`'s Evaluate). The security statement
-("advantage at least `ε/ℓd`", a hybrid over the `ℓd` key-bit encryptions) is not formalized
-here.
+("advantage at least `ε/ℓd`", a hybrid over the `ℓd` key-bit encryptions) is in
+`Common/Crypto/GentrySecurity` (`gentry_cpaAdv_le`).
 -/
 
 namespace FheSchemes.Bootstrap
