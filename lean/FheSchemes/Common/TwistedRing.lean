@@ -92,6 +92,16 @@ lemma coeff_of [Nontrivial S] (a : S) (u : Fin n) :
     AdjoinRoot.modByMonicHom_mk, (modByMonic_eq_self_iff (twistPoly_monic S c n)).2 hdeg,
     Polynomial.coeff_C]
 
+/-- `coeff (X^u) = e_u` for `u < n`. -/
+lemma coeff_root_pow [Nontrivial S] {u : ℕ} (hu : u < n) (v : Fin n) :
+    coeff (X' ^ u : TwistedRing S c n) v = if (v : ℕ) = u then 1 else 0 := by
+  have hdeg : ((X : S[X]) ^ u).degree < (twistPoly S c n).degree := by
+    rw [degree_eq_natDegree (twistPoly_monic S c n).ne_zero, natDegree_twistPoly, degree_X_pow]
+    exact_mod_cast hu
+  simp only [coeff, LinearMap.coe_mk, AddHom.coe_mk, ← AdjoinRoot.mk_X, ← map_pow,
+    AdjoinRoot.modByMonicHom_mk, (modByMonic_eq_self_iff (twistPoly_monic S c n)).2 hdeg,
+    Polynomial.coeff_X_pow]
+
 instance [Nontrivial S] : Nontrivial (TwistedRing S c n) :=
   ⟨⟨1, 0, fun h => by
     have := congrArg (fun x => coeff x ⟨0, Nat.pos_of_ne_zero (NeZero.ne n)⟩) h

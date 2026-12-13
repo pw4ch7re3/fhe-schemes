@@ -33,6 +33,8 @@ with `σ(i) = −i` ("complex conjugation": `I ↦ I⁻¹ = −I`, and `W ↦ W�
 * `tmul_decrypt` ([GL25, Theorem 3.12], algebraic core): for `s ∈ R`,
   `(b_u + a_u s) ⊛ (b_v + a_v s) = b_u⊛b_v + (a_u⊛b_v)·s + (b_u⊛a_v)·ψ(s) + (a_u⊛a_v)·s·ψ(s)`,
   from `tmul_mul_left` ("`s` does not depend on `Z`") and `tmul_mul_right`.
+* `coeff_tmul` ([GL25, Theorem 3.6, Corollary 3.9]): the coefficients of `a ⊛ b` are
+  `A·B'ᵀ`, with `B'` from `b` by coefficient permutation, signs `−i` and `σ` (`primeCoeff`).
 * `eval_tmul` ([GL25, Theorems 3.5, 3.8, 4.1], core): evaluating `X ↦ x`, `Y ↦ z` along
   `φ : S → K` and assuming `Σ_ν y_ν^d = n·[d = 0]` for `|d| < n` ([GL25, Lemma 3.3]),
   `n·(a ⊛ b)(x, z) = Σ_ν a(x, y_ν)·b^{φσ}(z⁻¹, y_ν⁻¹)`.
@@ -128,6 +130,85 @@ theorem tmul_decrypt (s : RX i n) (bu au bv av : RY i n) :
   rw [tmul_add_left, tmul_add_right, tmul_add_right, tmul_mul_left, tmul_mul_left,
     tmul_mul_right, tmul_mul_right]
   ring
+
+/-! ### Coefficients ([GL25, Theorem 3.6, Corollary 3.9]) -/
+
+include hi in
+/-- `Y^{−j} = −i·Y^{n−j}` for `j ≤ n`. -/
+lemma yInv_pow_of_pos {j : ℕ} (hj : j ≤ n) :
+    (yInv : RY i n) ^ j = ιS (-i) * X' ^ (n - j) := by
+  have h1 : (yInv : RY i n) ^ j * X' ^ j = 1 := by rw [← mul_pow, mul_comm, Y_mul_yInv hi, one_pow]
+  have h2 : (X' : RY i n) ^ j * (ιS (-i) * X' ^ (n - j)) = 1 := by
+    rw [mul_left_comm, ← pow_add, Nat.add_sub_cancel' hj, root_pow, ← map_mul, ← map_mul,
+      show -i * i = 1 by rw [neg_mul, hi, neg_neg], map_one, map_one]
+  exact left_inv_eq_right_inv h1 h2
+
+omit [NeZero n] in
+lemma neg_idx_lt (k : Fin n) : (n - k) % n < n := Nat.mod_lt _ (k.pos)
+
+/-- `−k mod n`. -/
+def negIdx (k : Fin n) : Fin n := ⟨(n - k) % n, neg_idx_lt k⟩
+
+variable (σ) in
+/-- **Definition** ([GL25, Theorem 3.6]: "`b(X⁻¹, Y) = Σ b'_{jk} X^j Y^k`"; Corollary 3.9 with
+`S = ℤ[i][W]/Φ_p`, where `W ↦ W⁻¹` is part of `σ`). For `r = Σ_j r_j X^j ∈ R`,
+`r(−I, X⁻¹) = Σ_k r'_k X^k` with `r'_0 = σ(r_0)` and `r'_k = −i·σ(r_{n−k})` for `0 < k < n`
+("coefficient permutation and sign changes"; the factor `−i` comes from `X^{−j} = −i·X^{n−j}`). -/
+noncomputable def primeCoeff (r : RX i n) (k : Fin n) : S :=
+  (if (k : ℕ) = 0 then 1 else -i) * σ (coeff r (negIdx k))
+
+/-- The coefficients of `ψ(r) = r(−I, Y⁻¹)` are `r'_k`. -/
+lemma coeff_psi [Nontrivial S] (r : RX i n) (k : Fin n) :
+    coeff (psi σ hi hσ r) k = AdjoinRoot.of _ (primeCoeff σ r k) := by
+  have hn := Nat.pos_of_ne_zero (NeZero.ne n)
+  have hY : ∀ j : Fin n, coeff ((yInv : RY i n) ^ (j : ℕ)) k
+      = if (j : ℕ) = 0 then (if (k : ℕ) = 0 then 1 else 0)
+        else if (k : ℕ) = n - j then AdjoinRoot.of _ (-i) else 0 := by
+    intro j
+    by_cases hj : (j : ℕ) = 0
+    · rw [hj, pow_zero, ← map_one ι, coeff_of]
+      simp
+    · rw [yInv_pow_of_pos hi (j := j) j.2.le, coeff_of_mul, Pi.smul_apply,
+        coeff_root_pow (by omega), smul_eq_mul]
+      simp [hj]
+  rw [psi, lift_eq_sum, map_sum]
+  simp only [Finset.sum_apply, RingHom.comp_apply, coeff_of_mul, Pi.smul_apply, smul_eq_mul, hY]
+  by_cases hk : (k : ℕ) = 0
+  · rw [Finset.sum_eq_single ⟨0, hn⟩]
+    · simp [primeCoeff, hk, negIdx]
+    · intro j _ hj
+      have : (j : ℕ) ≠ 0 := fun h => hj (Fin.ext h)
+      have : 0 ≠ n - (j : ℕ) := by omega
+      simp [*]
+    · simp
+  · have hlt : n - (k : ℕ) < n := by omega
+    rw [Finset.sum_eq_single ⟨n - k, hlt⟩]
+    · have h1 : n - (k : ℕ) ≠ 0 := by omega
+      have h2 : (k : ℕ) = n - (n - k) := by omega
+      have h3 : negIdx k = ⟨n - k, hlt⟩ := Fin.ext (Nat.mod_eq_of_lt hlt)
+      simp only [h1, h2.symm, primeCoeff, hk, h3, ↓reduceIte]
+      rw [← map_mul, mul_comm]
+    · intro j _ hj
+      have : (k : ℕ) ≠ n - j := fun h => hj (Fin.ext (by simp; omega))
+      have hk' : k ≠ 0 := fun h => hk (by simp [h])
+      simp [this, hk']
+    · simp
+
+/-- **Theorem** ([GL25, Theorem 3.6] for `S = ℤ[i]`; [GL25, Corollary 3.9] for
+`S = ℤ[i][W]/Φ_p(W)`). With `[A]_{ju} = a_{ju}` (`a = Σ a_{ju} X^j Y^u`) and
+`[B']_{ku} = b'_{ku}` (`primeCoeff` of the `Y^u`-part of `b`), `a ⊛ b = Σ_{j,k} [A·B'ᵀ]_{jk}
+X^j Y^k`.
+
+*Remark.* The paper's `b'` has no conjugation of the `ℤ[i]` coefficients, matching its `⊛`
+without `I ↦ −I`; with `⊛` defined through the ring homomorphism `ψ` (see Observation 3.1 above),
+`b'` carries `σ`. -/
+theorem coeff_tmul [Nontrivial S] (a b : RY i n) (j k : Fin n) :
+    coeff (coeff (tmul hi hσ a b) k) j
+      = ∑ u, coeff (coeff a u) j * primeCoeff σ (coeff b u) k := by
+  rw [tmul_eq, map_sum, Finset.sum_apply, map_sum, Finset.sum_apply]
+  refine Finset.sum_congr rfl fun u _ => ?_
+  rw [coeff_of_mul, Pi.smul_apply, coeff_psi hi hσ, smul_eq_mul, mul_comm, coeff_of_mul,
+    Pi.smul_apply, smul_eq_mul, mul_comm]
 
 /-! ### Evaluation ([GL25, Theorems 3.5, 3.8, 4.1]) -/
 
