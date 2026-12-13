@@ -10,6 +10,10 @@ import FheSchemes.Common.Probability.TvIid
 * `tv_shift_le`: shifting `U([a, a+n))` by `z` moves it by at most `|z|/n` — the step "the
   statistical distance between `b'` and `b' − ⌊Π''^{−1}·u'⌉` is at most …" of [CLT13, App. B.3].
 * `piDist`, `tv_piDist_le`: independent coordinates, `Δ(⊗P_j, ⊗Q_j) ⩽ Σ_j Δ(P_j, Q_j)`.
+* `tv_shift_vec`: a vector of independent uniform intervals shifted by `z` moves by at most
+  `Σ_j |z_j|/n`.
+* `tsum_map_mul`, `tsum_mul_le_add_tv`: averages of `[0,1]`-valued functions under close
+  distributions.
 -/
 
 namespace FheSchemes
@@ -153,5 +157,65 @@ theorem uniform_map_pi [Fintype β] [Nonempty β] : ∀ {n : ℕ} (f : Fin n →
     congr 1; funext b
     funext j
     refine Fin.cases ?_ (fun j => ?_) j <;> simp [Fin.consEquiv]
+
+lemma iid_eq_piDist (P : PMF α) : ∀ n : ℕ, iid P n = piDist fun _ : Fin n => P
+  | 0 => rfl
+  | n + 1 => by simp only [iid, piDist, iid_eq_piDist P n]
+
+/-- Coordinatewise images of independent samples. -/
+theorem piDist_map (P : PMF α) (f : α → β) : ∀ n : ℕ,
+    (piDist fun _ : Fin n => P).map (fun x i => f (x i)) = piDist fun _ : Fin n => P.map f
+  | 0 => by
+    simp only [piDist, PMF.pure_map]
+    congr 1; funext i; exact i.elim0
+  | n + 1 => by
+    simp only [piDist]
+    rw [PMF.map_bind, PMF.bind_map]
+    congr 1; funext x
+    simp only [Function.comp_apply, PMF.map_bind, PMF.pure_map]
+    rw [← piDist_map P f n, PMF.bind_map]
+    congr 1; funext xs
+    simp only [Function.comp_apply]
+    congr 1; funext i
+    refine Fin.cases ?_ (fun i => ?_) i <;> simp
+
+/-- A vector of independent uniform intervals `[−c, n − c)` shifted by `z`:
+`Δ ⩽ Σ_j |z_j|/n`. -/
+theorem tv_shift_vec {ℓ : ℕ} (n : ℕ) [NeZero n] (c : ℤ) (z : Fin ℓ → ℤ) (F : (Fin ℓ → ℤ) → β) :
+    tv ((uniform (Fin ℓ → Fin n)).map fun r => F fun j => ((r j : ℕ) : ℤ) - c + z j)
+      ((uniform (Fin ℓ → Fin n)).map fun r => F fun j => ((r j : ℕ) : ℤ) - c) ≤
+      ∑ j, ((z j).natAbs : ENNReal) / n := by
+  rw [show (fun r : Fin ℓ → Fin n => F fun j => ((r j : ℕ) : ℤ) - c + z j) =
+      F ∘ fun r j => (fun j (i : Fin n) => ((i : ℕ) : ℤ) - c + z j) j (r j) from rfl,
+    show (fun r : Fin ℓ → Fin n => F fun j => ((r j : ℕ) : ℤ) - c) =
+      F ∘ fun r j => (fun _ (i : Fin n) => ((i : ℕ) : ℤ) - c) j (r j) from rfl,
+    ← PMF.map_comp, ← PMF.map_comp,
+    uniform_map_pi (fun j (i : Fin n) => ((i : ℕ) : ℤ) - c + z j),
+    uniform_map_pi (fun _ (i : Fin n) => ((i : ℕ) : ℤ) - c)]
+  refine (tv_map _ _ F).trans ((tv_piDist_le _ _).trans (sum_le_sum fun j _ => ?_))
+  have h := tv_shift_le n (-c) (z j)
+  convert h using 3 <;> funext i <;> ring
+
+/-- `E_{P.map f}[φ] = E_P[φ ∘ f]`. -/
+lemma tsum_map_mul (P : PMF α) (f : α → β) (φ : β → ENNReal) :
+    ∑' y, (P.map f) y * φ y = ∑' x, P x * φ (f x) := by
+  classical
+  simp only [PMF.map_apply, ← ENNReal.tsum_mul_right]
+  rw [ENNReal.tsum_comm]
+  refine tsum_congr fun x => ?_
+  rw [tsum_eq_single (f x)]
+  · simp
+  · intro y hy; simp [hy]
+
+/-- For `0 ⩽ φ ⩽ 1`: `E_P[φ] ⩽ E_Q[φ] + Δ(P, Q)`. -/
+lemma tsum_mul_le_add_tv (P Q : PMF α) (φ : α → ENNReal) (hφ : ∀ x, φ x ≤ 1) :
+    ∑' x, P x * φ x ≤ ∑' x, Q x * φ x + tv P Q := by
+  unfold tv
+  rw [← ENNReal.tsum_add]
+  refine ENNReal.tsum_le_tsum fun x => ?_
+  calc P x * φ x ≤ (Q x + (P x - Q x)) * φ x := by gcongr; exact le_add_tsub
+    _ = Q x * φ x + (P x - Q x) * φ x := add_mul _ _ _
+    _ ≤ Q x * φ x + (P x - Q x) * 1 := by gcongr; exact hφ x
+    _ = _ := by rw [mul_one]
 
 end FheSchemes
