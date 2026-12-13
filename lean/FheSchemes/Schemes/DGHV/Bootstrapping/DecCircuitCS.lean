@@ -16,7 +16,9 @@ the rounding polynomial under the promise that `Σ s_i z_i` is within `1/4` of a
 With `Z_i = z_i·2^n`, the number `w_j·2^n` has the bits of the column weight `W_j`
 (`colPoly`) at positions `j, …, j + K − 1`; reducing `w_j` mod 2 keeps the positions `≤ n`
 (`wBits`). The paper does not spell out the rounding polynomial ("degree 4 and only nine
-terms"); `CarrySave.rndBit` is one with eight terms of degree `≤ 3`.
+terms"); `CarrySave.rndBit` has eight terms of degree `≤ 3`, and by
+`CarrySave.rndPoly_unique` it is the only polynomial over `𝔽₂` of degree `≤ 1` in each
+variable that computes the rounding under the promise.
 
 * `decPolyCS`: `c* + csRound n [w_0, …, w_n]`.
 * `decPolyCS_correct`: under the promise, `decPolyCS` computes the squashed Decrypt.
