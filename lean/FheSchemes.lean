@@ -70,6 +70,7 @@ import FheSchemes.Lattice.Bootstrapping.PowTwoHypercube
 import FheSchemes.Lattice.Bootstrapping.HypercubeCRT
 import FheSchemes.Lattice.Bootstrapping.EvalMap
 import FheSchemes.Lattice.Bootstrapping.PowTwoCoeffToSlot
+import FheSchemes.Lattice.Bootstrapping.ThinPipeline
 import FheSchemes.Schemes.BGV.Bootstrapping.SimplifiedDecryption
 import FheSchemes.Schemes.BFV.Bootstrapping.SimplifiedDecryption
 import FheSchemes.Common.Probability.Subgaussian
