@@ -1,0 +1,156 @@
+/-
+Copyright (c) 2026. Released under the MIT license (see LICENSE).
+-/
+import FheSchemes.Lattice.ApproxGCD.BatchToSingle
+import FheSchemes.Schemes.BatchDGHV.Security.Simulation
+import FheSchemes.Schemes.DGHV.Security.Lemma43
+
+/-!
+# Simulating the `1`-oracle from approximate multiples ([CLT13, App. C, Lemma 12])
+
+[CLT13, Lemma 12]: "The 1-decisional-Approximate-GCD problem is hard if the error-free
+Approximate-GCD problem is hard. Proof (sketch). The proof is essentially the same as the proof of
+semantic security of the original DGHV scheme in [DGHV10]. Namely from an algorithm `A_1` solving
+the 1-decisional-Approximate-GCD problem one can build a similar 'high-accuracy LSB predictor'
+..."
+
+The predictor runs `A_1` on inputs it builds from a target `w = Q·p + r` and samples
+`x_j = q_j·p + r_j` of `D_{ρ_s}(p, q_0)`: every oracle answer and the challenge are
+`[a + 2r' + 2Σ_{j∈S} x_j]_{x_0}` with a fresh subset `S` and a fresh noise `r'` of the
+decisional size `ρ` ([DGHV10, Learn-LSB line 3]). For an error-free `x_0 = q_0·p` this is
+`(b·p + (a mod p + 2(r' + Σ_S r_j))) mod x_0` with `b = Σ_S 2q_j + …`, so it is within
+`d(Σ_S q_j mod q_0, U) + 4T/(2^{ρ+1} − 1)` of the true answer `O_{q_0,p}(a)` (`tv_simO`),
+`T` bounding the noise shift. The decisional noise must therefore exceed the search noise by
+about `log τ + λ`, the gap [CLT14, §6, footnote 6] adds to the paper's sketch.
+
+* `oracle1_eq`: `O_{q_0,p}(v) = (b·p + v + 2r) mod x_0` with `b ← [0, q_0)`, `r ← (−2^ρ, 2^ρ)`.
+* `simO`, `tv_simO`.
+-/
+
+namespace FheSchemes.BatchDGHV.L12
+
+open PMF Finset ApproxGCD
+open FheSchemes.DGHV (tv_noise_shift tv_quot_le sigmaDist noise_eq_icoU)
+
+variable {q0 p : ℕ}
+
+lemma prod_mods_one (q0 p : ℕ) : ∏ i, (mods q0 (fun _ : Fin 1 => p) i : ℤ) = ((q0 * p : ℕ) : ℤ) := by
+  rw [prod_mods, x0Nat]; simp
+
+/-- `(b·p + e) mod x_0` is the CRT value of `((b·p + e) mod q_0, e)`. -/
+lemma crt_one_eq (hm : CRTModuli (mods q0 (fun _ : Fin 1 => p))) (b e : ℤ) :
+    crt (mods q0 (fun _ : Fin 1 => p)) (Fin.cons ((b * p + e) % q0) fun _ => e) =
+      (b * p + e) % ((q0 * p : ℕ) : ℤ) := by
+  have hx : (0 : ℤ) < ((q0 * p : ℕ) : ℤ) := by
+    have := hm.prod_pos; simp only [mods] at this
+    rw [Fin.prod_univ_succ] at this; simp at this; exact_mod_cast Nat.mul_pos this.1 this.2
+  refine crt_unique hm (Int.emod_nonneg _ hx.ne') (by
+    rw [prod_mods_one]; exact Int.emod_lt_of_pos _ hx) fun i => ?_
+  refine Fin.cases ?_ (fun k => ?_) i
+  · simp only [mods, Fin.cons_zero]
+    unfold Int.ModEq
+    rw [Int.emod_emod_of_dvd _ (by push_cast; exact dvd_mul_right _ _), Int.emod_emod]
+  · simp only [mods, Fin.cons_succ]
+    unfold Int.ModEq
+    rw [Int.emod_emod_of_dvd _ (by push_cast; exact dvd_mul_left _ _)]
+    simp
+
+/-- **The `1`-oracle as a reduction mod `x_0`**: `O_{q_0,p}(v) = (b·p + v + 2r) mod x_0` with
+`b ← [0, q_0)` and `r ← (−2^ρ, 2^ρ)` (`b ↦ (b·p + e) mod q_0` is a bijection). -/
+theorem oracle1_eq (hm : CRTModuli (mods q0 (fun _ : Fin 1 => p))) [NeZero q0] (ρ : ℕ) (v : ℤ) :
+    oracleO ρ q0 (fun _ : Fin 1 => p) (fun _ => v) = (icoU 0 q0).bind fun b =>
+      (noise ρ).map fun r => (b * p + (v + 2 * r)) % ((q0 * p : ℕ) : ℤ) := by
+  have hcop : Nat.Coprime q0 p := by
+    have := hm.2 (show (0 : Fin 2) ≠ 1 by decide)
+    simpa [mods, Function.onFun] using this
+  rw [oracleO, dif_neg (NeZero.ne q0), uniform_prod,
+    ← uniform_map_equiv (Equiv.funUnique (Fin 1) (Fin (rCount ρ))).symm]
+  simp only [icoU, noise, PMF.map_bind, PMF.bind_map, PMF.map_comp, Function.comp_def]
+  simp only [← PMF.bind_pure_comp]
+  rw [PMF.bind_comm (uniform (Fin q0)), PMF.bind_comm (uniform (Fin q0))]
+  congr 1; funext r
+  have hmap : ∀ {α β : Type} (P : PMF α) (f : α → β), P.bind (fun a => PMF.pure (f a)) = P.map f :=
+    fun P f => PMF.bind_pure_comp f P
+  simp only [Function.comp_apply, Equiv.funUnique_symm_apply, zero_add]
+  rw [hmap, hmap]
+  set e : ℤ := v + 2 * noiseOf ρ r
+  have hb : Function.Bijective (shiftQ q0 p e) :=
+    ⟨shiftQ_injective q0 hcop e, Finite.surjective_of_injective (shiftQ_injective q0 hcop e)⟩
+  conv_lhs => rw [← uniform_map_equiv (Equiv.ofBijective _ hb), PMF.map_comp]
+  congr 1; funext b
+  simp only [Function.comp_apply, Equiv.ofBijective_apply, Equiv.funUnique_symm_apply]
+  rw [show (((shiftQ q0 p e b : ℕ)) : ℤ) = (((b : ℕ) : ℤ) * p + e) % q0 from shiftQ_val q0 p e b]
+  exact crt_one_eq hm _ _
+
+/-! ### The simulated oracle -/
+
+variable {τ : ℕ}
+
+/-- **The simulated oracle** ([DGHV10, Learn-LSB line 3]): `[a + 2r + 2Σ_{j∈S} x_j]_{x_0}` with
+`S ⊆_R [0, τ)` and `r ← (−2^ρ, 2^ρ)`. -/
+noncomputable def simO (ρ : ℕ) (x0 : ℤ) (xs : Fin τ → ℤ) (a : ℤ) : PMF ℤ :=
+  (uniform (Finset (Fin τ))).bind fun S => (noise ρ).map fun r =>
+    (a + 2 * r + 2 * ∑ j ∈ S, xs j) % x0
+
+lemma emod_mul_add (q0 p : ℕ) (A e : ℤ) :
+    (A * p + e) % ((q0 * p : ℕ) : ℤ) = ((A % q0) * p + e) % ((q0 * p : ℕ) : ℤ) := by
+  have h := Int.emod_add_mul_ediv A q0
+  conv_lhs => rw [← h]
+  rw [show ((A % q0 + q0 * (A / q0)) * p + e) = ((A % q0) * p + e) + (A / q0) * ((q0 * p : ℕ) : ℤ) by
+    push_cast; ring, Int.add_mul_emod_self_right]
+
+lemma icoU_toNat (q0 : ℕ) [NeZero q0] : icoU 0 ((q0 : ℤ).toNat) = icoU 0 q0 := by
+  have h : (q0 : ℤ).toNat = q0 := Int.toNat_natCast q0
+  unfold icoU
+  rw [← uniform_map_equiv (finCongr h.symm), PMF.map_comp]
+  rfl
+
+/-- **The simulated answer is close to the true one**: for samples `x_j = q_j·p + r_j`
+(`|r_j| ≤ 2^{ρ_s}`) and a target `a = Q·p + (v + 2s)`,
+`d([a + 2r + 2Σ_S x_j]_{x_0}, O_{q_0,p}(v)) ≤ d(Σ_S q_j mod q_0, U) + 4(|s| + τ2^{ρ_s})/(2^{ρ+1} − 1)`. -/
+theorem tv_simO (hm : CRTModuli (mods q0 (fun _ : Fin 1 => p))) [NeZero q0] (hodd : Odd q0)
+    {ρ ρs : ℕ} {xs q rr : Fin τ → ℤ} (hx : ∀ j, xs j = q j * p + rr j) (hr : ∀ j, |rr j| ≤ 2 ^ ρs)
+    (Q v s : ℤ) :
+    tv (simO ρ ((q0 * p : ℕ) : ℤ) xs (Q * p + (v + 2 * s)))
+        (oracleO ρ q0 (fun _ : Fin 1 => p) (fun _ => v)) ≤
+      tv (sigmaDist (q0 : ℤ) q) (uniform (ZMod (q0 : ℤ).toNat)) +
+        ((4 * (s.natAbs + τ * 2 ^ ρs) : ℕ) : ENNReal) / (rCount ρ : ℕ) := by
+  have hq0 : (0 : ℤ) < q0 := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q0)
+  set Φ : ℤ → ℤ → ℤ := fun b r => (b * p + (v + 2 * r)) % ((q0 * p : ℕ) : ℤ) with hΦ
+  set K : ℤ → PMF ℤ := fun b => (noise ρ).map (Φ b)
+  set A : Finset (Fin τ) → ℤ := fun S => Q + 2 * ∑ j ∈ S, q j
+  set t : Finset (Fin τ) → ℤ := fun S => s + ∑ j ∈ S, rr j
+  have hsim : simO ρ ((q0 * p : ℕ) : ℤ) xs (Q * p + (v + 2 * s)) =
+      (uniform (Finset (Fin τ))).bind fun S => (noise ρ).map fun r => Φ (A S % q0) (r + t S) := by
+    unfold simO
+    congr 1; funext S; congr 1; funext r
+    simp only [hΦ, A, t]
+    rw [← emod_mul_add]
+    congr 1
+    rw [sum_congr rfl fun j _ => hx j, sum_add_distrib, ← sum_mul]
+    ring
+  have hT : ∀ S, (t S).natAbs ≤ s.natAbs + τ * 2 ^ ρs := fun S => by
+    have h1 := FheSchemes.DGHV.abs_sum_le_card rr S hr
+    have h2 : |t S| ≤ |s| + τ * 2 ^ ρs := by
+      simp only [t]; refine (abs_add_le _ _).trans ?_; linarith
+    have h3 : ((t S).natAbs : ℤ) ≤ (s.natAbs : ℤ) + τ * 2 ^ ρs := by
+      rw [Int.natCast_natAbs, Int.natCast_natAbs]; exact h2
+    exact_mod_cast h3
+  have s1 := tv_noise_shift ρ (uniform (Finset (Fin τ))) (fun S => A S % q0) t _ hT Φ
+  have hunit : IsUnit ((2 : ℤ) : ZMod (q0 : ℤ).toNat) := by
+    rw [Int.cast_ofNat, ← Nat.cast_ofNat, ZMod.isUnit_iff_coprime, Int.toNat_natCast]
+    exact Nat.coprime_two_left.mpr hodd
+  have hB : tv ((uniform (Finset (Fin τ))).map fun S => A S % q0) (icoU 0 (q0 : ℤ).toNat) ≤
+      tv (sigmaDist (q0 : ℤ) q) (uniform (ZMod (q0 : ℤ).toNat)) :=
+    tv_quot_le (q0 : ℤ) q hq0 Q hunit.unit 2 (by simp)
+  rw [icoU_toNat] at hB
+  rw [hsim, oracle1_eq hm]
+  calc _ ≤ tv _ (((uniform (Finset (Fin τ))).map fun S => A S % q0).bind K) +
+        tv (((uniform (Finset (Fin τ))).map fun S => A S % q0).bind K) ((icoU 0 q0).bind K) :=
+        tv_triangle _ _ _
+    _ ≤ ((4 * (s.natAbs + τ * 2 ^ ρs) : ℕ) : ENNReal) / (rCount ρ : ℕ) +
+        tv (sigmaDist (q0 : ℤ) q) (uniform (ZMod (q0 : ℤ).toNat)) :=
+        add_le_add s1 ((tv_bind_left _ _ _).trans hB)
+    _ = _ := add_comm _ _
+
+end FheSchemes.BatchDGHV.L12
