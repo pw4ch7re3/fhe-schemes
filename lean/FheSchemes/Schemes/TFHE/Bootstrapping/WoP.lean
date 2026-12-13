@@ -20,7 +20,8 @@ statement only: `LWEMult` packages an operation on LWE samples under `K̄` that 
 messages `m₁ Δ₁, m₂ Δ₂ ↦ m₁ m₂ Δ` for `|m_i| ≤ M_i`, with an error bound `E`. It is instantiated
 by Algorithm 1 with `N = 1` (tensor product and relinearization of LWE ciphertexts) in
 `TFHE/Bootstrapping/LWEMultTensor` (`lweMultOfTensor`); Algorithm 2 (packing into a GLWE of
-larger `N` before multiplying, for FFT speed) is not formalized. Our bounds are worst-case; the paper gives variances.
+larger `N` before multiplying, for FFT speed) is `TFHE/Bootstrapping/LWEMultPacked`
+(`lweMultOfPacking`). Our bounds are worst-case; the paper gives variances.
 -/
 
 namespace FheSchemes

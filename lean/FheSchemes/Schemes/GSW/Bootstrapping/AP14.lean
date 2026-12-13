@@ -10,7 +10,8 @@ The scheme to be bootstrapped has binary ciphertexts `c ∈ {0,1}^d`, a key `s �
 decryption `Dec_s(c) = f(⟨s, c⟩)` for some `f : ℤ_q → {0,1}` ([AP14, §5.1]). The modulus is
 `q = ∏ r_i` and `φ_i : ℤ_q → ℤ_{r_i}` are the CRT components ([AP14, §5.2]); we only use that
 the `φ_i` are additive and jointly injective (`hinj`), which the Chinese Remainder Theorem
-gives for pairwise coprime `r_i` (the choice of `r_i` by [AP14, Lemma 2.2] is not formalized).
+gives for pairwise coprime `r_i` (`Common/CRTMaps`; the choice of `r_i` by [AP14, Lemma 2.2] is
+`Common/MaxPrimePowers.ap14_modulus`).
 
 * `bootGen`, `isInd_bootGen` : [AP14, §5.2] `BootGen`: `bk_{i,j}` encrypts `φ_i(s_j)` with
   `HEPerm` (entry-wise fresh GSW encryptions of the indicator vector).

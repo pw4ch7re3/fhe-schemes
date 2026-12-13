@@ -23,9 +23,9 @@ if (I_{ℓ−1} ≠ ∅ or v = w or ℓ = 1) then acc ← Auto_{g^v}(acc, ak_{g^
 * `canonicalAut_pow` : on `T_N[X]`, `ψ_{g^u} = ψ_g^u` holds for every `u`
   (`Common/NegacyclicAut.aut_iterate`), so the window hypothesis is met.
 
-The count of automorphisms with keys `{ak_{g^u}}_{u ≤ w}` ([LMKCDEY23, §4]) is not formalized;
-our error bound is the `w = 1` one, which is an upper bound (worst case; the paper gives
-variances).
+The count of automorphisms with keys `{ak_{g^u}}_{u ≤ w}` ([LMKCDEY23, §4.1]) and the error
+bound charged per applied automorphism are in `Variants/LMKCDEYCount`; the bound here is the
+`w = 1` one, which is an upper bound (worst case; the paper gives variances).
 -/
 
 namespace FheSchemes
