@@ -39,9 +39,11 @@ abbrev Key (q β : ℕ) := (Fin β → ZMod q) × (Fin β → ZMod q)
 /-- The input `b ∈ {0, …, 2^α − 1}^{β×β}`. -/
 abbrev Input (β α : ℕ) := Fin β → Fin β → Fin (2 ^ α)
 
-/-- **Definition** (the hash `h(b) = Σ b_{ij}·q_{i,0}·q_{j,1} mod q`, [CMNT11, §4.3]). -/
-def qhash (uv : Key q β) (b : Input β α) : ZMod q :=
-  ∑ i, ∑ j, ((b i j : ℕ) : ZMod q) * uv.1 i * uv.2 j
+/-- **Definition** (the hash `h(b) = Σ b_{ij}·q_{i,0}·q_{j,1} mod q`, [CMNT11, §4.3]), shifted
+by an integer offset `off(b)`: `h_off(b) = h(b) − off(b) mod q`. The paper's family is
+`off = 0`; the offset is what Lemma D.1 needs (`Variants/QuadraticKeySecurity`). -/
+def qhash (off : Input β α → ℤ) (uv : Key q β) (b : Input β α) : ZMod q :=
+  ∑ i, ∑ j, ((b i j : ℕ) : ZMod q) * uv.1 i * uv.2 j - ((off b : ℤ) : ZMod q)
 
 /-- `A = b − b'` modulo `q`. -/
 def diffA (b b' : Input β α) : Fin β → Fin β → ZMod q :=
@@ -54,12 +56,17 @@ def Minor0 (A : Fin β → Fin β → ZMod q) : Prop :=
 instance (A : Fin β → Fin β → ZMod q) : Decidable (Minor0 A) := by
   unfold Minor0; infer_instance
 
-lemma qhash_eq_iff (uv : Key q β) (b b' : Input β α) :
-    qhash uv b = qhash uv b' ↔ bil (diffA b b') uv.1 uv.2 = 0 := by
-  rw [← sub_eq_zero]
-  unfold qhash bil diffA
-  rw [← sum_sub_distrib]
-  simp only [← sum_sub_distrib, sub_mul]
+lemma qhash_eq_iff (off : Input β α → ℤ) (uv : Key q β) (b b' : Input β α) :
+    qhash off uv b = qhash off uv b' ↔
+      bil (diffA b b') uv.1 uv.2 = ((off b - off b' : ℤ) : ZMod q) := by
+  have e : bil (diffA b b') uv.1 uv.2 = (qhash off uv b + ((off b : ℤ) : ZMod q)) -
+      (qhash off uv b' + ((off b' : ℤ) : ZMod q)) := by
+    unfold qhash bil diffA
+    simp only [sub_add_cancel, ← sum_sub_distrib, sub_mul]
+  rw [e]; push_cast
+  constructor
+  · intro h; rw [h]; ring
+  · intro h; linear_combination h
 
 lemma cast_inj (h2 : 2 ^ α ≤ q) {a a' : Fin (2 ^ α)}
     (h : ((a : ℕ) : ZMod q) = ((a' : ℕ) : ZMod q)) : a = a' := by
@@ -78,24 +85,25 @@ lemma card_key [NeZero q] : Fintype.card (Key q β) = q ^ β * q ^ β := by
 
 /-- **`Pr[h(b) = h(b')] − 1/q`**: at most `1/q` if `A = b − b'` has rank `1` and at most
 `1/q²` if it has rank `≥ 2`. -/
-theorem collProb_sub_le [Fact q.Prime] (h2 : 2 ^ α ≤ q) {b b' : Input β α} (hb : b ≠ b') :
-    collProb (qhash (q := q)) b b' - 1 / q ≤
+theorem collProb_sub_le [Fact q.Prime] (off : Input β α → ℤ) (h2 : 2 ^ α ≤ q) {b b' : Input β α} (hb : b ≠ b') :
+    collProb (qhash (q := q) off) b b' - 1 / q ≤
       if Minor0 (diffA (q := q) b b') then (1 : ℝ) / q else 1 / (q : ℝ) ^ 2 := by
   have hq : (0 : ℝ) < q := by exact_mod_cast (Fact.out : q.Prime).pos
   obtain ⟨k, l, hkl⟩ := diffA_ne_zero (q := q) h2 hb
   have hβ : 1 ≤ β := by have := k.isLt; omega
   set A := diffA (q := q) b b'
-  have hcoll : collProb (qhash (q := q)) b b' ≤
+  have hcoll : collProb (qhash (q := q) off) b b' ≤
       (#(ker A) : ℝ) / q ^ β + 1 / q := by
     unfold collProb
-    have hset : (univ.filter fun uv : Key q β => qhash uv b = qhash uv b') =
-        univ.filter fun uv : Key q β => bil A uv.1 uv.2 = 0 := by
-      ext uv; simp [qhash_eq_iff, A]
+    have hset : (univ.filter fun uv : Key q β => qhash off uv b = qhash off uv b') =
+        univ.filter fun uv : Key q β => bil A uv.1 uv.2 = ((off b - off b' : ℤ) : ZMod q) := by
+      ext uv; simp only [mem_filter, mem_univ, true_and, qhash_eq_iff, A]
     rw [hset, card_key]
     have hK : ((q ^ β * q ^ β : ℕ) : ℝ) = (q : ℝ) ^ β * (q : ℝ) ^ β := by push_cast; ring
     rw [hK]
-    have := card_bil_zero_le A
-    have hc : (#(univ.filter fun uv : Key q β => bil A uv.1 uv.2 = 0) : ℝ) ≤
+    have := card_bil_eq_le A ((off b - off b' : ℤ) : ZMod q)
+    have hc : (#(univ.filter fun uv : Key q β =>
+        bil A uv.1 uv.2 = ((off b - off b' : ℤ) : ZMod q)) : ℝ) ≤
         #(ker A) * q ^ β + q ^ β * q ^ (β - 1) := by exact_mod_cast this
     have e : (q : ℝ) ^ β = q ^ (β - 1) * q := by rw [← pow_succ]; congr 1; omega
     rw [div_le_iff₀ (by positivity)]
@@ -181,8 +189,8 @@ lemma card_input : Fintype.card (Input β α) = 2 ^ (α * β ^ 2) := by
 
 /-- **Lemma 4.2** ([CMNT11, §4.3]), sharp form: for a prime `q ≥ 2^α`, the family is
 `ε`-pairwise independent with `ε = 1/q + β²·2^{2αβ}/2^{αβ²}`. -/
-theorem lemma_4_2_sharp [Fact q.Prime] (h2 : 2 ^ α ≤ q) :
-    PairwiseIndep (qhash (q := q) (β := β) (α := α))
+theorem lemma_4_2_sharp [Fact q.Prime] (off : Input β α → ℤ) (h2 : 2 ^ α ≤ q) :
+    PairwiseIndep (qhash (q := q) (β := β) (α := α) off)
       (1 / q + β ^ 2 * 2 ^ (2 * α * β) / 2 ^ (α * β ^ 2)) := by
   have hq : (0 : ℝ) < q := by exact_mod_cast (Fact.out : q.Prime).pos
   set nX : ℝ := (Fintype.card (Input β α) : ℝ)
@@ -196,13 +204,13 @@ theorem lemma_4_2_sharp [Fact q.Prime] (h2 : 2 ^ α ≤ q) :
     rw [← e]; exact_mod_cast this
   unfold PairwiseIndep
   rw [ZMod.card]
-  have hrow : ∀ b : Input β α, ∑ b' ∈ univ.erase b, (collProb (qhash (q := q)) b b' - 1 / q) ≤
+  have hrow : ∀ b : Input β α, ∑ b' ∈ univ.erase b, (collProb (qhash (q := q) off) b b' - 1 / q) ≤
       R / q + nX / q ^ 2 := by
     intro b
-    calc ∑ b' ∈ univ.erase b, (collProb (qhash (q := q)) b b' - 1 / q)
+    calc ∑ b' ∈ univ.erase b, (collProb (qhash (q := q) off) b b' - 1 / q)
         ≤ ∑ b' ∈ univ.erase b, ((if Minor0 (diffA (q := q) b b') then (1 : ℝ) / q else 0) +
             1 / (q : ℝ) ^ 2) := by
-          refine sum_le_sum fun b' hb' => (collProb_sub_le h2 (ne_of_mem_erase hb').symm).trans ?_
+          refine sum_le_sum fun b' hb' => (collProb_sub_le off h2 (ne_of_mem_erase hb').symm).trans ?_
           split_ifs
           · have : (0 : ℝ) ≤ 1 / (q : ℝ) ^ 2 := by positivity
             linarith
@@ -226,10 +234,10 @@ theorem lemma_4_2_sharp [Fact q.Prime] (h2 : 2 ^ α ≤ q) :
 
 /-- **Lemma 4.2** ([CMNT11, §4.3]) in the paper's form:
 `ε = 1/q + β²/2^{αβ² − 2(α+1)β} = 1/q + β²·2^{2(α+1)β}/2^{αβ²}` (for a prime `q ≥ 2^α`). -/
-theorem lemma_4_2 [Fact q.Prime] (h2 : 2 ^ α ≤ q) :
-    PairwiseIndep (qhash (q := q) (β := β) (α := α))
+theorem lemma_4_2 [Fact q.Prime] (off : Input β α → ℤ) (h2 : 2 ^ α ≤ q) :
+    PairwiseIndep (qhash (q := q) (β := β) (α := α) off)
       (1 / q + β ^ 2 * 2 ^ (2 * (α + 1) * β) / 2 ^ (α * β ^ 2)) := by
-  refine (lemma_4_2_sharp h2).mono ?_
+  refine (lemma_4_2_sharp off h2).mono ?_
   gcongr
   · norm_num
   · nlinarith

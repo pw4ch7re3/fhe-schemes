@@ -31,9 +31,9 @@ open Finset BilinearZeros
 variable {β α : ℕ}
 
 /-- `qhash` commutes with ring homomorphisms. -/
-lemma map_qhash {n m : ℕ} (f : ZMod n →+* ZMod m) (uv : Key n β) (b : Input β α) :
-    f (qhash uv b) = qhash (f ∘ uv.1, f ∘ uv.2) b := by
-  simp [qhash, map_sum, map_mul, map_natCast]
+lemma map_qhash {n m : ℕ} (off : Input β α → ℤ) (f : ZMod n →+* ZMod m) (uv : Key n β)
+    (b : Input β α) : f (qhash off uv b) = qhash off (f ∘ uv.1, f ∘ uv.2) b := by
+  simp [qhash, map_sum, map_mul, map_natCast, map_sub, map_intCast]
 
 /-- The CRT bijection on keys. -/
 def crtKey {m k : ℕ} (h : m.Coprime k) : Key (m * k) β ≃ Key m β × Key k β :=
@@ -43,35 +43,37 @@ def crtKey {m k : ℕ} (h : m.Coprime k) : Key (m * k) β ≃ Key m β × Key k 
   (E.prodCongr E).trans (Equiv.prodProdProdComm _ _ _ _)
 
 /-- The collision probability `Pr_{h←H}[h(b) = h(b')]` modulo `n` (`0` for `n = 0`). -/
-noncomputable def collFrac (n : ℕ) (b b' : Input β α) : ℝ :=
+noncomputable def collFrac (off : Input β α → ℤ) (n : ℕ) (b b' : Input β α) : ℝ :=
   if h : n = 0 then 0 else
     haveI : NeZero n := ⟨h⟩
-    collProb (qhash (q := n)) b b'
+    collProb (qhash (q := n) off) b b'
 
-lemma collFrac_eq {n : ℕ} [NeZero n] (b b' : Input β α) :
-    collFrac n b b' = collProb (qhash (q := n)) b b' := by
+lemma collFrac_eq (off : Input β α → ℤ) {n : ℕ} [NeZero n] (b b' : Input β α) :
+    collFrac off n b b' = collProb (qhash (q := n) off) b b' := by
   rw [collFrac, dif_neg (NeZero.ne n)]
 
-lemma collFrac_nonneg (n : ℕ) (b b' : Input β α) : 0 ≤ collFrac n b b' := by
+lemma collFrac_nonneg (off : Input β α → ℤ) (n : ℕ) (b b' : Input β α) :
+    0 ≤ collFrac off n b b' := by
   unfold collFrac; split_ifs; · rfl
   · unfold collProb; positivity
 
 /-- **CRT**: the collision probability is multiplicative over coprime moduli. -/
-theorem collFrac_mul {m k : ℕ} [NeZero m] [NeZero k] (h : m.Coprime k) (b b' : Input β α) :
+theorem collFrac_mul (off : Input β α → ℤ) {m k : ℕ} [NeZero m] [NeZero k] (h : m.Coprime k)
+    (b b' : Input β α) :
     haveI : NeZero (m * k) := ⟨mul_ne_zero (NeZero.ne m) (NeZero.ne k)⟩
-    collFrac (m * k) b b' = collFrac m b b' * collFrac k b b' := by
+    collFrac off (m * k) b b' = collFrac off m b b' * collFrac off k b b' := by
   haveI : NeZero (m * k) := ⟨mul_ne_zero (NeZero.ne m) (NeZero.ne k)⟩
   rw [collFrac_eq, collFrac_eq, collFrac_eq]
   unfold collProb
   set e := ZMod.chineseRemainder h
-  have hiff : ∀ uv : Key (m * k) β, qhash uv b = qhash uv b' ↔
-      qhash (crtKey h uv).1 b = qhash (crtKey h uv).1 b' ∧
-      qhash (crtKey h uv).2 b = qhash (crtKey h uv).2 b' := by
+  have hiff : ∀ uv : Key (m * k) β, qhash off uv b = qhash off uv b' ↔
+      qhash off (crtKey h uv).1 b = qhash off (crtKey h uv).1 b' ∧
+      qhash off (crtKey h uv).2 b = qhash off (crtKey h uv).2 b' := by
     intro uv
-    have h1 := map_qhash ((RingHom.fst _ _).comp e.toRingHom) uv b
-    have h1' := map_qhash ((RingHom.fst _ _).comp e.toRingHom) uv b'
-    have h2 := map_qhash ((RingHom.snd _ _).comp e.toRingHom) uv b
-    have h2' := map_qhash ((RingHom.snd _ _).comp e.toRingHom) uv b'
+    have h1 := map_qhash off ((RingHom.fst _ _).comp e.toRingHom) uv b
+    have h1' := map_qhash off ((RingHom.fst _ _).comp e.toRingHom) uv b'
+    have h2 := map_qhash off ((RingHom.snd _ _).comp e.toRingHom) uv b
+    have h2' := map_qhash off ((RingHom.snd _ _).comp e.toRingHom) uv b'
     have hc1 : (crtKey h uv).1 = (((RingHom.fst _ _).comp e.toRingHom) ∘ uv.1,
         ((RingHom.fst _ _).comp e.toRingHom) ∘ uv.2) := rfl
     have hc2 : (crtKey h uv).2 = (((RingHom.snd _ _).comp e.toRingHom) ∘ uv.1,
@@ -80,8 +82,8 @@ theorem collFrac_mul {m k : ℕ} [NeZero m] [NeZero k] (h : m.Coprime k) (b b' :
     simp only [RingHom.comp_apply, RingHom.coe_fst, RingHom.coe_snd, RingEquiv.toRingHom_eq_coe,
       RingEquiv.coe_toRingHom]
     rw [← Prod.ext_iff, e.injective.eq_iff]
-  have hcard : #{uv : Key (m * k) β | qhash uv b = qhash uv b'} =
-      #{a : Key m β | qhash a b = qhash a b'} * #{c : Key k β | qhash c b = qhash c b'} := by
+  have hcard : #{uv : Key (m * k) β | qhash off uv b = qhash off uv b'} =
+      #{a : Key m β | qhash off a b = qhash off a b'} * #{c : Key k β | qhash off c b = qhash off c b'} := by
     rw [← card_product, ← filter_product, univ_product_univ]
     exact card_equiv (crtKey h) fun uv => by simp [hiff]
   rw [hcard, card_key, card_key, card_key]
@@ -89,21 +91,21 @@ theorem collFrac_mul {m k : ℕ} [NeZero m] [NeZero k] (h : m.Coprime k) (b b' :
   field_simp
   ring
 
-lemma collFrac_one (b b' : Input β α) : collFrac 1 b b' = 1 := by
+lemma collFrac_one (off : Input β α → ℤ) (b b' : Input β α) : collFrac off 1 b b' = 1 := by
   rw [collFrac_eq]
   unfold collProb
-  have : (univ.filter fun uv : Key 1 β => qhash uv b = qhash uv b') = univ := by
+  have : (univ.filter fun uv : Key 1 β => qhash off uv b = qhash off uv b') = univ := by
     ext uv; simp only [mem_filter, mem_univ, true_and, iff_true]; exact Subsingleton.elim _ _
   rw [this, card_univ]
   simp
 
 /-- **CRT, `k` primes**: `Pr = Π_ℓ Pr_ℓ` for `q = Π_ℓ p_ℓ` with distinct primes. -/
-theorem collFrac_prod (b b' : Input β α) :
+theorem collFrac_prod (off : Input β α → ℤ) (b b' : Input β α) :
     ∀ s : Finset ℕ, (∀ p ∈ s, p.Prime) →
-      collFrac (∏ p ∈ s, p) b b' = ∏ p ∈ s, collFrac p b b' := by
+      collFrac off (∏ p ∈ s, p) b b' = ∏ p ∈ s, collFrac off p b b' := by
   intro s
   induction s using Finset.induction_on with
-  | empty => intro _; simp [collFrac_one]
+  | empty => intro _; simp [collFrac_one off]
   | insert a s ha ih =>
     intro hs
     have hpa : a.Prime := hs a (mem_insert_self _ _)
@@ -113,13 +115,13 @@ theorem collFrac_prod (b b' : Input β α) :
     haveI : NeZero (∏ p ∈ s, p) := ⟨(prod_pos fun p hp => (hs' p hp).pos).ne'⟩
     have hcop : a.Coprime (∏ p ∈ s, p) := Nat.Coprime.prod_right fun p hp =>
       (Nat.coprime_primes hpa (hs' p hp)).mpr fun e => ha (e ▸ hp)
-    exact collFrac_mul hcop b b'
+    exact collFrac_mul off hcop b b'
 
 /-! ### Bounds -/
 
 section Bounds
 
-variable (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (h2 : ∀ p ∈ s, 2 ^ α ≤ p)
+variable (off : Input β α → ℤ) (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (h2 : ∀ p ∈ s, 2 ^ α ≤ p)
 
 /-- `b' ≠ b` gives rank `≤ 1` modulo some `p_ℓ`. -/
 def Bad (b b' : Input β α) : Prop := ∃ p ∈ s, Minor0 (diffA (q := p) b b')
@@ -128,32 +130,32 @@ instance (b b' : Input β α) : Decidable (Bad s b b') := by unfold Bad; infer_i
 
 include hs h2 in
 lemma collFrac_le_one_prime {b b' : Input β α} (hb : b ≠ b') {p : ℕ} (hp : p ∈ s) :
-    collFrac p b b' ≤ 1 / p +
+    collFrac off p b b' ≤ 1 / p +
       if Minor0 (diffA (q := p) b b') then (1 : ℝ) / p else 1 / (p : ℝ) ^ 2 := by
   haveI : Fact p.Prime := ⟨hs p hp⟩
   rw [collFrac_eq]
-  have := collProb_sub_le (q := p) (h2 p hp) hb
+  have := collProb_sub_le (q := p) off (h2 p hp) hb
   linarith
 
 include hs h2 in
 /-- If `b − b'` has rank `≥ 2` modulo every `p_ℓ`: `Pr ≤ (1/q)·(1 + 1/p₀)^k`. -/
 lemma collFrac_good_le {p0 : ℕ} (hp0 : ∀ p ∈ s, p0 ≤ p) (hp00 : 0 < p0) {b b' : Input β α}
     (hb : b ≠ b') (hg : ¬ Bad s b b') :
-    collFrac (∏ p ∈ s, p) b b' ≤ (1 / (∏ p ∈ s, p : ℕ)) * (1 + 1 / (p0 : ℝ)) ^ #s := by
-  rw [collFrac_prod b b' s hs]
-  have hb1 : ∀ p ∈ s, collFrac p b b' ≤ (1 / (p : ℝ)) * (1 + 1 / p0) := by
+    collFrac off (∏ p ∈ s, p) b b' ≤ (1 / (∏ p ∈ s, p : ℕ)) * (1 + 1 / (p0 : ℝ)) ^ #s := by
+  rw [collFrac_prod off b b' s hs]
+  have hb1 : ∀ p ∈ s, collFrac off p b b' ≤ (1 / (p : ℝ)) * (1 + 1 / p0) := by
     intro p hp
     have hpos : (0 : ℝ) < p := by exact_mod_cast (hs p hp).pos
-    have h := collFrac_le_one_prime s hs h2 hb hp
+    have h := collFrac_le_one_prime off s hs h2 hb hp
     have hm : ¬ Minor0 (diffA (q := p) b b') := fun hm => hg ⟨p, hp, hm⟩
     rw [if_neg hm] at h
     have hpp : (p0 : ℝ) ≤ p := by exact_mod_cast hp0 p hp
     have hp0r : (0 : ℝ) < p0 := by exact_mod_cast hp00
-    calc collFrac p b b' ≤ 1 / p + 1 / (p : ℝ) ^ 2 := h
+    calc collFrac off p b b' ≤ 1 / p + 1 / (p : ℝ) ^ 2 := h
       _ = (1 / (p : ℝ)) * (1 + 1 / p) := by ring
       _ ≤ (1 / (p : ℝ)) * (1 + 1 / p0) := by gcongr
-  calc ∏ p ∈ s, collFrac p b b' ≤ ∏ p ∈ s, ((1 / (p : ℝ)) * (1 + 1 / p0)) :=
-        Finset.prod_le_prod₀ (fun p _ => collFrac_nonneg _ _ _) hb1
+  calc ∏ p ∈ s, collFrac off p b b' ≤ ∏ p ∈ s, ((1 / (p : ℝ)) * (1 + 1 / p0)) :=
+        Finset.prod_le_prod₀ (fun p _ => collFrac_nonneg _ _ _ _) hb1
     _ = _ := by
         rw [prod_mul_distrib, prod_const]; push_cast
         simp [one_div, Finset.prod_inv_distrib]
@@ -161,20 +163,20 @@ lemma collFrac_good_le {p0 : ℕ} (hp0 : ∀ p ∈ s, p0 ≤ p) (hp00 : 0 < p0) 
 include hs h2 in
 /-- In general (`b ≠ b'`): `Pr ≤ 2^k/q`. -/
 lemma collFrac_bad_le {b b' : Input β α} (hb : b ≠ b') :
-    collFrac (∏ p ∈ s, p) b b' ≤ 2 ^ #s / (∏ p ∈ s, p : ℕ) := by
-  rw [collFrac_prod b b' s hs]
-  have hb1 : ∀ p ∈ s, collFrac p b b' ≤ 2 / (p : ℝ) := by
+    collFrac off (∏ p ∈ s, p) b b' ≤ 2 ^ #s / (∏ p ∈ s, p : ℕ) := by
+  rw [collFrac_prod off b b' s hs]
+  have hb1 : ∀ p ∈ s, collFrac off p b b' ≤ 2 / (p : ℝ) := by
     intro p hp
     have hpos : (1 : ℝ) ≤ p := by exact_mod_cast (hs p hp).one_lt.le
-    have h := collFrac_le_one_prime s hs h2 hb hp
+    have h := collFrac_le_one_prime off s hs h2 hb hp
     have e : (2 : ℝ) / p = 1 / p + 1 / p := by ring
     split_ifs at h
     · linarith
     · have : 1 / (p : ℝ) ^ 2 ≤ 1 / p := by
         rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith
       linarith
-  calc ∏ p ∈ s, collFrac p b b' ≤ ∏ p ∈ s, (2 / (p : ℝ)) :=
-        Finset.prod_le_prod₀ (fun p _ => collFrac_nonneg _ _ _) hb1
+  calc ∏ p ∈ s, collFrac off p b b' ≤ ∏ p ∈ s, (2 / (p : ℝ)) :=
+        Finset.prod_le_prod₀ (fun p _ => collFrac_nonneg _ _ _ _) hb1
     _ = _ := by rw [prod_div_distrib, prod_const]; push_cast; rfl
 
 include h2 in
@@ -199,7 +201,7 @@ all `≥ 2^α` and `≥ p₀`), the family is `ε`-pairwise independent with
 `ε = ((1 + 1/p₀)^k − 1) + k·β²·2^{2αβ}·(2^k − 1)/2^{αβ²}`, `k = #s`. -/
 theorem cor_4_1_sharp {q : ℕ} [NeZero q] (hq : q = ∏ p ∈ s, p) {p0 : ℕ}
     (hp0 : ∀ p ∈ s, p0 ≤ p) (hp00 : 0 < p0) :
-    PairwiseIndep (qhash (q := q) (β := β) (α := α))
+    PairwiseIndep (qhash (q := q) (β := β) (α := α) off)
       (((1 + 1 / (p0 : ℝ)) ^ #s - 1) +
         #s * (β ^ 2 * 2 ^ (2 * α * β)) * (2 ^ #s - 1) / 2 ^ (α * β ^ 2)) := by
   have hqpos : (0 : ℝ) < q := by exact_mod_cast (NeZero.pos q)
@@ -215,7 +217,7 @@ theorem cor_4_1_sharp {q : ℕ} [NeZero q] (hq : q = ∏ p ∈ s, p) {p0 : ℕ}
   set R : ℝ := k * (β ^ 2 * 2 ^ (2 * α * β))
   set nX : ℝ := (Fintype.card (Input β α) : ℝ)
   have hX : nX = 2 ^ (α * β ^ 2) := by simp only [nX, card_input]; push_cast; rfl
-  have hcp : ∀ b b' : Input β α, collProb (qhash (q := q)) b b' = collFrac q b b' := by
+  have hcp : ∀ b b' : Input β α, collProb (qhash (q := q) off) b b' = collFrac off q b b' := by
     intro b b'; rw [← collFrac_eq]
   have hbad : ∀ b : Input β α, (#{b' ∈ univ.erase b | Bad s b b'} : ℝ) ≤ R := by
     intro b
@@ -225,21 +227,21 @@ theorem cor_4_1_sharp {q : ℕ} [NeZero q] (hq : q = ∏ p ∈ s, p) {p0 : ℕ}
     rw [← e]; exact_mod_cast this
   unfold PairwiseIndep
   rw [ZMod.card]
-  have hrow : ∀ b : Input β α, ∑ b' ∈ univ.erase b, (collProb (qhash (q := q)) b b' - 1 / q) ≤
+  have hrow : ∀ b : Input β α, ∑ b' ∈ univ.erase b, (collProb (qhash (q := q) off) b b' - 1 / q) ≤
       R * (2 ^ k - 1) / q + nX * G / q := by
     intro b
-    calc ∑ b' ∈ univ.erase b, (collProb (qhash (q := q)) b b' - 1 / q)
+    calc ∑ b' ∈ univ.erase b, (collProb (qhash (q := q) off) b b' - 1 / q)
         ≤ ∑ b' ∈ univ.erase b, ((if Bad s b b' then (2 ^ k - 1 : ℝ) / q else 0) + G / q) := by
           refine sum_le_sum fun b' hb' => ?_
           have hne : b ≠ b' := (ne_of_mem_erase hb').symm
           rw [hcp]
           split_ifs with hB
-          · have := collFrac_bad_le s hs h2 hne
+          · have := collFrac_bad_le off s hs h2 hne
             rw [← hq] at this
             have : G / q ≥ 0 := by positivity
             have e : (2 ^ k - 1 : ℝ) / q = 2 ^ k / q - 1 / q := by ring
             linarith
-          · have := collFrac_good_le s hs h2 hp0 hp00 hne hB
+          · have := collFrac_good_le off s hs h2 hp0 hp00 hne hB
             rw [← hq] at this
             have e : G / q = 1 / q * (1 + 1 / (p0 : ℝ)) ^ k - 1 / q := by simp only [G]; ring
             linarith
@@ -266,13 +268,13 @@ include hs h2 in
 `ε = L·(e/p₀ + β²·2^L/2^{αβ² − 2(α+1)β})`. -/
 theorem cor_4_1 {q : ℕ} [NeZero q] (hq : q = ∏ p ∈ s, p) {p0 : ℕ} (hp0s : p0 ∈ s)
     (hp0 : ∀ p ∈ s, p0 ≤ p) (hL : Real.log q / Real.log p0 ≤ p0) :
-    PairwiseIndep (qhash (q := q) (β := β) (α := α))
+    PairwiseIndep (qhash (q := q) (β := β) (α := α) off)
       (Real.log q / Real.log p0 * (Real.exp 1 / p0 +
         β ^ 2 * (2 : ℝ) ^ (Real.log q / Real.log p0) /
           (2 : ℝ) ^ ((α * β ^ 2 : ℕ) - (2 * (α + 1) * β : ℕ) : ℝ))) := by
   have hp0p : p0.Prime := hs p0 hp0s
   have hp00 : 0 < p0 := hp0p.pos
-  refine (cor_4_1_sharp s hs h2 hq hp0 hp00).mono ?_
+  refine (cor_4_1_sharp off s hs h2 hq hp0 hp00).mono ?_
   set k := #s
   set L := Real.log q / Real.log p0
   have hlog0 : 0 < Real.log p0 := Real.log_pos (by exact_mod_cast hp0p.one_lt)

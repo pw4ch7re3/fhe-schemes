@@ -40,9 +40,9 @@ lemma card_fun_ne [NeZero q] (l : Fin β) :
   rw [Fintype.card_fun, ZMod.card, Fintype.card_subtype_compl, Fintype.card_fin,
     Fintype.card_unique]
 
-/-- **A nonzero linear form has at most `q^{β−1}` zeros.** -/
-theorem card_dot_zero_le [Fact q.Prime] (w : Fin β → ZMod q) {l : Fin β} (hl : w l ≠ 0) :
-    #{v : Fin β → ZMod q | ∑ j, w j * v j = 0} ≤ q ^ (β - 1) := by
+/-- **A nonzero linear form takes each value at most `q^{β−1}` times.** -/
+theorem card_dot_eq_le [Fact q.Prime] (w : Fin β → ZMod q) (c : ZMod q) {l : Fin β}
+    (hl : w l ≠ 0) : #{v : Fin β → ZMod q | ∑ j, w j * v j = c} ≤ q ^ (β - 1) := by
   rw [← card_fun_ne (q := q) l, ← card_univ]
   refine card_le_card_of_injOn (fun v j => v j) (fun _ _ => mem_coe.mpr (mem_univ _)) ?_
   intro v hv v' hv' e
@@ -60,6 +60,11 @@ theorem card_dot_zero_le [Fact q.Prime] (w : Fin β → ZMod q) {l : Fin β} (hl
       linear_combination h1.trans hv - h2.trans hv' - hs
     exact mul_left_cancel₀ hl this
   · exact hoff j hj
+
+/-- **A nonzero linear form has at most `q^{β−1}` zeros.** -/
+theorem card_dot_zero_le [Fact q.Prime] (w : Fin β → ZMod q) {l : Fin β} (hl : w l ≠ 0) :
+    #{v : Fin β → ZMod q | ∑ j, w j * v j = 0} ≤ q ^ (β - 1) :=
+  card_dot_eq_le w 0 hl
 
 /-- **If `A ≠ 0`, the left kernel has at most `q^{β−1}` elements.** -/
 theorem card_ker_le_one [Fact q.Prime] (A : Fin β → Fin β → ZMod q) {k l : Fin β} (h : A k l ≠ 0) :
@@ -118,13 +123,13 @@ lemma bil_eq (A : Fin β → Fin β → ZMod q) (u v : Fin β → ZMod q) :
   rw [sum_comm]
   simp only [sum_mul]
 
-/-- **Zeros of `Q_A`**: `#{(u, v) | Q_A(u, v) = 0} ≤ N₀·q^β + q^β·q^{β−1}`. -/
-theorem card_bil_zero_le [Fact q.Prime] (A : Fin β → Fin β → ZMod q) :
-    #{uv : (Fin β → ZMod q) × (Fin β → ZMod q) | bil A uv.1 uv.2 = 0} ≤
+/-- **Level sets of `Q_A`**: `#{(u, v) | Q_A(u, v) = c} ≤ N₀·q^β + q^β·q^{β−1}`. -/
+theorem card_bil_eq_le [Fact q.Prime] (A : Fin β → Fin β → ZMod q) (c : ZMod q) :
+    #{uv : (Fin β → ZMod q) × (Fin β → ZMod q) | bil A uv.1 uv.2 = c} ≤
       #(ker A) * q ^ β + q ^ β * q ^ (β - 1) := by
   have hq : Fintype.card (Fin β → ZMod q) = q ^ β := by simp [Fintype.card_fun, ZMod.card]
   rw [card_filter, Fintype.sum_prod_type]
-  have hrow : ∀ u : Fin β → ZMod q, (∑ v, if bil A u v = 0 then 1 else 0) ≤
+  have hrow : ∀ u : Fin β → ZMod q, (∑ v, if bil A u v = c then 1 else 0) ≤
       if u ∈ ker A then q ^ β else q ^ (β - 1) := by
     intro u
     rw [← card_filter]
@@ -133,7 +138,7 @@ theorem card_bil_zero_le [Fact q.Prime] (A : Fin β → Fin β → ZMod q) :
     · simp only [ker, mem_filter, mem_univ, true_and, not_forall] at hu
       obtain ⟨j, hj⟩ := hu
       simp only [bil_eq]
-      exact card_dot_zero_le _ hj
+      exact card_dot_eq_le _ c hj
   refine (sum_le_sum fun u _ => hrow u).trans ?_
   rw [sum_ite, sum_const, sum_const, smul_eq_mul, smul_eq_mul]
   have : (univ.filter fun u => u ∈ ker A) = ker A := by ext; simp
