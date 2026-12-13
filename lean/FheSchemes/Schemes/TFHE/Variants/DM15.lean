@@ -17,6 +17,8 @@ Ducas–Micciancio keep the whole accumulator as a Ring-GSW ciphertext
   digit `a_{i,j}` of `−a_i`, `ACC ←⁺ K_{i, a_{i,j}, j}` with `K_{i,c,j} = E(c s_i B_r^j)`
   (`IsTGSW.dm15Accumulate`): the accumulator encrypts `Y^{b + q/4 − ⟨a, s⟩}`.
 
+The invertibility part of the proof of [DM15, Fact 12] (decomposed accumulators `D^{(i)}` stay
+invertible, via [DM15, Lemmas 3–4]) is in `Variants/DM15Invertible`, on `R_Q` with `Q = B_g^{d_g}`.
 `msbExtract` (Algorithm 2) is in `Variants/DM15MsbExtract`; its key and modulus switching are
 those of `TFHE/KeySwitch` and Lemma 5. Our bounds are worst-case; DM15 states subgaussian parameters.
 The exponent ring element `Y^v` is the abstract `MonoAction` (for DM15, `Y = X^{2N/q}`).

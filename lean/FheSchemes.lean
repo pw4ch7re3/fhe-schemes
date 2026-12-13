@@ -73,6 +73,7 @@ import FheSchemes.Schemes.TFHE.Variants.FINALBootstrap
 import FheSchemes.Schemes.TFHE.Variants.CanonicalAut
 import FheSchemes.Schemes.TFHE.Variants.LMKCDEYCanonical
 import FheSchemes.Schemes.TFHE.Variants.DM15
+import FheSchemes.Schemes.TFHE.Variants.DM15Invertible
 import FheSchemes.Schemes.TFHE.Variants.DM15MsbExtract
 import FheSchemes.Schemes.TFHE.Variants.LMKCDEYWindow
 import FheSchemes.Schemes.TFHE.Variants.LMKCDEYCount
@@ -97,6 +98,9 @@ import FheSchemes.Lattice.GLWE.Defs
 import FheSchemes.Lattice.GLWE.Assumption
 import FheSchemes.Lattice.NTRU.Assumption
 import FheSchemes.Common.NegacyclicMap
+import FheSchemes.Common.NegacyclicRingUnits
+import FheSchemes.Common.NegacyclicHensel
+import FheSchemes.Common.NegacyclicMod3
 import FheSchemes.Common.NegacyclicIntPoly
 import FheSchemes.Lattice.NTRU.DSPR
 import FheSchemes.Lattice.Decomp.IntLift
