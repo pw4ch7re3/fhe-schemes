@@ -22,8 +22,8 @@ be the decrypted ring elements `R_q` (`Dec(c) = c₀ + c₁·s`, [CKKS17, §3.4]
   `E(x, x)`, `D(0)`, recover `s`, `E(m₀, m₁)`, decrypt with the recovered key and apply a test
   `f`, has IND-CPA^D advantage `1` whenever the first ciphertext's `c₁` is a unit and `f`
   separates decryptions of `m₀` and `m₁` (e.g. noise below half their distance). For prime `q`,
-  [LM21] notes that a random `a` is a unit with probability close to `1`; that probability is
-  not formalized here.
+  [LM21] notes that a random `a` is a unit with probability close to `1`; the bound
+  `Pr[a ∉ R_q^×] ≤ N/q` is `NegacyclicRing.card_nonunit_div_le` (`Common/NegacyclicRingUnits`).
 -/
 
 namespace FheSchemes.CKKS
