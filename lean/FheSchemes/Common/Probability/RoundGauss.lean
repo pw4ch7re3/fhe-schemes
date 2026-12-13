@@ -103,4 +103,21 @@ theorem abs_avg_sub_avg_le (h : ℕ → ℝ) (h01 : ∀ k, 0 ≤ h k ∧ h k ≤
     have := key Q n hQ h1
     rwa [abs_sub_comm] at this
 
+/-- **Theorem** (Chebyshev for `D_s`). `Pr_{e ← D_s}[|e| ≥ c] ≤ s²/(2πc²)`. -/
+theorem gaussD_tail_le (s : ℝ) {c : ℝ} (hc : 0 < c) :
+    ((gaussD s) {e | c ≤ |e|}).toReal ≤ s ^ 2 / (2 * Real.pi * c ^ 2) := by
+  have h := ProbabilityTheory.meas_ge_le_variance_div_sq (μ := gaussD s) (X := id)
+    (by unfold gaussD; exact ProbabilityTheory.memLp_id_gaussianReal' 2 (by simp)) hc
+  unfold gaussD at h ⊢
+  rw [ProbabilityTheory.variance_id_gaussianReal] at h
+  have hm : ∫ x, x ∂(ProbabilityTheory.gaussianReal 0 (s ^ 2 / (2 * Real.pi)).toNNReal) = 0 :=
+    ProbabilityTheory.integral_id_gaussianReal
+  simp only [id] at h
+  rw [hm] at h
+  simp only [sub_zero] at h
+  refine ENNReal.toReal_le_of_le_ofReal (by positivity) (h.trans (le_of_eq ?_))
+  congr 1
+  rw [Real.coe_toNNReal _ (by positivity)]
+  field_simp
+
 end FheSchemes

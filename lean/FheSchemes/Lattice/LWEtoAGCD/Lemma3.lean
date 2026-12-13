@@ -398,4 +398,254 @@ theorem lemma3_close {X n : ℕ} (hn : 0 < n) (hnX : n * n ≤ X) {τ : ℝ} (h�
         exact hCC.trans hmax
     _ = n / (2 * α') + 3 / n + tl + 1 / (2 * p) := by ring
 
+/-! ### Negative secrets -/
+
+lemma natAbs_div_eq_int {s : ℤ} (hs : s ≠ 0) : ∃ j : ℤ, (s.natAbs : ℝ) / s = j := by
+  rcases lt_or_gt_of_ne hs with h | h
+  · refine ⟨-1, ?_⟩
+    have : (s.natAbs : ℝ) = -s := by
+      rw [Nat.cast_natAbs, Int.cast_abs, abs_of_neg (by exact_mod_cast h)]
+    rw [this, neg_div, div_self (by exact_mod_cast hs)]; simp
+  · refine ⟨1, ?_⟩
+    have : (s.natAbs : ℝ) = s := by
+      rw [Nat.cast_natAbs, Int.cast_abs, abs_of_pos (by exact_mod_cast h)]
+    rw [this, div_self (by exact_mod_cast hs)]; simp
+
+lemma integral_zdlweDist (φ : Measure ℝ) [IsProbabilityMeasure φ] (s : ℤ) {g : Torus → ℝ}
+    (hg : IsTest g) :
+    ∫ y, g y ∂(zdlweDist φ s) =
+      (∑ k ∈ Finset.range s.natAbs, ∫ e, g (modOne ((k + e) / s)) ∂φ) / s.natAbs := by
+  have hz : Measurable fun p : ℝ × ℝ => modOne ((p.1 + p.2) / s) := by fun_prop
+  rw [zdlweDist, integral_map hz.aemeasurable hg.1.aestronglyMeasurable,
+    integral_prod (fun q : ℝ × ℝ => g (modOne ((q.1 + q.2) / s))) ((hg.comp hz).integrable _),
+    integral_unifRange]
+
+/-- **Theorem.** For a symmetric noise `D_τ`, `A^{ZDLWE}_{D_τ}(−s) = A^{ZDLWE}_{D_τ}(s)`; hence
+the paper's `ℤ ∩ [0, s)` may be read as `ℤ ∩ [0, |s|)` without loss. -/
+theorem zdlweDist_neg (τ : ℝ) {s : ℤ} (hs : s ≠ 0) :
+    zdlweDist (gaussD τ) (-s) = zdlweDist (gaussD τ) s := by
+  have : IsProbabilityMeasure (zdlweDist (gaussD τ) (-s)) :=
+    isProbabilityMeasure_zdlweDist _ (neg_ne_zero.2 hs)
+  have : IsProbabilityMeasure (zdlweDist (gaussD τ) s) := isProbabilityMeasure_zdlweDist _ hs
+  refine measure_eq_of_integral fun g hg hg1 => ?_
+  have hgt : IsTest (fun y => (g y + 1) / 2) := ⟨(hg.add_const 1).div_const 2, fun y => by
+    have := abs_le.1 (hg1 y); constructor <;> linarith⟩
+  -- reduce to tests
+  have key : ∫ y, (g y + 1) / 2 ∂(zdlweDist (gaussD τ) (-s)) =
+      ∫ y, (g y + 1) / 2 ∂(zdlweDist (gaussD τ) s) := by
+    rw [integral_zdlweDist _ _ hgt, integral_zdlweDist _ _ hgt, Int.natAbs_neg]
+    congr 1
+    set N := s.natAbs
+    set T : ℕ → ℝ := fun j => ∫ e, (g (modOne ((j + e) / s)) + 1) / 2 ∂(gaussD τ) with hT
+    obtain ⟨j0, hj0⟩ := natAbs_div_eq_int hs
+    have hterm : ∀ k ∈ Finset.range N,
+        ∫ e, (g (modOne ((k + e) / ((-s : ℤ) : ℝ))) + 1) / 2 ∂(gaussD τ) = T (N - k) := by
+      intro k hk
+      have hkN : k ≤ N := (Finset.mem_range.1 hk).le
+      have hm : Measurable fun e : ℝ => (g (modOne ((k + e) / ((-s : ℤ) : ℝ))) + 1) / 2 :=
+        hgt.1.comp (by fun_prop)
+      rw [← gaussD_map_neg τ, integral_map measurable_neg.aemeasurable
+        (hm.aestronglyMeasurable)]
+      simp only [hT]
+      congr 1; funext e
+      congr 3
+      rw [show ((N - k : ℕ) : ℝ) = N - k by rw [Nat.cast_sub hkN],
+        show (((N : ℝ) - k + e) / s) = (k + -e) / ((-s : ℤ) : ℝ) + ((j0 : ℤ) : ℝ) by
+          rw [← hj0]; push_cast; field_simp; ring, modOne_add_int]
+    rw [Finset.sum_congr rfl hterm]
+    have hTN : T N = T 0 := by
+      simp only [hT]; congr 1; funext e
+      rw [show ((N : ℝ) + e) / s = ((0 : ℕ) + e) / s + ((j0 : ℤ) : ℝ) by
+        rw [← hj0]; push_cast; ring, modOne_add_int]
+    have hrefl := Finset.sum_range_reflect (fun j => T (j + 1)) N
+    have e1 : ∑ k ∈ Finset.range N, T (N - k) = ∑ k ∈ Finset.range N, T (k + 1) := by
+      rw [← hrefl]
+      refine Finset.sum_congr rfl fun k hk => ?_
+      congr 1; have := Finset.mem_range.1 hk; omega
+    rw [e1]
+    have h1 := Finset.sum_range_succ' T N
+    have h2 := Finset.sum_range_succ T N
+    linarith
+  have hgi : ∀ μ : Measure Torus, IsProbabilityMeasure μ → Integrable g μ := fun μ _ =>
+    Integrable.of_bound hg.aestronglyMeasurable 1 (Filter.Eventually.of_forall fun y => by
+      rw [Real.norm_eq_abs]; exact hg1 y)
+  have e : ∀ μ : Measure Torus, IsProbabilityMeasure μ →
+      ∫ y, (g y + 1) / 2 ∂μ = ((∫ y, g y ∂μ) + 1) / 2 := fun μ hμ => by
+    rw [integral_div, integral_add (hgi μ hμ) (integrable_const _)]; simp
+  rw [e _ inferInstance, e _ inferInstance] at key
+  linarith
+
+/-! ### The corrected Lemma 3 -/
+
+/-- Running `A` on samples mapped by `f` is running it on `f(P)`. -/
+theorem advM_map {α β : Type*} [MeasurableSpace α] [MeasurableSpace β] {m : ℕ}
+    {A : (Fin m → β) → ℝ} (hA : IsTest A) {f : α → β} (hf : Measurable f) (P Q : Measure α)
+    [IsProbabilityMeasure P] [IsProbabilityMeasure Q] :
+    advM m (fun ys => A fun i => f (ys i)) P Q = advM m A (P.map f) (Q.map f) := by
+  have h : ∀ (R : Measure α) [IsProbabilityMeasure R],
+      ∫ xs, A xs ∂(Measure.pi fun _ : Fin m => R.map f) =
+        ∫ ys, A (fun i => f (ys i)) ∂(Measure.pi fun _ : Fin m => R) := by
+    intro R _
+    rw [← Measure.pi_map_pi (fun _ => hf.aemeasurable)]
+    exact integral_map (φ := fun x : Fin m → α => fun i => f (x i))
+      (measurable_pi_iff.2 fun i => hf.comp (measurable_pi_apply i)).aemeasurable
+      hA.1.aestronglyMeasurable
+  unfold advM; rw [h P, h Q]
+
+/-- **Theorem** ([CS15, Lemma 3], corrected). Let `A` be an `(ε₁, ε₂)`-distinguisher for
+`AGCD^m_{X,⌊D≤α⌉}(⌊X/|D|⌉)`, `D` be `(B, δ, ε₂/2)`-contained with `δB > 0`, `B² ≤ X`, `2B ≤ X`
+and `Xβ/(δB) ≤ α`. Then `y ↦ ⌊Xy⌉ mod X` turns `A` into an
+`(ε₁ − m(B²/(2Xβ_lo) + 3/(δB) + 2β²/π + B/X), ε₂/2)`-distinguisher for `ZDLWE^m_{D_σ}(D)`, for
+every ZDLWE parameter `σ ∈ [β_lo, β]`, `β_lo > 0`.
+
+Compared with the paper's `O(B²/(Xβ)) + O(B/X)`: the term `3/(δB)` is the boundary gap (see the
+module docstring), and `2β²/π` bounds `Pr[|r| ≥ p]` (Chebyshev), which is small only for `β ≪ 1`
+(the paper's "`β ∈ (0, 1)`"). -/
+theorem lemma_3 {X : ℕ} [NeZero X] {α β βlo B δ : ℝ} (hβlo : 0 < βlo) (hδB : 0 < δ * B)
+    (hBB : B * B ≤ X) (h2B : 2 * B ≤ X) (hα : X * β / (δ * B) ≤ α) {Γ : Type*} {D : PMF ℤ}
+    {C : PMF Γ} {m : ℕ} {A : Γ → (Fin m → ℤ) → ℝ} {ε₁ ε₂ : ℝ}
+    (hA : IsDistC D C (fun s a => agcdM X (pOf X s.natAbs) (roundG a)) (unifZ X) 0 α m A ε₁ ε₂)
+    (hD : IsContained D B δ (ε₂ / 2)) :
+    IsDistC D C (fun s σ => zdlweDist (gaussD σ) s) volume βlo β m
+      (fun c ys => A c fun i => lemma3Map X (ys i))
+      (ε₁ - m * (B ^ 2 / (2 * X * βlo) + 3 / (δ * B) + 2 * β ^ 2 / Real.pi + B / X))
+      (ε₂ / 2) := by
+  have hL := measurable_lemma3Map X
+  refine ⟨fun c => (hA.1 c).comp (measurable_pi_iff.2 fun i => hL.comp (measurable_pi_apply i)),
+    ?_⟩
+  have := prob_joint_ge D C hA.2 hD (F := {sc | ∀ σ, 0 < σ → βlo ≤ σ → σ ≤ β →
+      ε₁ - m * (B ^ 2 / (2 * X * βlo) + 3 / (δ * B) + 2 * β ^ 2 / Real.pi + B / X) ≤
+        advM m (fun ys => A sc.2 fun i => lemma3Map X (ys i)) (zdlweDist (gaussD σ) sc.1)
+          volume}) ?_
+  · have e : ε₂ / 2 = ε₂ - ε₂ / 2 := by ring
+    rw [e]; exact this
+  rintro ⟨s, c⟩ hsc hT σ hσ hloσ hσβ
+  simp only [Set.mem_ofPred_eq] at hsc hT ⊢
+  set n := s.natAbs with hndef
+  have hsn : |(s : ℝ)| = n := by rw [hndef, Nat.cast_natAbs, Int.cast_abs]
+  rw [hsn] at hT
+  obtain ⟨hT1, hT2⟩ := hT
+  have hn' : (0 : ℝ) < n := hδB.trans_le hT1
+  have hn : 0 < n := by exact_mod_cast hn'
+  have hX' : (0 : ℝ) < X := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne X)
+  have hB : 0 < B := hn'.trans_le hT2
+  have hnn : n * n ≤ X := by
+    have : (n : ℝ) * n ≤ X := le_trans (mul_le_mul hT2 hT2 hn'.le hB.le) hBB
+    exact_mod_cast this
+  -- the secret's sign does not matter
+  have hzd : zdlweDist (gaussD σ) s = zdlweDist (gaussD σ) (n : ℤ) := by
+    rcases le_or_gt 0 s with h | h
+    · rw [hndef, Int.natAbs_of_nonneg h]
+    · rw [← zdlweDist_neg σ (by omega : (n : ℤ) ≠ 0), hndef, Int.ofNat_natAbs_of_nonpos h.le,
+        neg_neg]
+  rw [hzd]
+  set α' : ℝ := (X : ℝ) / n * σ with hα'
+  have hα'0 : 0 < α' := by positivity
+  have hα'α : α' ≤ α := by
+    refine le_trans ?_ hα
+    rw [hα', div_mul_eq_mul_div, div_le_div_iff₀ hn' hδB]
+    have hβ0 : 0 ≤ β := hσ.le.trans hσβ
+    have h1 : (X : ℝ) * σ * (δ * B) ≤ X * β * (δ * B) := by gcongr
+    have h2 : (X : ℝ) * β * (δ * B) ≤ X * β * n := by gcongr
+    linarith
+  have hadv := hsc α' hα'0 hα'0.le hα'α
+  have : IsProbabilityMeasure (zdlweDist (gaussD σ) (n : ℤ)) :=
+    isProbabilityMeasure_zdlweDist _ (by omega)
+  have : IsProbabilityMeasure ((zdlweDist (gaussD σ) (n : ℤ)).map (lemma3Map X)) :=
+    (Measure.isProbabilityMeasure_map_iff hL.aemeasurable).2 inferInstance
+  have hcl := lemma3_close hn hnn hσ
+  set p := pOf X n with hpdef
+  have hp1 : 1 ≤ p := one_le_pOf hn (le_trans (Nat.le_mul_self n) hnn)
+  have hp' : (1 : ℝ) ≤ p := by exact_mod_cast hp1
+  set εs := n / (2 * α') + 3 / n + gTail α' p + 1 / (2 * p)
+  have hεs0 : 0 ≤ εs := by
+    have := gTail_nonneg α' p; positivity
+  have key := advM_ge_of_sdClose (hA.1 c) hεs0 le_rfl hcl (SDClose.refl le_rfl (unifZ X))
+  rw [advM_map (hA.1 c) hL, lemma3_unif X]
+  -- bounding the per-sample distance
+  have hθ := abs_sub_pOf X n
+  rw [abs_le] at hθ
+  have hXn : 2 ≤ (X : ℝ) / n := by
+    rw [le_div_iff₀ hn']; linarith
+  have hp2 : (X : ℝ) / (2 * n) ≤ p - 1 / 2 := by
+    have : (X : ℝ) / (2 * n) = (X : ℝ) / n / 2 := by field_simp
+    rw [← hpdef] at hθ; linarith
+  have hc0 : 0 < (X : ℝ) / (2 * n) := by positivity
+  have b1 : (n : ℝ) / (2 * α') ≤ B ^ 2 / (2 * X * βlo) := by
+    rw [hα', div_le_div_iff₀ (by positivity) (by positivity)]
+    have h1 : (n : ℝ) ^ 2 ≤ B ^ 2 := pow_le_pow_left₀ hn'.le hT2 2
+    have h2 : (n : ℝ) * (2 * X * βlo) * n ≤ B ^ 2 * (2 * X * σ) := by
+      have := mul_le_mul h1 (show 2 * (X : ℝ) * βlo ≤ 2 * X * σ by gcongr) (by positivity)
+        (by positivity)
+      nlinarith
+    have e : (n : ℝ) * (2 * X * βlo) = B ^ 2 * (2 * ((X : ℝ) / n * σ)) * 0 +
+        n * (2 * X * βlo) := by ring
+    rw [show B ^ 2 * (2 * ((X : ℝ) / n * σ)) = B ^ 2 * (2 * X * σ) / n by field_simp]
+    rw [le_div_iff₀ hn']; nlinarith
+  have b2 : 3 / (n : ℝ) ≤ 3 / (δ * B) := div_le_div_of_nonneg_left (by norm_num) hδB hT1
+  have b3 : gTail α' p ≤ 2 * β ^ 2 / Real.pi := by
+    have hc : 0 < (p : ℝ) - 1 / 2 := hc0.trans_le hp2
+    refine (gaussD_tail_le α' hc).trans ?_
+    have hratio : α' ^ 2 ≤ 4 * β ^ 2 * ((p : ℝ) - 1 / 2) ^ 2 := by
+      have h1 : α' ≤ 2 * β * ((p : ℝ) - 1 / 2) := by
+        calc α' = 2 * σ * ((X : ℝ) / (2 * n)) := by rw [hα']; field_simp
+          _ ≤ 2 * β * ((p : ℝ) - 1 / 2) :=
+            mul_le_mul (by linarith) hp2 hc0.le (by linarith)
+      nlinarith [hα'0.le]
+    rw [div_le_div_iff₀ (by positivity) Real.pi_pos]
+    nlinarith [Real.pi_pos]
+  have b4 : 1 / (2 * (p : ℝ)) ≤ B / X := by
+    rw [div_le_div_iff₀ (by positivity) hX']
+    have : (X : ℝ) / n ≤ 2 * p := by
+      have : (X : ℝ) / (2 * n) = (X : ℝ) / n / 2 := by field_simp
+      linarith
+    rw [div_le_iff₀ hn'] at this
+    have h3 := mul_le_mul_of_nonneg_left hT2 (by positivity : (0 : ℝ) ≤ 2 * p)
+    linarith
+  have hεs : εs = n / (2 * α') + 3 / n + gTail α' p + 1 / (2 * p) := rfl
+  have hsum : εs ≤ B ^ 2 / (2 * X * βlo) + 3 / (δ * B) + 2 * β ^ 2 / Real.pi + B / X := by
+    rw [hεs]; linarith
+  have hm : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+  rw [add_zero] at key
+  linarith [mul_le_mul_of_nonneg_left hsum hm]
+
+/-! ### The boundary gap -/
+
+/-- **Theorem** (the boundary gap in [CS15, Lemma 3]). The test `1{x < 0}` separates
+`A^{AGCD}_{X,ρ}(p)` from `U(ℤ ∩ [0, X))` by at least `Pr_ρ[r < 0]/⌈X/p⌉`; for
+`ρ = ⌊D_{α'}⌉` and `⌈X/p⌉ ≈ n` this is `≈ 1/(2n)`, so no bound of the form
+`O(B²/(Xβ)) + O(B/X)` (independent of `δB`) can hold. -/
+theorem agcd_neg_gap (X p : ℕ) (ρ : Measure ℤ) [IsProbabilityMeasure ρ] :
+    (ρ {r | r < 0}).toReal / ApproxGCD.quotCount X p ≤
+      |∫ x, {x : ℤ | x < 0}.indicator 1 x ∂(agcdM X p ρ) -
+        ∫ x, {x : ℤ | x < 0}.indicator 1 x ∂(unifZ X)| := by
+  set f : ℤ → ℝ := {x : ℤ | x < 0}.indicator 1 with hf
+  have hfm : Measurable f := measurable_of_countable _
+  have hf01 : ∀ x, 0 ≤ f x ∧ f x ≤ 1 := fun x => by
+    simp only [hf, Set.indicator_apply]; split_ifs <;> simp
+  have hft : IsTest f := ⟨hfm, hf01⟩
+  have hU : ∫ x, f x ∂(unifZ X) = 0 := by
+    rw [integral_unifZ]
+    have : ∀ k ∈ Finset.range X, f (k : ℤ) = 0 := fun k _ => by
+      simp only [hf, Set.indicator_apply, Set.mem_ofPred_eq]
+      rw [if_neg (by omega)]
+    rw [Finset.sum_eq_zero this, zero_div]
+  set Q := ApproxGCD.quotCount X p
+  have hQ : (0 : ℝ) < Q := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne Q)
+  have hA : ∫ x, f x ∂(agcdM X p ρ) =
+      (∑ q ∈ Finset.range Q, ∫ r, f (q * p + r) ∂ρ) / Q := by
+    rw [agcdM, integral_map (measurable_agcdMap p).aemeasurable hfm.aestronglyMeasurable,
+      integral_prod (fun qr : ℤ × ℤ => f (qr.1 * p + qr.2))
+        ((hft.comp (measurable_agcdMap p)).integrable _), integral_unifZ]
+  have h0 : ∫ r, f ((0 : ℕ) * p + r) ∂ρ = (ρ {r | r < 0}).toReal := by
+    simp only [Nat.cast_zero, zero_mul, zero_add, hf]
+    rw [integral_indicator_one MeasurableSet.of_discrete, measureReal_def]
+  rw [hU, sub_zero, hA, abs_of_nonneg (div_nonneg (Finset.sum_nonneg fun q _ =>
+    integral_nonneg fun r => (hf01 _).1) hQ.le)]
+  refine div_le_div_of_nonneg_right ?_ hQ.le
+  rw [← h0]
+  exact Finset.single_le_sum (f := fun q : ℕ => ∫ r, f (q * p + r) ∂ρ)
+    (fun q _ => integral_nonneg fun r => (hf01 _).1)
+    (Finset.mem_range.2 (Nat.pos_of_ne_zero (NeZero.ne Q)))
+
 end FheSchemes.LWEtoAGCD

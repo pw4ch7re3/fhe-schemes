@@ -278,14 +278,15 @@ noncomputable def lemma2Red {Γ : Type*} (m : ℕ) (γ : ℝ) (A : Γ → (Fin m
   postAvg m (gaussD γ) (lemma2Full cs.2) (A cs.1)
 
 /-- **Theorem** ([CS15, Lemma 2], corrected). Let `A` be an `(ε₁, ε₂)`-distinguisher for
-`ZDLWE^m_{D≤α}(D)` (with persistent coins `C`), `D` be `(B, δ, ε₂/2)`-contained with `δB > 0`,
+`ZDLWE^m_{D_σ}(D)` for all `σ ∈ [γ, α]` (with persistent coins `C`; only these parameters
+occur, since the reduction's own noise makes the total parameter `≥ γ`), `D` be `(B, δ, ε₂/2)`-contained with `δB > 0`,
 `γ > 0` with `β² + γ² ≤ α²`, and let the guess distribution `G` satisfy
 `Pr_{s' ← G}[s' ≠ 0 ∧ |1 − s/s'| ≤ κ] ≥ q` whenever `|s| ∈ [δB, B]`. Then `lemma2Red m γ A` is an
 `(ε₁ − mκ/γ, q·ε₂/2)`-distinguisher for `SILWE^m_{1,D≤β}(D)` with coins `C ⊗ G`. -/
 theorem lemma_2 {α β γ B δ κ q : ℝ} (hα0 : 0 ≤ α) (hγ : 0 < γ) (hαβγ : β ^ 2 + γ ^ 2 ≤ α ^ 2)
     (hδB : 0 < δ * B) {Γ : Type*} {D : PMF ℤ} {C : PMF Γ} {G : PMF ℝ} {m : ℕ}
     {A : Γ → (Fin m → Torus) → ℝ} {ε₁ ε₂ : ℝ}
-    (hA : IsDistC D C (fun s σ => zdlweDist (gaussD σ) s) volume 0 α m A ε₁ ε₂)
+    (hA : IsDistC D C (fun s σ => zdlweDist (gaussD σ) s) volume γ α m A ε₁ ε₂)
     (hD : IsContained D B δ (ε₂ / 2)) (hq : 0 ≤ q)
     (hG : ∀ s : ℤ, δ * B ≤ |(s : ℝ)| → |(s : ℝ)| ≤ B →
       q ≤ prob G {s' | s' ≠ 0 ∧ |1 - s / s'| ≤ κ}) :
@@ -293,7 +294,7 @@ theorem lemma_2 {α β γ B δ κ q : ℝ} (hα0 : 0 ≤ α) (hγ : 0 < γ) (hα
       (lemma2Red m γ A) (ε₁ - m * (κ / γ)) (q * (ε₂ / 2)) := by
   refine ⟨fun cs => isTest_postAvg _ (measurable_lemma2Full cs.2) (hA.1 cs.1), ?_⟩
   set T : Set ℤ := {x | δ * B ≤ |(x : ℝ)| ∧ |(x : ℝ)| ≤ B}
-  set E₀ : Set (ℤ × Γ) := {sc | ∀ σ, 0 < σ → 0 ≤ σ → σ ≤ α →
+  set E₀ : Set (ℤ × Γ) := {sc | ∀ σ, 0 < σ → γ ≤ σ → σ ≤ α →
     ε₁ ≤ advM m (A sc.2) (zdlweDist (gaussD σ) sc.1) volume}
   have hE : ε₂ - ε₂ / 2 ≤ prob (joint D C) (E₀ ∩ {sc | sc.1 ∈ T}) :=
     prob_joint_ge D C hA.2 hD fun sc h1 h2 => ⟨h1, h2⟩
@@ -316,7 +317,7 @@ theorem lemma_2 {α β γ B δ κ q : ℝ} (hα0 : 0 ≤ α) (hγ : 0 < γ) (hα
   have hτα : τ ≤ α := by
     rw [hτdef, show α = √(α ^ 2) from (Real.sqrt_sq hα0).symm]
     exact Real.sqrt_le_sqrt (by nlinarith)
-  have hadv := hsc τ hτ hτ.le hτα
+  have hadv := hsc τ hτ hγτ hτα
   have : IsProbabilityMeasure (zdlweDist (gaussD τ) s) := isProbabilityMeasure_zdlweDist _ hs
   have : IsProbabilityMeasure (zdlweDist (liftNoise (gaussD τ) (1 - s / s')) s) :=
     isProbabilityMeasure_zdlweDist _ hs
