@@ -116,6 +116,7 @@ import FheSchemes.Schemes.NTRU.NTRUnu.TestPoly
 import FheSchemes.Schemes.NTRU.NTRUnu.Security
 import FheSchemes.Schemes.NTRU.NTRUnu.FBootstrap
 import FheSchemes.Schemes.NTRU.NTRUnu.Compute
+import FheSchemes.Schemes.NTRU.NTRUnu.Pack
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness
 import FheSchemes.Lattice.ModSwitch.Ring

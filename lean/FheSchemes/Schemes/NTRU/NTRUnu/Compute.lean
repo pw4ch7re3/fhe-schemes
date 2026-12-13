@@ -41,9 +41,8 @@ Notes on the paper.
   modulus switch of step 8. We formalize that order.
 * The paper gives no algorithm for the packing key ("an additional packing key that works as
   the NTRU to LWE key switching procedure but has NTRU ciphertexts instead of LWE
-  ciphertexts"), so there is nothing to prove about it. Sending LWE ciphertexts modulo `N`
-  directly "start[s] step four" (in `F-Bootstrap`, step 2 onward), which is the same
-  computation from `c_pre` on.
+  ciphertexts"). `NTRUnu/Pack` takes it from [LW26, §4.2] (NTRU → NTRU) and
+  [WWHZH26, Algorithm 2] (LWE → NTRU).
 * The extension to `ℤ_p` with `p = ∏ t₁,ᵢ` pairwise coprime is the Chinese remainder theorem
   (`ZMod.prodEquivPi` in Mathlib) applied componentwise to `dec_fmul`.
 -/
