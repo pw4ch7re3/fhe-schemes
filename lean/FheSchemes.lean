@@ -65,6 +65,7 @@ import FheSchemes.Common.DiagonalMethod
 import FheSchemes.Lattice.Bootstrapping.DigitExtract
 import FheSchemes.Lattice.Bootstrapping.CoeffSelect
 import FheSchemes.Lattice.Bootstrapping.PowTwoHypercube
+import FheSchemes.Lattice.Bootstrapping.PowTwoCoeffToSlot
 import FheSchemes.Schemes.BGV.Bootstrapping.SimplifiedDecryption
 import FheSchemes.Schemes.BFV.Bootstrapping.SimplifiedDecryption
 import FheSchemes.Common.Probability.Subgaussian

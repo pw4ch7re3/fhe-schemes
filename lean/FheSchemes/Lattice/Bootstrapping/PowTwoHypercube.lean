@@ -3,6 +3,8 @@ Copyright (c) 2026. Released under the MIT license (see LICENSE).
 -/
 import FheSchemes.Common.TwoPowUnits
 import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import Mathlib.LinearAlgebra.Vandermonde
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 /-!
 # The hypercube for power-of-two cyclotomics ([GV23, §5.2, Lemma 2])
@@ -225,6 +227,58 @@ theorem lemma2_root {M : Type*} [CommMonoid M] {ζ : M} (hζ : IsPrimitiveRoot �
   have h' := hζ.pow_inj (Nat.mod_lt _ (by positivity)) (Nat.mod_lt _ (by positivity)) h
   have := congrArg (fun n : ℕ => (n : ZMod (2 ^ k))) h'
   simpa only [a, b, natCast_mod, Nat.cast_mul, natCast_zmod_val] using this
+
+/-- The `i`-th element of `S`, for `i < 2·(ℓ/2)`, via `Fin 2 × Fin (ℓ/2) ≃ Fin (2·(ℓ/2))`. -/
+def hypIdx (ℓ : ℕ) (i : Fin (2 * (ℓ / 2))) : ℕ × ℕ :=
+  ((finProdFinEquiv.symm i).1, (finProdFinEquiv.symm i).2)
+
+/-- The Vandermonde nodes `ζ^{h·d}`, `h ∈ S`, of the proof of [GV23, Lemma 2]. -/
+noncomputable def nodes {E : Type*} [CommRing E] (ζ : E) (p g1 g2 : (ZMod (2 ^ k))ˣ) (ℓ : ℕ)
+    (i : Fin (2 * (ℓ / 2))) : E :=
+  ζ ^ ((hyp g1 g2 (hypIdx ℓ i) : ZMod (2 ^ k)).val * orderOf p)
+
+/-- **Lemma 2** ([GV23, §5.2]): the system of linear equations for the constants `κ_h` of
+Eq. (22) is consistent in each slot. The slot ring `E` (a Galois ring over `ℤ_{p^e}`) has a
+residue map `π : E → F` to a domain in which `π ζ` is a primitive `m`-th root of unity, and an
+element of `E` is a unit as soon as its residue is non-zero (`E` is local). Then for every
+right-hand side `b` there are `κ` with `Σ_h κ_h ζ^{h·d·j} = b_j` for all `j < ℓ`: the
+transposed Vandermonde matrix in the nodes `ζ^{h·d}` is invertible. (The paper's system for
+the first slot has `b = (1, 0, …, 0)`; the other slots replace `ζ` by `ζ^h`, again a primitive
+root.) -/
+theorem lemma2_consistent {E F : Type*} [CommRing E] [CommRing F] [IsDomain F]
+    (π : E →+* F) (hunit : ∀ x : E, π x ≠ 0 → IsUnit x) {ζ : E}
+    (hζ : IsPrimitiveRoot (π ζ) (2 ^ k))
+    {hk : 2 ≤ k} {p g1 g2 : (ZMod (2 ^ k))ˣ} {ℓ : ℕ} (hH : IsHypercube hk p g1 g2 ℓ)
+    (b : Fin (2 * (ℓ / 2)) → E) :
+    ∃ κ : Fin (2 * (ℓ / 2)) → E, ∀ j : Fin (2 * (ℓ / 2)),
+      ∑ i, κ i * nodes ζ p g1 g2 ℓ i ^ (j : ℕ) = b j := by
+  set V := Matrix.vandermonde (nodes ζ p g1 g2 ℓ)
+  have hinj : ∀ i i', π (nodes ζ p g1 g2 ℓ i) = π (nodes ζ p g1 g2 ℓ i') → i = i' := by
+    intro i i' h
+    simp only [nodes, map_pow] at h
+    have he := lemma2_root hζ hH (hypIdx ℓ i) (hypIdx ℓ i')
+      (finProdFinEquiv.symm i).1.2 (finProdFinEquiv.symm i').1.2
+      (finProdFinEquiv.symm i).2.2 (finProdFinEquiv.symm i').2.2 h
+    have : finProdFinEquiv.symm i = finProdFinEquiv.symm i' := by
+      simp only [hypIdx, Prod.mk.injEq] at he
+      exact Prod.ext (Fin.ext he.1) (Fin.ext he.2)
+    exact finProdFinEquiv.symm.injective this
+  have hdet : IsUnit V.det := by
+    refine hunit _ ?_
+    rw [Matrix.det_vandermonde, map_prod]
+    refine Finset.prod_ne_zero_iff.2 fun i _ => ?_
+    rw [map_prod]
+    refine Finset.prod_ne_zero_iff.2 fun j hj => ?_
+    rw [map_sub, sub_ne_zero]
+    intro h
+    have := hinj j i h
+    subst this
+    simp at hj
+  refine ⟨Matrix.vecMul b V⁻¹, fun j => ?_⟩
+  have : Matrix.vecMul (Matrix.vecMul b V⁻¹) V = b := by
+    rw [Matrix.vecMul_vecMul, Matrix.nonsing_inv_mul _ hdet, Matrix.vecMul_one]
+  have hj := congrFun this j
+  simpa only [Matrix.vecMul, dotProduct, V, Matrix.vandermonde_apply] using hj
 
 end Bootstrapping
 
