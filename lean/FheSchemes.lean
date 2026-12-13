@@ -116,3 +116,4 @@ import FheSchemes.Common.LangWeil.MonicCoords
 import FheSchemes.Common.LangWeil.FinSucc
 import FheSchemes.Common.LangWeil.Slice
 import FheSchemes.Common.LangWeil.PairBezout
+import FheSchemes.Common.LangWeil.FamilyBezout
