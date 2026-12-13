@@ -5,7 +5,7 @@ import FheSchemes.Schemes.CKKS.RNS.LinearTransform
 import FheSchemes.Schemes.CKKS.Bootstrapping.CoeffToSlot
 
 /-!
-# Homomorphic CoeffToSlot ([CHKKS18, §4.3, §5.1])
+# Homomorphic CoeffToSlot and SlotToCoeff ([CHKKS18, §4.3, §5.1])
 
 [CHKKS18, §4.3]: a linear map `z ↦ A·z + B·z̄` on the slots is evaluated as
 `MatMult(ct, A) + MatMult(Conj(ct), B)` (Algorithm 1 with the diagonals `u_j` of `A` and `B`).
@@ -19,6 +19,10 @@ diagonal polynomials `δ^A_v = σ⁻¹(u^A_v)`, `δ^B_v = σ⁻¹(u^B_v)` (real 
 slots `CoeffToSlot_k(z)`, `z` the slots of `m`. The homomorphic evaluation with integer
 plaintexts `δ̃_v` (`homC2S`, `homC2S_valid`) encrypts the same message with `δ̃_v` in place of
 `δ_v`; `norm_embedR_c2sMsg_sub_le` bounds the slot error caused by `δ̃_v ≠ Δ·δ_v`.
+
+Homomorphic SlotToCoeff (`z = U₀ z₀ + U₁ z₁`, [CHKKS18, §5.1]) is the same construction on
+two input ciphertexts without the conjugation term: `s2cMsg`, `embedR_s2cMsg`,
+`norm_embedR_s2cMsg_sub_le`, `homS2C`, `homS2C_valid`.
 -/
 
 namespace FheSchemes.CKKS.Bootstrapping
@@ -123,6 +127,62 @@ theorem norm_embedR_c2sMsg_sub_le (δA δB δA' δB' : ℕ → NegacyclicRing �
     term _ _ (canNormR_autR_le _ _))) ((canNormR_sum_le n _ _).trans (sum_le_sum fun v _ =>
     term _ _ ((canNormR_autR_le _ _).trans (canNormR_autR_le _ _))))
 
+/-- Entry `(b, a)` of the matrix `U_k` of SlotToCoeff, `(U_k)_{b,a} = ζ_b^{k·N/2 + a}`
+([CHKKS18, §5.1]). -/
+noncomputable def s2cU (k : Fin 2) (b a : Fin (2 ^ n)) : ℂ :=
+  sroot (fiveTransversal n) b ^ ((k : ℕ) * 2 ^ n + a)
+
+/-- The message computed by homomorphic SlotToCoeff with diagonal polynomials `δ₀`, `δ₁` on
+the two inputs `m₀`, `m₁`. -/
+noncomputable def s2cMsg (δ₀ δ₁ : ℕ → NegacyclicRing ℝ (2 ^ (n + 1)))
+    (m₀ m₁ : NegacyclicRing ℝ (2 ^ (n + 1))) : NegacyclicRing ℝ (2 ^ (n + 1)) :=
+  ∑ v ∈ range (2 ^ n), δ₀ v * autR (5 ^ v) (odd_five_pow v) m₀
+    + ∑ v ∈ range (2 ^ n), δ₁ v * autR (5 ^ v) (odd_five_pow v) m₁
+
+/-- **Theorem** (homomorphic SlotToCoeff is exact on the slots, [CHKKS18, §4.3, §5.1]).
+With `δ_k,v = σ⁻¹(u^{U_k}_v)`, slot `b` of `s2cMsg` is `SlotToCoeff(z₀, z₁)_b`, `z_k` the slots
+of `m_k`. -/
+theorem embedR_s2cMsg (m₀ m₁ : NegacyclicRing ℝ (2 ^ (n + 1))) (b : Fin (2 ^ n)) :
+    embedR ((fiveTransversal n).e (Sum.inl b))
+        (s2cMsg n (fun v => slotPoly n (shiftedDiag n (s2cU n 0) v))
+          (fun v => slotPoly n (shiftedDiag n (s2cU n 1) v)) m₀ m₁)
+      = slotToCoeff (fiveTransversal n) (sl n m₀) (sl n m₁) b := by
+  rw [s2cMsg, map_add, embedR_linTrans, embedR_linTrans]
+  simp only [embedR_slotPoly]
+  rw [← sum_add_distrib, Finset.sum_range]
+  simp only [fun (v : Fin (2 ^ n)) => fin_add_mk n b v v.isLt, shiftedDiag]
+  have hre : ∀ v : Fin (2 ^ n), (⟨(v : ℕ) % 2 ^ n, Nat.mod_lt _ (by positivity)⟩ : Fin (2 ^ n))
+      = v := fun v => Fin.ext (Nat.mod_eq_of_lt v.isLt)
+  simp only [hre]
+  rw [Fintype.sum_equiv (Equiv.addLeft b) _
+    (fun a => s2cU n 0 b a * sl n m₀ a + s2cU n 1 b a * sl n m₁ a)
+    (fun v => by simp [sl])]
+  rw [slotToCoeff]
+  refine sum_congr rfl fun a _ => ?_
+  simp [s2cU]
+
+/-- **Theorem** (slot error of SlotToCoeff from the plaintext diagonals), as
+`norm_embedR_c2sMsg_sub_le`: the bound is `Σ_v ‖δ'₀_v − δ₀_v‖·‖m₀‖ + Σ_v ‖δ'₁_v − δ₁_v‖·‖m₁‖`. -/
+theorem norm_embedR_s2cMsg_sub_le (δ₀ δ₁ δ₀' δ₁' : ℕ → NegacyclicRing ℝ (2 ^ (n + 1)))
+    (m₀ m₁ : NegacyclicRing ℝ (2 ^ (n + 1))) (j : Fin (2 ^ (n + 1))) :
+    ‖embedR j (s2cMsg n δ₀' δ₁' m₀ m₁) - embedR j (s2cMsg n δ₀ δ₁ m₀ m₁)‖
+      ≤ (∑ v ∈ range (2 ^ n), canNormR (δ₀' v - δ₀ v)) * canNormR m₀
+          + (∑ v ∈ range (2 ^ n), canNormR (δ₁' v - δ₁ v)) * canNormR m₁ := by
+  rw [← map_sub]
+  have hd : s2cMsg n δ₀' δ₁' m₀ m₁ - s2cMsg n δ₀ δ₁ m₀ m₁ = s2cMsg n (fun v => δ₀' v - δ₀ v)
+      (fun v => δ₁' v - δ₁ v) m₀ m₁ := by
+    simp only [s2cMsg, sub_mul, sum_sub_distrib]; ring
+  rw [hd]
+  refine (norm_embedR_le _ _).trans ?_
+  have term : ∀ (d m x : NegacyclicRing ℝ (2 ^ (n + 1))),
+      canNormR x ≤ canNormR m → canNormR (d * x) ≤ canNormR d * canNormR m := fun d m x hx =>
+    (canNormR_mul_le _ _).trans (mul_le_mul_of_nonneg_left hx (canNormR_nonneg _))
+  refine (canNormR_add_le _ _).trans ?_
+  rw [sum_mul, sum_mul]
+  exact add_le_add ((canNormR_sum_le n _ _).trans (sum_le_sum fun v _ =>
+    term _ _ _ (canNormR_autR_le _ _))) ((canNormR_sum_le n _ _).trans (sum_le_sum fun v _ =>
+    term _ _ _ (canNormR_autR_le _ _)))
+
 end FheSchemes.CKKS.Bootstrapping
 
 namespace FheSchemes.CKKS.Hybrid
@@ -194,5 +254,49 @@ theorem homC2S_valid {Q P : ℕ} [Fact (1 < Q)] [Fact (1 < P * Q)]
   exact add_valid
     (linTrans_valid hq hcopq hQcop hQ hp hcopp hP (range (2 ^ n)) δA hS hE a hc)
     (linTrans_valid hq hcopq hQcop hQ hp hcopp hP (range (2 ^ n)) δB hS hE a hrot)
+
+variable (n q p) in
+/-- **Algorithm** (homomorphic SlotToCoeff, [CHKKS18, §4.3, §5.1]):
+`MatMult(ct₀, U₀) + MatMult(ct₁, U₁)` with integer diagonal plaintexts `δ₀`, `δ₁`. -/
+noncomputable def homS2C {Q M : ℕ} (δ₀ δ₁ : ℕ → NegacyclicRing ℤ (2 ^ (n + 1)))
+    (rk : ℕ → Fin β → Ct M (2 ^ (n + 1))) (c₀ c₁ : Ct Q (2 ^ (n + 1))) : Ct Q (2 ^ (n + 1)) :=
+  add (linTrans q p (range (2 ^ n)) δ₀ rk c₀) (linTrans q p (range (2 ^ n)) δ₁ rk c₁)
+
+/-- **Theorem** (homomorphic SlotToCoeff, worst case). With rotation keys
+`rk_v = KSGen(κ_{5^v}(s), s)`, `homS2C` maps valid encryptions of `m₀`, `m₁` to a valid
+encryption of `s2cMsg (ι ∘ δ₀) (ι ∘ δ₁) m₀ m₁` (slots: `embedR_s2cMsg`,
+`norm_embedR_s2cMsg_sub_le`) with bounds `Σ_v ‖δ_k,v‖·ν_k` and `Σ_v ‖δ_k,v‖(B_k + B_ks)`. -/
+theorem homS2C_valid {Q P : ℕ} [Fact (1 < Q)] [Fact (1 < P * Q)]
+    (hq : ∀ j i, 0 < q j i) (hcopq : ∀ j, Pairwise (Nat.Coprime on q j))
+    (hQcop : Pairwise (Nat.Coprime on blockMod q)) (hQ : topMod q = Q)
+    (hp : ∀ i, 0 < p i) (hcopp : Pairwise (Nat.Coprime on p)) (hP : ∏ i, p i = P)
+    (δ₀ δ₁ : ℕ → NegacyclicRing ℤ (2 ^ (n + 1)))
+    {S : NegacyclicRing ℤ (2 ^ (n + 1))} {E : ℕ → Fin β → NegacyclicRing ℤ (2 ^ (n + 1))}
+    {h Be : ℝ} (hS : canNorm S ≤ h) (hE : ∀ v j, canNorm (E v j) ≤ Be)
+    (a : ℕ → Fin β → Rq (P * Q) (2 ^ (n + 1)))
+    {c₀ c₁ : Ct Q (2 ^ (n + 1))} {m₀ m₁ : NegacyclicRing ℝ (2 ^ (n + 1))} {ν₀ ν₁ B₀ B₁ : ℝ}
+    (hc₀ : Valid S c₀ m₀ ν₀ B₀) (hc₁ : Valid S c₁ m₁ ν₁ B₁) :
+    Valid S (homS2C n q p δ₀ δ₁ (fun v j => ksGen P (qHat (blockMod q) j)
+          ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) (autR (5 ^ v) (odd_five_pow v) S)) ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) S) (a v j)
+          ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) (E v j))) c₀ c₁)
+      (s2cMsg n (fun v => NegacyclicRing.map (Int.castRingHom ℝ) (δ₀ v)) (fun v => NegacyclicRing.map (Int.castRingHom ℝ) (δ₁ v)) m₀ m₁)
+      (∑ v ∈ range (2 ^ n), canNorm (δ₀ v) * ν₀ + ∑ v ∈ range (2 ^ n), canNorm (δ₁ v) * ν₁)
+      (∑ v ∈ range (2 ^ n), canNorm (δ₀ v) * (B₀ + ((P : ℝ)⁻¹ * ∑ j, ((2 ^ (n + 1) : ℕ) : ℝ) * (α j * (blockMod q j : ℝ) / 2) * Be
+          + ((2 ^ (n + 1) : ℕ) : ℝ) * (k / 2) * (1 + h)))
+        + ∑ v ∈ range (2 ^ n), canNorm (δ₁ v) * (B₁ + ((P : ℝ)⁻¹ * ∑ j, ((2 ^ (n + 1) : ℕ) : ℝ) * (α j * (blockMod q j : ℝ) / 2) * Be
+          + ((2 ^ (n + 1) : ℕ) : ℝ) * (k / 2) * (1 + h)))) := by
+  have hh : homS2C n q p δ₀ δ₁ (fun v j => ksGen P (qHat (blockMod q) j)
+          ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) (autR (5 ^ v) (odd_five_pow v) S)) ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) S) (a v j)
+          ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) (E v j))) c₀ c₁
+      = add (linTrans q p (range (2 ^ n)) δ₀ (fun v j => ksGen P (qHat (blockMod q) j)
+          ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) (autR (5 ^ v) (odd_five_pow v) S)) ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) S) (a v j)
+          ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) (E v j))) c₀)
+        (linTrans q p (range (2 ^ n)) δ₁ (fun v j => ksGen P (qHat (blockMod q) j)
+          ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) (autR (5 ^ v) (odd_five_pow v) S)) ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) S) (a v j)
+          ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) (E v j))) c₁) := rfl
+  rw [hh, s2cMsg]
+  exact add_valid
+    (linTrans_valid hq hcopq hQcop hQ hp hcopp hP (range (2 ^ n)) δ₀ hS hE a hc₀)
+    (linTrans_valid hq hcopq hQcop hQ hp hcopp hP (range (2 ^ n)) δ₁ hS hE a hc₁)
 
 end FheSchemes.CKKS.Hybrid
