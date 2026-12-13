@@ -3,6 +3,7 @@ Copyright (c) 2026. Released under the MIT license (see LICENSE).
 -/
 import FheSchemes.Common.NegacyclicMap
 import FheSchemes.Common.CanonicalEmbeddingReal
+import FheSchemes.Common.CanonicalEmbeddingInverse
 import FheSchemes.Common.NegacyclicAut
 
 /-!
@@ -140,6 +141,32 @@ theorem canNorm_autR_le {t : ℕ} (ht : Odd t) (x : NegacyclicRing ℤ N) :
     canNorm (autR t ht x) ≤ canNorm x := by
   rw [← canNormR_map, ← canNormR_map, map_autR]
   exact canNormR_autR_le ht _
+
+lemma odd_two_mul_sub_one : Odd (2 * N - 1) := ⟨N - 1, by have := NeZero.pos N; omega⟩
+
+/-- **Theorem.** `κ_{−1} = κ_{2N−1}` sends `ζ_j` to `ζ_{N−1−j} = conj(ζ_j)`. -/
+theorem rootIdx_conj (j : Fin N) : rootIdx (2 * N - 1) j = j.rev := by
+  have hN := NeZero.pos N
+  have hj := j.isLt
+  ext
+  simp only [rootIdx, Fin.val_rev]
+  have h1 : (2 * (j : ℕ) + 1) * (2 * N - 1) = (2 * N - (2 * j + 1)) + 2 * N * (2 * j) := by
+    zify [show 1 ≤ 2 * N by omega, show 2 * (j : ℕ) + 1 ≤ 2 * N by omega]
+    ring
+  rw [h1, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega)]
+  omega
+
+/-- `σ_{N−1−j}(m) = conj(σ_j(m))` for real `m`. -/
+lemma embedR_rev (j : Fin N) (x : NegacyclicRing ℝ N) :
+    embedR j.rev x = (starRingEnd ℂ) (embedR j x) := by
+  rw [← ofCoeffs_coeff x, embedR_ofCoeffs, embedR_ofCoeffs, map_sum, ← conj_root]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [map_mul, map_pow, Complex.conj_ofReal]
+
+/-- **Theorem** (conjugation, [CHKKS18, §4.2] `Conj`). `σ_j(κ_{2N−1}(m)) = conj(σ_j(m))`. -/
+theorem embedR_autR_conj (j : Fin N) (x : NegacyclicRing ℝ N) :
+    embedR j (autR (2 * N - 1) odd_two_mul_sub_one x) = (starRingEnd ℂ) (embedR j x) := by
+  rw [embedR_autR, rootIdx_conj, embedR_rev]
 
 end Canonical
 
