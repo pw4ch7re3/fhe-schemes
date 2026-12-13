@@ -101,6 +101,7 @@ import FheSchemes.Common.KernelCard
 import FheSchemes.Common.DiagDominant
 import FheSchemes.Common.Probability.TvIid
 import FheSchemes.Common.LatticeQuotient
+import FheSchemes.Common.LinearHash
 import FheSchemes.Schemes.BatchDGHV.Defs
 import FheSchemes.Schemes.BatchDGHV.Algorithms
 import FheSchemes.Schemes.BatchDGHV.Correctness
