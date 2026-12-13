@@ -182,8 +182,8 @@ theorem tv_xdB [NeZero q0] (ρ ρ' : ℕ) :
         mul_div_assoc]
 
 /-- `q ↦ q − a mod q_0` on the coins of an answer. -/
-noncomputable def eShift {ρ : ℕ} [NeZero q0] (a : Fin q0) : OC q0 ρ ℓ ≃ OC q0 ρ ℓ :=
-  Equiv.ofBijective (fun c => (shiftQ q0 1 (-((a : ℕ) : ℤ)) c.1, c.2))
+noncomputable def eShift {ρ : ℕ} [NeZero q0] (a : ℤ) : OC q0 ρ ℓ ≃ OC q0 ρ ℓ :=
+  Equiv.ofBijective (fun c => (shiftQ q0 1 (-a) c.1, c.2))
     (Finite.injective_iff_bijective.1 fun c c' h => by
       simp only [Prod.mk.injEq] at h
       exact Prod.ext (shiftQ_injective q0 (Nat.coprime_one_right q0) _ h.1) h.2)
@@ -192,60 +192,82 @@ lemma vecRep_cons_modEq (hm : CRTModuli (mods q0 p)) {a b : ℤ} (h : a ≡ b [Z
     (y : Fin ℓ → ℤ) : vecRep q0 p (Fin.cons a y) = vecRep q0 p (Fin.cons b y) := by
   rw [← vecRep_cons_emod hm a, show a % q0 = b % q0 from h, vecRep_cons_emod hm]
 
-/-- The quotient of `z` absorbs the one of `O(2w)`. -/
+/-- The quotient of `z` absorbs the one of `O(2w)` and of `E`. -/
 lemma vecRep_eShift (hm : CRTModuli (mods q0 p)) [NeZero q0] {ρ : ℕ} (zc cw : OC q0 ρ ℓ)
-    (n : Fin ℓ → ℤ) :
-    vecRep q0 p (ocv zc + ocv (eShift zc.1 cw) + Fin.cons 0 n) =
+    (n : Fin ℓ → ℤ) (E : Fin (ℓ + 1) → ℤ) :
+    vecRep q0 p (ocv zc + ocv (eShift (((zc.1 : ℕ) : ℤ) + E 0) cw) + Fin.cons 0 n + E) =
       vecRep q0 p (Fin.cons ((cw.1 : ℕ) : ℤ) fun j =>
-        n j + (noiseOf ρ (zc.2 j) + noiseOf ρ (cw.2 j))) := by
-  have hv : ocv zc + ocv (eShift zc.1 cw) + Fin.cons 0 n =
-      Fin.cons (((zc.1 : ℕ) : ℤ) + ((shiftQ q0 1 (-((zc.1 : ℕ) : ℤ)) cw.1 : ℕ) : ℤ))
-        (fun j => n j + (noiseOf ρ (zc.2 j) + noiseOf ρ (cw.2 j))) := by
+        n j + (noiseOf ρ (zc.2 j) + noiseOf ρ (cw.2 j) + E j.succ)) := by
+  have hv : ocv zc + ocv (eShift (((zc.1 : ℕ) : ℤ) + E 0) cw) + Fin.cons 0 n + E =
+      Fin.cons (((zc.1 : ℕ) : ℤ) +
+          ((shiftQ q0 1 (-(((zc.1 : ℕ) : ℤ) + E 0)) cw.1 : ℕ) : ℤ) + E 0)
+        (fun j => n j + (noiseOf ρ (zc.2 j) + noiseOf ρ (cw.2 j) + E j.succ)) := by
     funext k
     refine Fin.cases ?_ (fun j => ?_) k <;> simp [ocv, eShift] <;> ring
   rw [hv]
   refine vecRep_cons_modEq hm ?_ _
   rw [shiftQ_val]
-  calc ((zc.1 : ℕ) : ℤ) + (((cw.1 : ℕ) : ℤ) * ((1 : ℕ) : ℤ) + -((zc.1 : ℕ) : ℤ)) % q0
-      ≡ ((zc.1 : ℕ) : ℤ) + (((cw.1 : ℕ) : ℤ) * ((1 : ℕ) : ℤ) + -((zc.1 : ℕ) : ℤ)) [ZMOD q0] :=
-        Int.ModEq.add_left _ (Int.mod_modEq _ _)
+  calc ((zc.1 : ℕ) : ℤ) +
+        (((cw.1 : ℕ) : ℤ) * ((1 : ℕ) : ℤ) + -(((zc.1 : ℕ) : ℤ) + E 0)) % q0 + E 0
+      ≡ ((zc.1 : ℕ) : ℤ) +
+        (((cw.1 : ℕ) : ℤ) * ((1 : ℕ) : ℤ) + -(((zc.1 : ℕ) : ℤ) + E 0)) + E 0 [ZMOD q0] :=
+        (Int.ModEq.add_left _ (Int.mod_modEq _ _)).add_right _
     _ = ((cw.1 : ℕ) : ℤ) := by push_cast; ring
+
+/-- `f⁻¹(q, w)` with `q ← [0, q_0)`, `w ← (−2^{ρ'−1}, 2^{ρ'−1})^ℓ`, written over the coins of an
+answer. -/
+lemma cd3_eq [NeZero q0] (ρ ρ' : ℕ) : cd3 q0 p ρ' = (uniform (OC q0 ρ ℓ)).bind fun c =>
+    (uniform (Fin ℓ → Fin (rCount (ρ' - 1)))).map fun w =>
+      vecRep q0 p (Fin.cons ((c.1 : ℕ) : ℤ) fun j => noiseOf (ρ' - 1) (w j)) := by
+  rw [cd3, ← uniform_map_equiv (Equiv.prodComm (Fin q0) (Fin ℓ → Fin (rCount (ρ' - 1)))),
+    PMF.map_comp, uniform_prod (α := Fin q0), uniform_prod (α := Fin q0)]
+  simp only [PMF.map_bind, PMF.bind_bind, PMF.bind_map, PMF.map_comp, Function.comp_def,
+    Equiv.prodComm_apply, Prod.swap_prod_mk, PMF.bind_const]
+  rfl
+
+/-- **Smudging the challenge**: `z + O(2w) + E` with `z ← O(·)` is close to `f⁻¹(q, w)`,
+`Δ ⩽ ℓ(2(2^ρ − 1) + Z_E)/(2^{ρ'} − 1)` when `|E_{j+1}| ⩽ Z_E`. -/
+theorem tv_smudgeC (hm : CRTModuli (mods q0 p)) [NeZero q0] (ρ ρ' : ℕ) {β : Type*}
+    (F : ZMod (x0Nat q0 p) → β) (E : Fin (ℓ + 1) → ℤ) (ZE : ℕ) (hE : ∀ j : Fin ℓ, |E j.succ| ≤ ZE) :
+    tv ((uniform (OC q0 ρ ℓ)).bind fun zc =>
+        (uniform (Fin ℓ → Fin (rCount (ρ' - 1)))).bind fun w => (uniform (OC q0 ρ ℓ)).map fun cw =>
+          F (vecRep q0 p (ocv zc + ocv cw + Fin.cons 0 (fun j => noiseOf (ρ' - 1) (w j)) + E)))
+      ((uniform (OC q0 ρ ℓ)).bind fun c => (uniform (Fin ℓ → Fin (rCount (ρ' - 1)))).map fun w =>
+        F (vecRep q0 p (Fin.cons ((c.1 : ℕ) : ℤ) fun j => noiseOf (ρ' - 1) (w j)))) ≤
+      (ℓ * (2 * (2 ^ ρ - 1) + ZE : ℕ) : ENNReal) / rCount (ρ' - 1) := by
+  have hin : ∀ zc : OC q0 ρ ℓ,
+      ((uniform (Fin ℓ → Fin (rCount (ρ' - 1)))).bind fun w => (uniform (OC q0 ρ ℓ)).map fun cw =>
+        F (vecRep q0 p (ocv zc + ocv cw + Fin.cons 0 (fun j => noiseOf (ρ' - 1) (w j)) + E))) =
+      (uniform (OC q0 ρ ℓ)).bind fun cw => (uniform (Fin ℓ → Fin (rCount (ρ' - 1)))).map fun w =>
+        F (vecRep q0 p (Fin.cons ((cw.1 : ℕ) : ℤ) fun j =>
+          noiseOf (ρ' - 1) (w j) + (noiseOf ρ (zc.2 j) + noiseOf ρ (cw.2 j) + E j.succ))) := by
+    intro zc
+    conv_lhs =>
+      simp only [← PMF.bind_pure_comp]
+      rw [PMF.bind_comm, ← uniform_map_equiv (eShift (((zc.1 : ℕ) : ℤ) + E 0) (ρ := ρ) (ℓ := ℓ)),
+        PMF.bind_map]
+    simp only [Function.comp_def, vecRep_eShift hm]
+    rfl
+  conv_lhs => arg 2; rw [← PMF.bind_const (uniform (OC q0 ρ ℓ)) ((uniform (OC q0 ρ ℓ)).bind _)]
+  refine tv_bind_right _ _ _ fun zc _ => ?_
+  rw [hin]
+  refine tv_bind_right _ _ _ fun cw _ => ?_
+  refine tv_cons_shift _ _ _ (fun j => ?_) (ρ' - 1) (fun y => F (vecRep q0 p y))
+  have h1 := abs_noiseOf_le ρ (zc.2 j)
+  have h2 := abs_noiseOf_le ρ (cw.2 j)
+  have h3 := hE j
+  have h4 : ((2 * (2 ^ ρ - 1) + ZE : ℕ) : ℤ) = 2 * ((2 ^ ρ - 1 : ℕ) : ℤ) + ZE := by push_cast; ring
+  rw [h4]
+  exact (abs_add_le _ _).trans (by linarith [abs_add_le (noiseOf ρ (zc.2 j)) (noiseOf ρ (cw.2 j))])
 
 /-- **The challenge**: `Δ(cdB, cd3) ⩽ ℓ·2(2^ρ − 1)/(2^{ρ'} − 1)`. -/
 theorem tv_cdB (hm : CRTModuli (mods q0 p)) [NeZero q0] (ρ ρ' : ℕ) :
     tv (cdB q0 p ρ ρ') (cd3 q0 p ρ') ≤
       (ℓ * (2 * (2 ^ ρ - 1) : ℕ) : ENNReal) / rCount (ρ' - 1) := by
-  have h3 : cd3 q0 p ρ' = (uniform (OC q0 ρ ℓ)).bind fun c =>
-      (uniform (Fin ℓ → Fin (rCount (ρ' - 1)))).map fun w =>
-        vecRep q0 p (Fin.cons ((c.1 : ℕ) : ℤ) fun j => noiseOf (ρ' - 1) (w j)) := by
-    rw [cd3, ← uniform_map_equiv (Equiv.prodComm (Fin q0) (Fin ℓ → Fin (rCount (ρ' - 1)))),
-      PMF.map_comp, uniform_prod (α := Fin q0), uniform_prod (α := Fin q0)]
-    simp only [PMF.map_bind, PMF.bind_bind, PMF.bind_map, PMF.map_comp, Function.comp_def,
-      Equiv.prodComm_apply, Prod.swap_prod_mk, PMF.bind_const]
-    rfl
-  have hin : ∀ zc : OC q0 ρ ℓ,
-      ((uniform (Fin ℓ → Fin (rCount (ρ' - 1)))).bind fun w => (uniform (OC q0 ρ ℓ)).map fun cw =>
-        vecRep q0 p (ocv zc + ocv cw + Fin.cons 0 fun j => noiseOf (ρ' - 1) (w j))) =
-      (uniform (OC q0 ρ ℓ)).bind fun cw => (uniform (Fin ℓ → Fin (rCount (ρ' - 1)))).map fun w =>
-        vecRep q0 p (Fin.cons ((cw.1 : ℕ) : ℤ) fun j =>
-          noiseOf (ρ' - 1) (w j) + (noiseOf ρ (zc.2 j) + noiseOf ρ (cw.2 j))) := by
-    intro zc
-    conv_lhs =>
-      simp only [← PMF.bind_pure_comp]
-      rw [PMF.bind_comm, ← uniform_map_equiv (eShift zc.1 (ρ := ρ) (ℓ := ℓ)), PMF.bind_map]
-    simp only [Function.comp_def, vecRep_eShift hm]
-    rfl
-  rw [h3, cdB]
-  conv_lhs => arg 2; rw [← PMF.bind_const (uniform (OC q0 ρ ℓ)) ((uniform (OC q0 ρ ℓ)).bind _)]
-  refine tv_bind_right _ _ _ fun zc _ => ?_
-  rw [hin]
-  refine tv_bind_right _ _ _ fun cw _ => ?_
-  refine tv_cons_shift _ _ _ (fun j => ?_) (ρ' - 1) (vecRep q0 p)
-  have h1 := abs_noiseOf_le ρ (zc.2 j)
-  have h2 := abs_noiseOf_le ρ (cw.2 j)
-  have h4 : ((2 * (2 ^ ρ - 1) : ℕ) : ℤ) = 2 * ((2 ^ ρ - 1 : ℕ) : ℤ) := by push_cast; ring
-  rw [h4]
-  exact (abs_add_le _ _).trans (by linarith)
+  have h := tv_smudgeC hm ρ ρ' id 0 0 (fun j => by simp)
+  simp only [add_zero, id] at h
+  rw [cd3_eq ρ ρ', cdB]
+  exact h
 
 /-- The common shape is `1`-Lipschitz in `(Xd, cd)`. -/
 theorem tv_gameH [NeZero q0] (ρ ρ' α' : ℕ) (Xd Xd' : PMF (Fin τ → Fin (ℓ + 1) → ℤ))
