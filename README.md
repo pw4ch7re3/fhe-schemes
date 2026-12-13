@@ -103,6 +103,11 @@ graph TD
   DGHVCorr --> CNTKey["Schemes/DGHV/Variants/CompressedKey<br/>CNT12 §3.1"]
   DGHVCorr --> QKey["Schemes/DGHV/Variants/QuadraticKey<br/>CMNT11 §3, Lemma 3.1, Remark 3.3"]
   AC["Common/ArithCircuit<br/>circuits reduced after every gate"] --> QKey
+  QKey --> QSq["Schemes/DGHV/Variants/QuadraticKeySquash<br/>CMNT11 §5.1, Lemma 5.1"]
+  Squash --> QSq
+  HW --> GSA["Common/GradeSchoolAddition<br/>CMNT11 Lemma 5.2, column addition, degree 2^n"]
+  QSq --> QBoot["Schemes/DGHV/Variants/QuadraticKeyBootstrap<br/>CMNT11 Thm 5.1: decryption polynomial, degree 2^{n+1}"]
+  GSA --> QBoot
   FC --> PH["Common/Probability/PairwiseHash<br/>CMNT11 Def 4.1, Lemma 4.1"]
   PH --> TU["Common/Probability/TwoUniversal<br/>DGHV10 Lemma 2.1, Lemma 4.4 via LHL"]
   BZ["Common/BilinearZeros<br/>zeros of a bilinear form mod q"] --> QH["Common/Probability/QuadraticHash<br/>CMNT11 Lemma 4.2"]
