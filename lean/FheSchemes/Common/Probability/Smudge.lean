@@ -218,4 +218,45 @@ lemma tsum_mul_le_add_tv (P Q : PMF α) (φ : α → ENNReal) (hφ : ∀ x, φ x
     _ ≤ Q x * φ x + (P x - Q x) * 1 := by gcongr; exact hφ x
     _ = _ := by rw [mul_one]
 
+/-- The mass of an independent vector is the product of the masses. -/
+theorem piDist_apply : ∀ {n : ℕ} (P : Fin n → PMF α) (x : Fin n → α),
+    piDist P x = ∏ i, P i (x i)
+  | 0, P, x => by
+    simp only [piDist, PMF.pure_apply, univ_eq_empty, prod_empty]
+    rw [if_pos (funext fun i => i.elim0)]
+  | n + 1, P, x => by
+    classical
+    simp only [piDist, PMF.bind_apply, PMF.pure_apply, Fin.prod_univ_succ]
+    rw [tsum_eq_single (x 0)]
+    · congr 1
+      rw [tsum_eq_single (Fin.tail x)]
+      · rw [if_pos (Fin.cons_self_tail x).symm, mul_one, piDist_apply]; rfl
+      · intro xs hxs
+        rw [if_neg, mul_zero]
+        intro h; apply hxs; rw [h]; rfl
+    · intro a ha
+      rw [ENNReal.tsum_eq_zero.2, mul_zero]
+      intro xs
+      rw [if_neg, mul_zero]
+      intro h; apply ha; rw [h]; rfl
+
+/-- Independent blocks: `⊗(P ++ Q) = ⊗P ⊗ ⊗Q`. -/
+theorem piDist_append {m n : ℕ} (P : Fin m → PMF α) (Q : Fin n → PMF α) :
+    piDist (Fin.append P Q) = (piDist P).bind fun x => (piDist Q).map (Fin.append x) := by
+  classical
+  ext v
+  rw [piDist_apply, PMF.bind_apply, tsum_eq_single (fun i => v (Fin.castAdd n i)),
+    PMF.map_apply, tsum_eq_single (fun j => v (Fin.natAdd m j)), if_pos, piDist_apply,
+    piDist_apply, Fin.prod_univ_add]
+  · simp [Fin.append_left, Fin.append_right]
+  · funext k
+    refine Fin.addCases (fun i => ?_) (fun j => ?_) k <;> simp
+  · intro y hy
+    rw [if_neg]
+    intro h; apply hy; funext j; rw [h]; simp
+  · intro x hx
+    rw [PMF.map_apply, ENNReal.tsum_eq_zero.2, mul_zero]
+    intro y; rw [if_neg]
+    intro h; apply hx; funext i; rw [h]; simp
+
 end FheSchemes
