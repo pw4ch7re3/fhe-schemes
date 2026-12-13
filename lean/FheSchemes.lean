@@ -54,6 +54,7 @@ import FheSchemes.Common.BilinearZeros
 import FheSchemes.Common.Probability.PairwiseHash
 import FheSchemes.Common.Probability.QuadraticHash
 import FheSchemes.Common.Probability.QuadraticHashCRT
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyLemmaD1
 import FheSchemes.Schemes.DGHV.Variants.CompressedKeySecurity
 import FheSchemes.Common.Probability.StatDist
 import FheSchemes.Common.Probability.Amplify
