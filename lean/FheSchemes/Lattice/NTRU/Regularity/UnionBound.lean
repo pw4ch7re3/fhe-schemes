@@ -42,7 +42,8 @@ lemma card_K_sub_one (j : Fin F.k) : Fintype.card (Kfield F j) - 1 = F.D := by
 open Classical in
 /-- **Lemma** (one coordinate of the union bound). -/
 theorem card_units_filter_le (S : Finset (Fin F.k)) (t s : Rq q n) :
-    ((Finset.univ : Finset (Rq q n)ˣ).filter fun x : (Rq q n)ˣ => t - (x : Rq q n) * s ∈ idealS F S).card ≤
+    ((Finset.univ : Finset (Rq q n)ˣ).filter
+        fun x : (Rq q n)ˣ => t - (x : Rq q n) * s ∈ idealS F S).card ≤
       if ∀ j ∈ S, (crt F s j = 0 ↔ crt F t j = 0) then
         F.D ^ (Finset.univ.filter fun j => ¬ (j ∈ S ∧ crt F s j ≠ 0)).card
       else 0 := by
@@ -68,12 +69,12 @@ theorem card_units_filter_le (S : Finset (Fin F.k)) (t s : Rq q n) :
   · rw [← Finset.prod_const, Finset.prod_filter]
     refine Finset.prod_le_prod fun j _ => ?_
     by_cases hj : j ∈ S ∧ crt F s j ≠ 0
-    · rw [if_neg (not_not.mpr hj), Finset.card_le_one]
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false (not_not.mpr hj)), Finset.card_le_one]
       intro v hv w hw
       simp only [C, Finset.mem_filter] at hv hw
       have := (hv.2.2 hj.1).symm.trans (hw.2.2 hj.1)
       exact mul_right_cancel₀ hj.2 this
-    · rw [if_pos hj, ← card_K_sub_one F j, ← Finset.card_univ,
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true hj), ← card_K_sub_one F j, ← Finset.card_univ,
         ← Finset.card_erase_of_mem (Finset.mem_univ (0 : Kfield F j))]
       exact Finset.card_le_card fun v hv => by
         simp only [C, Finset.mem_filter] at hv
@@ -124,10 +125,10 @@ theorem card_reps_le (S S' : Finset (Fin F.k)) (hS' : S' ⊆ S) :
     intro j
     simp only [C]
     by_cases hj : j ∈ S ∧ j ∉ S'
-    · rw [if_pos hj, Finset.mem_erase]
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true hj), Finset.mem_erase]
       refine ⟨fun h0 => hj.2 ?_, Finset.mem_univ _⟩
       rw [← hS'eq, Finset.mem_filter]; exact ⟨hj.1, h0⟩
-    · rw [if_neg hj, Finset.mem_singleton]
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false hj), Finset.mem_singleton]
       by_cases hjS : j ∈ S
       · have : j ∈ S' := by tauto
         rw [← hS'eq, Finset.mem_filter] at this; exact this.2
@@ -187,7 +188,7 @@ theorem card_bad_le (m : ℕ) (S : Finset (Fin F.k)) (B : ℝ) :
     · simp only [SV, Finset.mem_filter, Fintype.mem_piFinset, Finset.mem_univ, true_and]
       exact ⟨hushort, hu0⟩
     · simp only [reps, Finset.mem_filter, Finset.mem_univ, true_and]
-      intro j hj; rw [hs', if_neg hj]
+      intro j hj; rw [hs', ite_eq_right_of_eq_false _ _ (eq_false hj)]
     · simp only [A, Fintype.mem_piFinset, Finset.mem_filter, Finset.mem_univ, true_and]
       intro i
       have := hs i
@@ -195,7 +196,7 @@ theorem card_bad_le (m : ℕ) (S : Finset (Fin F.k)) (B : ℝ) :
       intro j hj
       have h := this j hj
       simp only [map_sub, map_mul, Pi.sub_apply, Pi.mul_apply] at h ⊢
-      rw [hs', if_pos hj]; exact h
+      rw [hs', ite_eq_left_of_eq_true _ _ (eq_true hj)]; exact h
   -- Step 2: `#A u s ≤ ∏_i w(u_i, s)`.
   have hA : ∀ u s, (A u s).card ≤ ∏ i, w (u i) s := by
     intro u s
@@ -217,11 +218,13 @@ theorem card_bad_le (m : ℕ) (S : Finset (Fin F.k)) (B : ℝ) :
           refine Finset.sum_congr rfl fun u _ => ?_
           split_ifs with hall
           · simp only [w, hE]
-            rw [Finset.prod_congr rfl fun i _ => if_pos (hall i), Finset.prod_const,
+            rw [Finset.prod_congr rfl fun i _ => ite_eq_left_of_eq_true _ _ (eq_true (hall i)),
+              Finset.prod_const,
               Finset.card_univ, Fintype.card_fin, ← pow_mul, mul_comm]
           · push Not at hall
             obtain ⟨i, hi⟩ := hall
-            exact Finset.prod_eq_zero (Finset.mem_univ i) (if_neg (by push Not; exact hi))
+            exact Finset.prod_eq_zero (Finset.mem_univ i)
+              (ite_eq_right_of_eq_false _ _ (eq_false (by push Not; exact hi)))
       _ = (SV.filter _).card * F.D ^ (m * (F.k - S.card + S'.card)) := by
           rw [Finset.sum_const, smul_eq_mul]
       _ ≤ (shortVecs F m S' B).card * F.D ^ (m * (F.k - S.card + S'.card)) := by

@@ -125,6 +125,17 @@ import FheSchemes.Common.Gaussian.Smoothing
 import FheSchemes.Common.Gaussian.DiscreteGaussian
 import FheSchemes.Common.Gaussian.SmoothingBound
 import FheSchemes.Common.Gaussian.Tail
+import FheSchemes.Common.Gaussian.PerpPerp
+import FheSchemes.Common.Matrix.HadamardIneq
+import FheSchemes.Common.NegacyclicIdealLattice
+import FheSchemes.Common.PackingCount
+import FheSchemes.Lattice.NTRU.Regularity.ModuleLattice
+import FheSchemes.Lattice.NTRU.Regularity.IdealMinimum
+import FheSchemes.Lattice.NTRU.Regularity.CRT
+import FheSchemes.Lattice.NTRU.Regularity.ShortCount
+import FheSchemes.Lattice.NTRU.Regularity.UnionBound
+import FheSchemes.Lattice.NTRU.Regularity.Lemma32
+import FheSchemes.Lattice.NTRU.Regularity.Lemma33
 import FheSchemes.Common.Probability.StatDistFinite
 import FheSchemes.Schemes.NTRU.AmortNTRU.Ops
 import FheSchemes.Schemes.NTRU.AmortNTRU.MPMul

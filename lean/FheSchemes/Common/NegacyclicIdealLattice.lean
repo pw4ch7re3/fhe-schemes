@@ -49,7 +49,8 @@ theorem negConv_eq_zero (hirr : Irreducible (negacyclicPoly ℚ N)) {t c : Fin N
     (ht : t ≠ 0) (h : negConv c t = 0) : c = 0 := by
   have := Fact.mk hirr
   set f := Int.castRingHom ℚ
-  have hq : NegacyclicRing.ofCoeffs (N := N) (fun k => f (c k)) * NegacyclicRing.ofCoeffs (fun k => f (t k)) = 0 := by
+  have hq : NegacyclicRing.ofCoeffs (N := N) (fun k => f (c k)) *
+      NegacyclicRing.ofCoeffs (fun k => f (t k)) = 0 := by
     rw [NegacyclicRing.ofCoeffs_mul, negConv_map, h]
     apply NegacyclicRing.coeff_injective
     simp; rfl

@@ -321,6 +321,17 @@ flowchart TD
   SDF --> DGq
   DGq --> SmB["Common/Gaussian/SmoothingBound<br/>[SS11] Lemma 2.1 (both bounds), Banaszczyk tails"]
   SmB --> GTail["Common/Gaussian/Tail<br/>[SS11] Lemma 2.3 corrected + counterexample"]
+  Qary --> PP["Common/Gaussian/PerpPerp<br/>(H^⊥)^⊥ = H over 𝔽_q"]
+  Had["Common/Matrix/HadamardIneq<br/>|det A| ≤ ∏ ‖A_i‖"] --> IdL["Common/NegacyclicIdealLattice<br/>[ℤ^n : J] ≤ ‖t‖^n for ideals J ∋ t"]
+  PP --> ML["Lattice/NTRU/Regularity/ModuleLattice<br/>a^⊥(I_S), L(a, I_S); [SS11] Lemma 3.1"]
+  ML --> IM["Lattice/NTRU/Regularity/IdealMinimum<br/>L_S, index q^{|S|d}, λ₁^∞ ≥ q^{|S|/k}/√n"]
+  IdL --> IM
+  IM --> CRTr["Lattice/NTRU/Regularity/CRT<br/>R_q ≅ ∏ 𝔽_q[x]/Φ_j"]
+  Pack["Common/PackingCount<br/>separated points in a cube"] --> SC["Lattice/NTRU/Regularity/ShortCount<br/>N(B,k): both bounds"]
+  CRTr --> SC
+  SC --> UB["Lattice/NTRU/Regularity/UnionBound<br/>union bound of Lemma 3.2"]
+  UB --> L32["Lattice/NTRU/Regularity/Lemma32<br/>[SS11] Lemma 3.2"]
+  L32 --> L33["Lattice/NTRU/Regularity/Lemma33<br/>[SS11] Lemma 3.3 (constant 2^{4mn})"]
   NMap --> AutNeg["Common/NegacyclicAutNeg<br/>σ: X ↦ X⁻¹, coefficient formula"]
   AutNeg --> AOps["NTRU/AmortNTRU/Ops<br/>[LW26] select, aut. key switching (App D)"]
   NUR --> AOps

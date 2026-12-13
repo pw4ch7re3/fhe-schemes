@@ -124,7 +124,8 @@ omit [NeZero n] in
 lemma sum_powerset_le {S : Finset (Fin F.k)} {f : Finset (Fin F.k) → ℝ} {c : ℝ}
     (h : ∀ S' ∈ S.powerset, f S' ≤ c) : ∑ S' ∈ S.powerset, f S' ≤ 2 ^ S.card * c := by
   calc ∑ S' ∈ S.powerset, f S' ≤ ∑ _S' ∈ S.powerset, c := Finset.sum_le_sum h
-    _ = 2 ^ S.card * c := by rw [Finset.sum_const, Finset.card_powerset, nsmul_eq_mul]; push_cast; ring
+    _ = 2 ^ S.card * c := by
+      rw [Finset.sum_const, Finset.card_powerset, nsmul_eq_mul]; push_cast; ring
 
 /-- **Lemma 3.2, first bound** ([SS11]). With `β = (1 − 1/m)|S|/k_q − ε` and
 `B = q^β/√n`, `Pr_a[λ_1^∞(L(a, I_S)) < B] ≤ 2^{4mn} q^{−εmn}`. -/
@@ -180,7 +181,8 @@ theorem lemma3_2_first (hirr : Irreducible (negacyclicPoly ℚ n)) {m : ℕ} (hm
       have h2q : (2 / (q : ℝ) ^ F.d) ^ ((m - 1) * a) =
           2 ^ ((m - 1) * a) * (q : ℝ) ^ (-((F.d : ℝ) * ((m - 1) * a : ℕ))) := by
         rw [div_pow, ← pow_mul, div_eq_mul_inv,
-          show ((F.d : ℝ) * ((m - 1) * a : ℕ)) = (((F.d * ((m - 1) * a)) : ℕ) : ℝ) by push_cast; ring,
+          show ((F.d : ℝ) * ((m - 1) * a : ℕ)) = (((F.d * ((m - 1) * a)) : ℕ) : ℝ) by
+            push_cast; ring,
           Real.rpow_neg hq0.le, Real.rpow_natCast]
       -- exponent inequality
       have hexp : -((F.d : ℝ) * ((m - 1) * a : ℕ)) + γ * (n * m) ≤ -(ε * m * n) := by
@@ -277,7 +279,8 @@ theorem lemma3_2_second {m : ℕ} (hm : 1 ≤ m) (ε : ℝ) :
     have hrhs : 0 ≤ 2 ^ ((m - 1) * F.k) * 3 ^ (n * m) * (q : ℝ) ^ (-(ε * m * n)) := by positivity
     by_cases hfull : S' = Finset.univ
     · subst hfull
-      rw [shortVecs_eq_empty F fun t ht => eq_zero_of_mem_idealS_univ F ((mem_shortIdeal F).mp ht).1]
+      rw [shortVecs_eq_empty F fun t ht =>
+        eq_zero_of_mem_idealS_univ F ((mem_shortIdeal F).mp ht).1]
       simpa using hrhs
     by_cases hB1 : B ≤ 1
     · rw [shortVecs_eq_empty F fun t ht =>
@@ -302,7 +305,8 @@ theorem lemma3_2_second {m : ℕ} (hm : 1 ≤ m) (ε : ℝ) :
     have h2q : (2 / (q : ℝ) ^ F.d) ^ ((m - 1) * a) =
         2 ^ ((m - 1) * a) * (q : ℝ) ^ (-((F.d : ℝ) * ((m - 1) * a : ℕ))) := by
       rw [div_pow, ← pow_mul, div_eq_mul_inv,
-        show ((F.d : ℝ) * ((m - 1) * a : ℕ)) = (((F.d * ((m - 1) * a)) : ℕ) : ℝ) by push_cast; ring,
+        show ((F.d : ℝ) * ((m - 1) * a : ℕ)) = (((F.d * ((m - 1) * a)) : ℕ) : ℝ) by
+            push_cast; ring,
         Real.rpow_neg hq0.le, Real.rpow_natCast]
     have hBe : B ^ (e * m) = (q : ℝ) ^ ((1 - 1 / (m : ℝ) - F.k * ε) * ((e * m : ℕ) : ℝ)) := by
       rw [← Real.rpow_natCast B, ← Real.rpow_mul hq0.le]
