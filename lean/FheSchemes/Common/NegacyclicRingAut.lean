@@ -8,7 +8,7 @@ import FheSchemes.Common.NegacyclicAut
 /-!
 # The automorphisms `X ↦ X^t` of `R[X]/(X^N+1)` and their action on the canonical embedding
 
-[CHKKS18, §4.1] and [CKKS17, §4.2]: for `t` odd, `κ_t : m(X) ↦ m(X^t)` is a ring automorphism of
+[CHKKS18, §4.1] and [CKKS17, §3.4, "Permutations over the Plaintext Slots"]: for `t` odd, `κ_t : m(X) ↦ m(X^t)` is a ring automorphism of
 `R[X]/(X^N+1)` (since `(X^t)^N = (X^N)^t = (−1)^t = −1`), and on the canonical embedding it
 permutes the roots: `κ_t(m)(ζ_j) = m(ζ_j^t)`, with `ζ_j^t = ζ_{j'}` for
 `2j' + 1 ≡ t(2j + 1) (mod 2N)`. With `t = 5^k` this is the slot rotation used by the
@@ -109,6 +109,18 @@ theorem root_pow {t : ℕ} (ht : Odd t) (j : Fin N) : root N j ^ t = root N (roo
     linear_combination (-1 : ℂ) * hr2
   rw [this]
   exact (exp_periodic.nat_mul m) _
+
+/-- `rootIdx t j` depends only on `(2j + 1)·t mod 2N`. -/
+lemma rootIdx_eq_of_mod {t t' : ℕ} {j j' : Fin N}
+    (h : (2 * (j : ℕ) + 1) * t % (2 * N) = (2 * (j' : ℕ) + 1) * t' % (2 * N)) :
+    rootIdx t j = rootIdx t' j' := by
+  ext; simp only [rootIdx, h]
+
+/-- **Theorem.** `κ_t ∘ κ_s` acts on root indices as `κ_{s·t}`. -/
+theorem rootIdx_rootIdx {s t : ℕ} (hs : Odd s) (j : Fin N) :
+    rootIdx t (rootIdx s j) = rootIdx (s * t) j := by
+  refine rootIdx_eq_of_mod ?_
+  rw [two_mul_rootIdx_add_one hs, Nat.mod_mul_mod, mul_assoc]
 
 /-- **Theorem** ([CHKKS18, §4.1]). `σ_j(κ_t(m)) = σ_{rootIdx t j}(m)` on `ℝ[X]/(X^N+1)`. -/
 theorem embedR_autR {t : ℕ} (ht : Odd t) (j : Fin N) (x : NegacyclicRing ℝ N) :
