@@ -54,6 +54,9 @@ import FheSchemes.Common.Probability.Amplify
 import FheSchemes.Common.BinaryGCD
 import FheSchemes.Common.Probability.OddCoprime
 import FheSchemes.Common.Probability.OracleComp
+import FheSchemes.Common.Probability.MaxDecomp
+import FheSchemes.Common.Probability.FiniteCoins
+import FheSchemes.Common.PowerSum
 import FheSchemes.Common.EvalBound
 import FheSchemes.Schemes.DGHV.Bootstrapping.DecCircuit
 import FheSchemes.Schemes.DGHV.Security.Lemma43
@@ -61,6 +64,7 @@ import FheSchemes.Schemes.DGHV.Security.LearnLSB
 import FheSchemes.Schemes.DGHV.Security.BinaryGCDOracle
 import FheSchemes.Schemes.DGHV.Security.Solver
 import FheSchemes.Schemes.DGHV.Security.KeyStructure
+import FheSchemes.Schemes.DGHV.Security.KeyGenProb
 import FheSchemes.Schemes.DGHV.Leveled.ModSwitch
 import FheSchemes.Schemes.DGHV.Leveled.Correctness
 import FheSchemes.Common.Crypto.Bootstrappable

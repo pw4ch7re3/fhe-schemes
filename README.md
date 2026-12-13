@@ -124,6 +124,10 @@ graph TD
   BGO --> Solv["Schemes/DGHV/Security/Solver<br/>DGHV10 §4.1 solver B for one public key"]
   LLSB --> Solv
   OC --> Solv
+  KeyS --> KGP["Schemes/DGHV/Security/KeyGenProb<br/>Pr[G] lower bound via largest sample"]
+  MD["Common/Probability/MaxDecomp<br/>sums split at the largest sample"] --> KGP
+  FC["Common/Probability/FiniteCoins<br/>iid of uniform coins, conditioning, tv = ½ℓ₁"] --> KGP
+  PS["Common/PowerSum<br/>power-sum bounds"] --> KGP
   DGHVAlg --> KeyS["Schemes/DGHV/Security/KeyStructure<br/>KeyGen distribution, Step 1, key shape"]
 ```
 
