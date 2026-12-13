@@ -27,6 +27,7 @@ The sign accumulator encrypts `Δ_P·a_sgn` for the message modulus `2N`, with
 * `phase_liftCt` : the phase of `c_pre` read modulo `2N` is `y₀ + kN` for some `k ∈ ℤ`, where
   `y₀ ∈ [0, N)` is the phase modulo `N`. The paper writes `k ∈ {0, 1}`, which holds for the
   value modulo `2N`.
+* `phase_fIn` : steps 1–6 alone; the phase of `c_in` does not depend on the accumulator.
 * `isNtru_fbootstrap` : [Klu22, Theorem 1] for `F-Bootstrap`, worst case. With `N = 2th`,
   a message `0 ≤ u_d < t` and noise bounds `E_in + E_msg < h`, the phase of `c_in` is
   `y = 2h·u_d + h + η` with `|η| ≤ E_in + E_msg` and `0 ≤ y < N`, and `c_out` encrypts
@@ -35,6 +36,7 @@ The sign accumulator encrypts `Δ_P·a_sgn` for the message modulus `2N`, with
 * `lutPoly`, `lutPoly_spec` : the rotation polynomial for an arbitrary `F : ℤ_t → ℤ_{t₂}`,
   `a_rot[0] = F(0)`, `a_rot[N − y] = −F(⌊t·y/N⌋)`; since `0 ≤ y < N` the negacyclic sign never
   appears ("the negacyclicity problem never occurs").
+* `lutPoly_window` : `(X^y·a_rot)[0] ≡ F(m)` whenever `|y − (2h·m + h)| < h`.
 * `dec_fbootstrap` : the constant coefficient of `c_out` decrypts to `F(m)` for every `F`.
 
 We assume `2t ∣ N` (in the paper `N` and `t` are powers of two), so that `⌊N/2t⌉ = h` and
@@ -156,6 +158,25 @@ theorem lutPoly_spec {t h t₂ : ℕ} (F : ZMod t → ZMod t₂) {y : ℕ} (hy :
     simp only [show N - y ≠ 0 by omega, ite_false, neg_neg, centered_cast]
     rw [show N - (N - y) = y by omega]
 
+/-- **Theorem** ([Klu22, §4], the window read by `a_rot`). If `0 ≤ m`, `0 ≤ y < N` and
+`|y − (2h·m + h)| < h`, then `(X^y·a_rot)[0] ≡ F(m) (mod t₂)`. -/
+theorem lutPoly_window {t h t₂ : ℕ} (F : ZMod t → ZMod t₂) {m y : ℤ} (hm : 0 ≤ m) (hy0 : 0 ≤ y)
+    (hyN : y < N) (hη : |y - (2 * h * m + h)| < h) :
+    ((coeff (mono N y.toNat * lutPoly N t h t₂ F) 0 : ℤ) : ZMod t₂) = F (m : ZMod t) := by
+  rw [lutPoly_spec F (by omega)]
+  have hη' := abs_lt.1 hη
+  have hm' : ((m.toNat : ℕ) : ℤ) = m := Int.toNat_of_nonneg hm
+  have hy' : ((y.toNat : ℕ) : ℤ) = y := Int.toNat_of_nonneg hy0
+  have lo : m.toNat * (2 * h) ≤ y.toNat := by
+    have : ((m.toNat * (2 * h) : ℕ) : ℤ) ≤ ((y.toNat : ℕ) : ℤ) := by
+      push_cast; rw [hm', hy']; linarith
+    exact_mod_cast this
+  have hi : y.toNat < (m.toNat + 1) * (2 * h) := by
+    have : ((y.toNat : ℕ) : ℤ) < (((m.toNat + 1) * (2 * h) : ℕ) : ℤ) := by
+      push_cast; rw [hm', hy']; linarith
+    exact_mod_cast this
+  rw [Nat.div_eq_of_lt_le lo hi, ← Int.cast_natCast, hm']
+
 /-! ### The algorithm -/
 
 /-- Steps 1–2: `c_pre = ModSwitch(KSwitch(Ksk, c, d), N) + [⌊N/2t⌋, 0]`. -/
@@ -184,33 +205,32 @@ noncomputable def fbootstrap (Lk Lb t : ℕ) {ℓk ℓb : ℕ}
 
 /-! ### Correctness -/
 
-/-- **Theorem** ([Klu22, Theorem 1], `F-Bootstrap`, worst case). -/
-theorem isNtru_fbootstrap [NeZero Q] [Fact (1 < Q)] [NeZero P] [Fact (1 < P)] {t h t₂ : ℕ}
-    [NeZero t] [NeZero t₂] (hNt : N = 2 * t * h) (hQP : Q ≤ P) (hNQ : 2 * N ≤ Q)
+/-- **Theorem** ([Klu22, Theorem 1 proof, "Functional Bootstrap" and "The small modulus LWE
+ciphertext"], steps 1–6 of `F-Bootstrap`, worst case). With `N = 2th`, `0 ≤ u_d < t` and
+`E_in + E_msg < h`, the phase of `c_in` modulo `2N` is `y = 2h·u_d + h + η` with
+`|η| ≤ E_in + E_msg` and `0 ≤ y < N`. The accumulator `c_acc` plays no role here. -/
+theorem phase_fIn [NeZero Q] [Fact (1 < Q)] [NeZero P] [Fact (1 < P)] {t h : ℕ}
+    [NeZero t] (hNt : N = 2 * t * h) (hQP : Q ≤ P) (hNQ : 2 * N ≤ Q)
     {Lk ℓk Lb ℓb : ℕ} (hLk : 0 < Lk) (hQk : Q ≤ Lk ^ ℓk) (hLb : 0 < Lb) (hPb : P ≤ Lb ^ ℓb)
-    {f u a : Rz N} {σ : Fin n → Bool} {c : Rq Q N} {acc csgn : Rq P N}
+    {f u : Rz N} {σ : Fin n → Bool} {c : Rq Q N} {csgn : Rq P N}
     {ksk : Fin N → Fin ℓk → LWE.Ciphertext n Q} {bk : Fin n → Fin ℓb → Rq P N}
-    {d : Fin N} {E EK EG Eacc Esgn A Bf Ein Esg Emsg Eout : ℤ}
+    {d : Fin N} {E EK EG Esgn Bf Ein Esg Emsg : ℤ}
     (hc : IsNtru f c (red Q (((scale Q t : ℤ) : Rz N) * u)) E)
     (hu0 : 0 ≤ coeff u d) (hut : coeff u d < t)
     (hk : IsKsk Lk (fun j => ((bit (σ j) : ℤ) : ZMod Q)) f ksk EK)
     (hbk : ∀ i, IsGadget Lb f (bk i) (red P f * red P (bit (σ i) : Rz N)) EG)
     (hsgn : IsNtru f csgn (red P (((scale P (2 * N) : ℤ) : Rz N) * signPoly N)) Esgn)
-    (hacc : IsNtru f acc (red P (((scale P t₂ : ℤ) : Rz N) * a)) Eacc)
-    (ha : ∀ i, |coeff a i| ≤ A) (hf : ∀ i, |coeff f i| ≤ Bf)
+    (hf : ∀ i, |coeff f i| ≤ Bf)
     (hEin : (Q : ℤ) * (1 + ∑ j, |bit (σ j)|) + 2 * (N : ℕ) * (E + N * ℓk * (Lk - 1) * EK)
       + 2 * Q * t ≤ 2 * Q * Ein)
     (hEsg : (P : ℤ) * (N * Bf) + 2 * Q * (Esgn + n * (ℓb * (N * (Lb - 1) * EG)))
       + 2 * P * ((3 * (N / 2) : ℕ) : ℤ) ≤ 2 * P * Esg)
     (hEmsg : (Q : ℤ) * (1 + ∑ j, |bit (σ j)|) + 2 * (2 * N : ℕ) * (Esg + N * ℓk * (Lk - 1) * EK)
       + 2 * Q * ((3 * (N / 2) : ℕ) : ℤ) ≤ 2 * Q * Emsg)
-    (hh : Ein + Emsg < h)
-    (hEout : (P : ℤ) * (N * Bf) + 2 * Q * (Eacc + n * (ℓb * (N * (Lb - 1) * EG))) + 2 * P * A
-      ≤ 2 * P * Eout) :
+    (hh : Ein + Emsg < h) :
     ∃ η : ℤ, |η| ≤ Ein + Emsg ∧ 0 ≤ 2 * h * coeff u d + h + η ∧ 2 * h * coeff u d + h + η < N ∧
-      IsNtru f (fbootstrap Lk Lb t ksk bk acc csgn c d)
-        (red Q (((scale Q t₂ : ℤ) : Rz N) * (mono N (2 * h * coeff u d + h + η).toNat * a)))
-        Eout := by
+      (LWE.phase (fun j => ((bit (σ j) : ℤ) : ZMod (2 * N))) (fIn Lk Lb t ksk bk csgn c d)).val
+        = (2 * h * coeff u d + h + η).toNat := by
   have hN0 : 0 < N := Nat.pos_of_neZero N
   have ht0 : 0 < t := Nat.pos_of_neZero t
   have hh0 : 0 < h := by
@@ -311,18 +331,49 @@ theorem isNtru_fbootstrap [NeZero Q] [Fact (1 < Q)] [NeZero P] [Fact (1 < P)] {t
   have hval : ((y₀ + η₂ : ℤ) : ZMod (2 * N)).val = (y₀ + η₂).toNat := by
     have := val_intCast_of_lt (M := 2 * N) hy₁0 (by push_cast; linarith)
     omega
-  have h7 := hacc.blindRotate hLb hPb hbk (fIn Lk Lb t ksk bk csgn c d)
-  rw [hin, hval, ← map_mul] at h7
-  have hW' : mono N (y₀ + η₂).toNat * (((scale P t₂ : ℤ) : Rz N) * a)
-      = ((scale P t₂ : ℤ) : Rz N) * (mono N (y₀ + η₂).toNat * a) := by ring
-  rw [hW'] at h7
-  have h8 := h7.modSwitch_lift (t := t₂) hQP hf (fun i => abs_coeff_mono_mul_le _ ha i) hEout
   have hyy : 2 * (h : ℤ) * coeff u d + h + (η₁ + η₂) = y₀ + η₂ := by rw [hy₀]; ring
   refine ⟨η₁ + η₂, ?_, ?_, ?_, ?_⟩
   · have := abs_add_le η₁ η₂; linarith
   · rw [hyy]; exact hy₁0
   · rw [hyy]; exact hy₁N
-  · rw [hyy]; exact h8
+  · rw [hyy, hin, hval]
+
+/-- **Theorem** ([Klu22, Theorem 1], `F-Bootstrap`, worst case). -/
+theorem isNtru_fbootstrap [NeZero Q] [Fact (1 < Q)] [NeZero P] [Fact (1 < P)] {t h t₂ : ℕ}
+    [NeZero t] [NeZero t₂] (hNt : N = 2 * t * h) (hQP : Q ≤ P) (hNQ : 2 * N ≤ Q)
+    {Lk ℓk Lb ℓb : ℕ} (hLk : 0 < Lk) (hQk : Q ≤ Lk ^ ℓk) (hLb : 0 < Lb) (hPb : P ≤ Lb ^ ℓb)
+    {f u a : Rz N} {σ : Fin n → Bool} {c : Rq Q N} {acc csgn : Rq P N}
+    {ksk : Fin N → Fin ℓk → LWE.Ciphertext n Q} {bk : Fin n → Fin ℓb → Rq P N}
+    {d : Fin N} {E EK EG Eacc Esgn A Bf Ein Esg Emsg Eout : ℤ}
+    (hc : IsNtru f c (red Q (((scale Q t : ℤ) : Rz N) * u)) E)
+    (hu0 : 0 ≤ coeff u d) (hut : coeff u d < t)
+    (hk : IsKsk Lk (fun j => ((bit (σ j) : ℤ) : ZMod Q)) f ksk EK)
+    (hbk : ∀ i, IsGadget Lb f (bk i) (red P f * red P (bit (σ i) : Rz N)) EG)
+    (hsgn : IsNtru f csgn (red P (((scale P (2 * N) : ℤ) : Rz N) * signPoly N)) Esgn)
+    (hacc : IsNtru f acc (red P (((scale P t₂ : ℤ) : Rz N) * a)) Eacc)
+    (ha : ∀ i, |coeff a i| ≤ A) (hf : ∀ i, |coeff f i| ≤ Bf)
+    (hEin : (Q : ℤ) * (1 + ∑ j, |bit (σ j)|) + 2 * (N : ℕ) * (E + N * ℓk * (Lk - 1) * EK)
+      + 2 * Q * t ≤ 2 * Q * Ein)
+    (hEsg : (P : ℤ) * (N * Bf) + 2 * Q * (Esgn + n * (ℓb * (N * (Lb - 1) * EG)))
+      + 2 * P * ((3 * (N / 2) : ℕ) : ℤ) ≤ 2 * P * Esg)
+    (hEmsg : (Q : ℤ) * (1 + ∑ j, |bit (σ j)|) + 2 * (2 * N : ℕ) * (Esg + N * ℓk * (Lk - 1) * EK)
+      + 2 * Q * ((3 * (N / 2) : ℕ) : ℤ) ≤ 2 * Q * Emsg)
+    (hh : Ein + Emsg < h)
+    (hEout : (P : ℤ) * (N * Bf) + 2 * Q * (Eacc + n * (ℓb * (N * (Lb - 1) * EG))) + 2 * P * A
+      ≤ 2 * P * Eout) :
+    ∃ η : ℤ, |η| ≤ Ein + Emsg ∧ 0 ≤ 2 * h * coeff u d + h + η ∧ 2 * h * coeff u d + h + η < N ∧
+      IsNtru f (fbootstrap Lk Lb t ksk bk acc csgn c d)
+        (red Q (((scale Q t₂ : ℤ) : Rz N) * (mono N (2 * h * coeff u d + h + η).toNat * a)))
+        Eout := by
+  obtain ⟨η, hηb, hy0, hyN, hval⟩ := phase_fIn hNt hQP hNQ hLk hQk hLb hPb hc hu0 hut hk hbk
+    hsgn hf hEin hEsg hEmsg hh
+  refine ⟨η, hηb, hy0, hyN, ?_⟩
+  have h7 := hacc.blindRotate hLb hPb hbk (fIn Lk Lb t ksk bk csgn c d)
+  rw [hval, ← map_mul] at h7
+  have hW' : mono N (2 * h * coeff u d + h + η).toNat * (((scale P t₂ : ℤ) : Rz N) * a)
+      = ((scale P t₂ : ℤ) : Rz N) * (mono N (2 * h * coeff u d + h + η).toNat * a) := by ring
+  rw [hW'] at h7
+  exact h7.modSwitch_lift (t := t₂) hQP hf (fun i => abs_coeff_mono_mul_le _ ha i) hEout
 
 /-- **Theorem** ([Klu22, Theorem 1], `F-Bootstrap` computes any `F`). With `a_rot = lutPoly`,
 the constant coefficient of `F-Bootstrap(c, …)` decrypts to `F(m)`, `m = u_d ∈ [0, t)`. -/
@@ -357,19 +408,9 @@ theorem dec_fbootstrap [NeZero Q] [Fact (1 < Q)] [NeZero P] [Fact (1 < P)] {t h 
     abs_coeff_mono_mul_le _ (abs_coeff_lutPoly_le F) 0
   have hrot : ((coeff (mono N y.toNat * lutPoly N t h t₂ F) 0 : ℤ) : ZMod t₂)
       = F ((coeff u d : ℤ) : ZMod t) := by
-    rw [lutPoly_spec F (by omega)]
-    have hη := (abs_lt.1 (lt_of_le_of_lt hηb hh))
-    have hu' : (((coeff u d).toNat : ℕ) : ℤ) = coeff u d := Int.toNat_of_nonneg hu0
-    have hy' : ((y.toNat : ℕ) : ℤ) = y := Int.toNat_of_nonneg hy0
-    have lo : (coeff u d).toNat * (2 * h) ≤ y.toNat := by
-      have : (((coeff u d).toNat * (2 * h) : ℕ) : ℤ) ≤ ((y.toNat : ℕ) : ℤ) := by
-        push_cast; rw [hu', hy', ← hy]; linarith
-      exact_mod_cast this
-    have hi : y.toNat < ((coeff u d).toNat + 1) * (2 * h) := by
-      have : ((y.toNat : ℕ) : ℤ) < ((((coeff u d).toNat + 1) * (2 * h) : ℕ) : ℤ) := by
-        push_cast; rw [hu', hy', ← hy]; linarith
-      exact_mod_cast this
-    rw [Nat.div_eq_of_lt_le lo hi, ← Int.cast_natCast, hu']
+    refine lutPoly_window F hu0 hy0 (by exact_mod_cast hyN) ?_
+    rw [← hy, show 2 * (h : ℤ) * coeff u d + h + η - (2 * h * coeff u d + h) = η by ring]
+    exact lt_of_le_of_lt hηb hh
   unfold dec YASHE.dec
   rw [he, map_add, Pi.add_apply, coeff_red, coeff_red, LTV.coeff_intCast_mul, ← Int.cast_add]
   apply decodeMSB_correct _ (coeff (mono N y.toNat * lutPoly N t h t₂ F) 0) hrot

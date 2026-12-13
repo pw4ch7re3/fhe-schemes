@@ -264,6 +264,7 @@ flowchart TD
   NUR --> NUS["NTRU/NTRUnu/Bootstrap<br/>Fig 2, Theorem 1"]
   NUS --> NUT["NTRU/NTRUnu/TestPoly<br/>§4 rotation polynomial"]
   NUT --> NUF["NTRU/NTRUnu/FBootstrap<br/>Fig 2 F-Bootstrap, any F"]
+  NUF --> NUC["NTRU/NTRUnu/Compute<br/>§4.2 multiplication, amortization"]
   NUD --> NUSec["NTRU/NTRUnu/Security<br/>Theorem 2 (DSPR, RLWE, circular)"]
   Hyb --> NUSec
   LTVS --> FS
