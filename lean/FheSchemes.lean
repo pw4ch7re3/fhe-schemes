@@ -112,3 +112,7 @@ import FheSchemes.Common.LangWeil.LinearChange
 import FheSchemes.Common.LangWeil.Biv
 import FheSchemes.Common.LangWeil.TopForm
 import FheSchemes.Common.LangWeil.PlaneBezout
+import FheSchemes.Common.LangWeil.MonicCoords
+import FheSchemes.Common.LangWeil.FinSucc
+import FheSchemes.Common.LangWeil.Slice
+import FheSchemes.Common.LangWeil.PairBezout
