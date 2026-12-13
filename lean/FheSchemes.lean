@@ -138,3 +138,4 @@ import FheSchemes.Schemes.BatchDGHV.Security.L12Solver
 import FheSchemes.Schemes.BatchDGHV.Security.Lemma12
 import FheSchemes.Schemes.BatchDGHV.Security.Lemma3
 import FheSchemes.Schemes.BatchDGHV.Security.Theorem1
+import FheSchemes.Schemes.BatchDGHV.Variants.CompressedKey
