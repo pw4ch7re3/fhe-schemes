@@ -298,6 +298,7 @@ flowchart TD
   NUP --> ABS
   NUT --> ABS
   ABS --> ACE["NTRU/AmortNTRU/Counterexamples<br/>[LW26] Alg 1–2 as written fail"]
+  ABS --> ANand["NTRU/AmortNTRU/Nand<br/>[LW26] §3.1 Enc, Nand, Lemma 2 (corrected); refreshed NAND"]
   NUD --> NUSec["NTRU/NTRUnu/Security<br/>Theorem 2 (DSPR, RLWE, circular)"]
   Hyb --> NUSec
   LTVS --> FS

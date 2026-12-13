@@ -123,6 +123,7 @@ import FheSchemes.Schemes.NTRU.AmortNTRU.MPMul
 import FheSchemes.Schemes.NTRU.AmortNTRU.Sparse
 import FheSchemes.Schemes.NTRU.AmortNTRU.Bootstrap
 import FheSchemes.Schemes.NTRU.AmortNTRU.Counterexamples
+import FheSchemes.Schemes.NTRU.AmortNTRU.Nand
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness
 import FheSchemes.Lattice.ModSwitch.Ring
