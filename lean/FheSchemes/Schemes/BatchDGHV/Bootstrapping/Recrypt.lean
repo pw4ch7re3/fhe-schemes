@@ -103,25 +103,21 @@ def keyBit (S : Fin ℓ → Finset (Fin Θ)) (j : Fin ℓ) (i : Fin Θ) : ZMod 2
 lemma abs_digit_le (v j : ℕ) : |((Decomp.digitNat 2 v j : ℕ) : ℤ)| ≤ 1 := by
   rcases digitNat_two v j with h | h <;> simp [h]
 
-/-- **Recrypt and ℓ-Permute are correct** ([CLT13, §4.2–4.3]). Let
-`σ_i = Encrypt(pk, (s_{π(0),i}, …, s_{π(ℓ−1),i}))` with coins in range, and let the
-renamed `decPoly` be permitted (e.g. under `decL·(ℓ·2^{α'+ρ'+2})^{d_D} ⩽ 2^{η−3−n}`, see
-`permitted_of_evalBound`). Then slot `j` of `Recrypt(c)` decrypts to the squashed decryption of
-slot `π(j)` of `c`; when `c` has the noise of a permitted evaluation (`squash_slot`), this is
-slot `π(j)` of `Decrypt(sk, c)`. -/
-theorem recrypt_correct {ρ ρ' α α' η n K κ : ℕ} {p : Fin ℓ → ℕ} {pk : PublicKey ℓ τ}
+/-- **Recrypt and ℓ-Permute are correct for any encrypted key bits `σ_i`** whose noise modulo
+`p_j` is below `ℓ·2^{α'+ρ'+2}` (as for fresh encryptions, `recrypt_correct`, or for the
+compressed `σ_i` of [CLT13, App. D.1]). -/
+theorem recrypt_correct_gen {ρ ρ' α' η n K κ : ℕ} {p : Fin ℓ → ℕ} {pk : PublicKey ℓ τ}
     (hk : KeyInv ρ ρ' p pk) (hp : ∀ j, 2 ^ (η - 1) ≤ p j) (hn : 1 ≤ n) (hη : n + 4 ≤ η)
-    (hℓ : 1 ≤ ℓ) (hpar : noiseB ℓ τ ρ ρ' α α' < (ℓ : ℤ) * 2 ^ (α' + ρ' + 2))
+    (hℓ : 1 ≤ ℓ)
     (hD : Permitted ℓ α' ρ' η n (rename (Fintype.equivFin (DecVar Θ n)) (decPoly n K)))
     {S : Fin ℓ → Finset (Fin Θ)} (hS : ∀ j, #(S j) < 2 ^ K) (π : Fin ℓ → Fin ℓ)
-    {bσ : Fin Θ → Fin τ → ℤ} {b'σ : Fin Θ → Fin ℓ → ℤ} (hb : ∀ i k, |bσ i k| < 2 ^ α)
-    (hb' : ∀ i k, |b'σ i k| < 2 ^ α') (u : Fin Θ → ℤ) (c : ℤ) (j : Fin ℓ) :
-    let σ : Fin Θ → ℤ := fun i => enc pk (fun j' => keyBit S (π j') i) (bσ i) (b'σ i)
+    (σ : Fin Θ → ℤ) (u : Fin Θ → ℤ) (c : ℤ) (j : Fin ℓ)
+    (hσ : ∀ i, ∃ N : ℤ, σ i ≡ N [ZMOD p j] ∧ (N : ZMod 2) = keyBit S (π j) i ∧
+      |N| < (ℓ : ℤ) * 2 ^ (α' + ρ' + 2)) :
     dec p (recrypt pk n K κ u σ c) j = squashDec (S (π j)) (expand n κ u c) c := by
-  intro σ
   classical
   set e := Fintype.equivFin (DecVar Θ n)
-  choose N hN hNm hNb using fun i => enc_noise hk (fun j' => keyBit S (π j') i) (hb i) (hb' i) j
+  choose N hN hNm hNb using hσ
   set x := recInput n σ (expandBits n κ u c) c
   set Nx : DecVar Θ n → ℤ := fun v => match v with
     | .inl i => N i
@@ -145,7 +141,7 @@ theorem recrypt_correct {ρ ρ' α α' η n K κ : ℕ} {p : Fin ℓ → ℕ} {p
       nlinarith
     simp only [Function.comp]
     rcases e.symm k with i | (ij | _)
-    · exact (hNb i).trans_lt hpar
+    · exact hNb i
     · exact (abs_digit_le _ _).trans_lt hpos
     · have : |c % 2| ≤ 1 := by
         rw [abs_le]; constructor <;> omega
@@ -167,6 +163,26 @@ theorem recrypt_correct {ρ ρ' α α' η n K κ : ℕ} {p : Fin ℓ → ℕ} {p
         (MvPolynomial.eval (decInput n (S (π j)) (expandBits n κ u c) c) (decPoly n K))
     from rfl, eval₂_comp]
   rfl
+
+/-- **Recrypt and ℓ-Permute are correct** ([CLT13, §4.2–4.3]). Let
+`σ_i = Encrypt(pk, (s_{π(0),i}, …, s_{π(ℓ−1),i}))` with coins in range, and let the
+renamed `decPoly` be permitted (e.g. under `decL·(ℓ·2^{α'+ρ'+2})^{d_D} ⩽ 2^{η−3−n}`, see
+`permitted_of_evalBound`). Then slot `j` of `Recrypt(c)` decrypts to the squashed decryption of
+slot `π(j)` of `c`; when `c` has the noise of a permitted evaluation (`squash_slot`), this is
+slot `π(j)` of `Decrypt(sk, c)`. -/
+theorem recrypt_correct {ρ ρ' α α' η n K κ : ℕ} {p : Fin ℓ → ℕ} {pk : PublicKey ℓ τ}
+    (hk : KeyInv ρ ρ' p pk) (hp : ∀ j, 2 ^ (η - 1) ≤ p j) (hn : 1 ≤ n) (hη : n + 4 ≤ η)
+    (hℓ : 1 ≤ ℓ) (hpar : noiseB ℓ τ ρ ρ' α α' < (ℓ : ℤ) * 2 ^ (α' + ρ' + 2))
+    (hD : Permitted ℓ α' ρ' η n (rename (Fintype.equivFin (DecVar Θ n)) (decPoly n K)))
+    {S : Fin ℓ → Finset (Fin Θ)} (hS : ∀ j, #(S j) < 2 ^ K) (π : Fin ℓ → Fin ℓ)
+    {bσ : Fin Θ → Fin τ → ℤ} {b'σ : Fin Θ → Fin ℓ → ℤ} (hb : ∀ i k, |bσ i k| < 2 ^ α)
+    (hb' : ∀ i k, |b'σ i k| < 2 ^ α') (u : Fin Θ → ℤ) (c : ℤ) (j : Fin ℓ) :
+    let σ : Fin Θ → ℤ := fun i => enc pk (fun j' => keyBit S (π j') i) (bσ i) (b'σ i)
+    dec p (recrypt pk n K κ u σ c) j = squashDec (S (π j)) (expand n κ u c) c := by
+  intro σ
+  refine recrypt_correct_gen hk hp hn hη hℓ hD hS π σ u c j fun i => ?_
+  obtain ⟨N, h1, h2, h3⟩ := enc_noise hk (fun j' => keyBit S (π j') i) (hb i) (hb' i) j
+  exact ⟨N, h1, h2, h3.trans_lt hpar⟩
 
 /-- **Recrypt/Permute on an evaluated ciphertext**: combining `recrypt_correct` with
 `squash_slot`, slot `j` of `Recrypt(c)` is slot `π(j)` of `Decrypt(sk, c)` when, for slot
