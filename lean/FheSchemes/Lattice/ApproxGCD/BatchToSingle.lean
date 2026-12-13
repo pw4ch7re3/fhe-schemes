@@ -200,4 +200,198 @@ theorem vHybM_split {n : ℕ} (i0 : Fin (n + 1)) (b : Bool) :
     refine congrArg (fun f => PMF.map f _) (funext fun u => ?_)
     exact (hpt _ a _ u (Or.inr ⟨rfl, rfl⟩)).symm
 
+/-! ### The reduction `A_1` -/
+
+section Reduction
+variable {n N : ℕ} {σ : Type*}
+
+/-- `CRT_{M}(y, w_0 + 2r_0, …, w_{n−1} + 2r_{n−1})`: an answer `y` of the `1`-oracle completed with
+the coordinates `w` and fresh noises `r` ([CLT13, App. C]). -/
+noncomputable def liftAns (ρ : ℕ) (M : Fin (n + 1) → ℕ) (y : ℤ) (w : Fin n → ℤ)
+    (r : Fin n → Fin (rCount ρ)) : ℤ :=
+  crt M (Fin.cons y fun j => w j + 2 * noiseOf ρ (r j))
+
+/-- **The reduction `A_1`** of [CLT13, App. C, Lemma 11]: from an `ℓ`-adversary `B`
+(`ℓ = n + 1`), an adversary against the `1`-decisional problem. It draws `i_0 ← [0, ℓ)` and
+`B`'s queries, asks its oracle the `i_0`-th coordinates, then draws the other primes
+`(p_i)_{i ≠ i_0}`, hybrid bits and noises and runs `B` on
+`x_0 = x_0'·∏_{i≠i_0} p_i`, `z = CRT(z', (v_i + 2r_i)_{i≠i_0})` and the CRT-completed answers. -/
+noncomputable def redA1 (η ρ : ℕ) (B : EFDecAdversary (n + 1) N σ) :
+    EFDecAdversary 1 N (σ × Fin (n + 1) × (Fin N → Fin (n + 1) → ℤ)) where
+  queries := (uniform (Fin (n + 1))).bind fun i0 => B.queries.map fun qs =>
+    (fun k _ => qs.1 k i0, qs.2, i0, qs.1)
+  guess st x0' z' ans' :=
+    (unifFinset (primeTuples η n) fun _ => 2).bind fun others =>
+    (uniform (Fin n → Fin 2)).bind fun u =>
+    (uniform (Fin n → Fin (rCount ρ))).bind fun rz =>
+    (uniform (Fin N → Fin n → Fin (rCount ρ))).bind fun ra =>
+      B.guess st.1 (x0' * ∏ j, (others j : ℤ))
+        (liftAns ρ (Fin.cons x0'.toNat others) z' (maskW st.2.1 u) rz)
+        (fun k => liftAns ρ (Fin.cons x0'.toNat others) (ans' k)
+          (fun j => st.2.2 k (st.2.1.succAbove j)) (ra k))
+
+/-- The body of the experiment of Definition 3 for fixed `(p⃗, q_0)` and secret law `V`. -/
+noncomputable def expBody {ℓ : ℕ} (ρ : ℕ) (B : EFDecAdversary ℓ N σ) (V : PMF (Fin ℓ → ℤ))
+    (x : (Fin ℓ → ℕ) × ℕ) : PMF Bool :=
+  V.bind fun v => (oracleO ρ x.2 x.1 v).bind fun z =>
+    B.queries.bind fun qs => (piDist fun k => oracleO ρ x.2 x.1 (qs.1 k)).bind fun ans =>
+      B.guess qs.2 ((x.2 : ℤ) * ∏ j, (x.1 j : ℤ)) z ans
+
+lemma efDecExpV_eq {ℓ : ℕ} (D : PMF ((Fin ℓ → ℕ) × ℕ)) (ρ : ℕ) (B : EFDecAdversary ℓ N σ)
+    (V : PMF (Fin ℓ → ℤ)) : efDecExpV D ρ B V = D.bind (expBody ρ B V) := rfl
+
+/-- The run of `A_1` for fixed `i_0`, `(p, q_0)` and other primes. -/
+noncomputable def runA1 (ρ : ℕ) (B : EFDecAdversary (n + 1) N σ) (b : Bool) (i0 : Fin (n + 1))
+    (p q0 : ℕ) (others : Fin n → ℕ) : PMF Bool :=
+  (vSecret 1 b).bind fun v => (oracleO ρ q0 (fun _ : Fin 1 => p) v).bind fun z' =>
+    B.queries.bind fun qs =>
+      (piDist fun k => oracleO ρ q0 (fun _ : Fin 1 => p) fun _ => qs.1 k i0).bind fun ans' =>
+    (uniform (Fin n → Fin 2)).bind fun u =>
+    (uniform (Fin n → Fin (rCount ρ))).bind fun rz =>
+    (uniform (Fin N → Fin n → Fin (rCount ρ))).bind fun ra =>
+      B.guess qs.2 ((q0 : ℤ) * p * ∏ j, (others j : ℤ))
+        (liftAns ρ (Fin.cons (q0 * p) others) z' (maskW i0 u) rz)
+        (fun k => liftAns ρ (Fin.cons (q0 * p) others) (ans' k)
+          (fun j => qs.1 k (i0.succAbove j)) (ra k))
+
+/-- **Hybrid step** ([CLT13, App. C]): for valid moduli, `A_1`'s run is the `ℓ`-experiment with
+primes `p⃗ = (…, p, …)` (`p` at `i_0`) and the hybrid secret of threshold `i_0` (`b = 1`) or
+`i_0 + 1` (`b = 0`). -/
+theorem runA1_eq (ρ : ℕ) (B : EFDecAdversary (n + 1) N σ) (b : Bool) (i0 : Fin (n + 1))
+    {p q0 : ℕ} {others : Fin n → ℕ}
+    (hm : CRTModuli (Fin.cons q0 (Fin.insertNth i0 p others) : Fin (n + 2) → ℕ)) :
+    runA1 ρ B b i0 p q0 others =
+      expBody ρ B (vHybM (n + 1) (if b then (i0 : ℕ) else i0 + 1))
+        (Fin.insertNth i0 p others, q0) := by
+  rw [expBody, ← vHybM_split]
+  simp only [oracleO_insertNth hm, piDist_bind, PMF.bind_bind, PMF.bind_map,
+    Function.comp_def, Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]
+  simp only [← uniform_map_pi, PMF.bind_map, Function.comp_def, Fin.prod_univ_succAbove _ i0,
+    Fin.insertNth_apply_same, Fin.insertNth_apply_succAbove]
+  rw [runA1]
+  simp only [liftAns, mul_assoc]
+  simp only [PMF.bind_comm (uniform (Fin n → Fin 2))]
+  simp only [PMF.bind_comm (uniform (Fin n → Fin (rCount ρ)))]
+  have hv : ∀ v : Fin 1 → ℤ, (fun _ : Fin 1 => v 0) = v := fun v => funext fun i => by
+    rw [Subsingleton.elim i 0]
+  simp only [hv]
+
+/-- `A_1`'s experiment as a mixture of its runs over `i_0`, `(p, q_0)` and the other primes. -/
+theorem efDecExpD_redA1 (η ρ : ℕ) (D : PMF ((Fin 1 → ℕ) × ℕ)) (B : EFDecAdversary (n + 1) N σ)
+    (b : Bool) :
+    efDecExpD D ρ (redA1 η ρ B) b = (uniform (Fin (n + 1))).bind fun i0 => D.bind fun x =>
+      (unifFinset (primeTuples η n) fun _ => 2).bind fun others =>
+        runA1 ρ B b i0 (x.1 0) x.2 others := by
+  have hp : ∀ p : Fin 1 → ℕ, (fun _ : Fin 1 => p 0) = p := fun p => funext fun i => by
+    rw [Subsingleton.elim i 0]
+  simp only [efDecExpD, efDecExpV, redA1, runA1, PMF.bind_bind, PMF.bind_map, Function.comp_def,
+    Fin.prod_univ_one, hp]
+  simp only [← Nat.cast_mul, Int.toNat_natCast]
+  simp only [PMF.bind_comm _ (uniform (Fin (n + 1)))]
+  simp only [PMF.bind_comm _ (unifFinset (primeTuples η n) fun _ => 2)]
+
+end Reduction
+
+/-! ### Prime tuples and collisions -/
+
+section Collision
+variable {η n : ℕ}
+
+lemma mem_primeTuples {ℓ : ℕ} {P : Fin ℓ → ℕ} :
+    P ∈ primeTuples η ℓ ↔ (∀ i, P i ∈ etaPrimes η) ∧ Function.Injective P := by
+  simp [primeTuples, Fintype.mem_piFinset]
+
+lemma card_primeTuples_one : #(primeTuples η 1) = #(etaPrimes η) := by
+  refine card_bij (fun p _ => p 0) (fun p hp => (mem_primeTuples.1 hp).1 0)
+    (fun p _ p' _ h => funext fun i => by rw [Subsingleton.elim i 0]; exact h) fun e he => ?_
+  exact ⟨fun _ => e, mem_primeTuples.2 ⟨fun _ => he, fun i j _ => Subsingleton.elim i j⟩, rfl⟩
+
+lemma card_filter_coll_le (o : Fin n → ℕ) [DecidablePred fun p : Fin 1 → ℕ => p 0 ∈ Set.range o] :
+    #((primeTuples η 1).filter fun p => p 0 ∈ Set.range o) ≤ n := by
+  classical
+  calc _ ≤ #(univ.image o) := card_le_card_of_injOn (fun p : Fin 1 → ℕ => p 0) (fun p hp => by
+          obtain ⟨j, hj⟩ := (mem_filter.1 hp).2
+          exact mem_image.2 ⟨j, mem_univ _, hj⟩)
+        (fun p _ p' _ h => funext fun i => by rw [Subsingleton.elim i 0]; exact h)
+    _ ≤ #(univ : Finset (Fin n)) := card_image_le
+    _ = n := by simp
+
+/-- A fixed `n`-tuple catches a uniform `η`-bit prime with probability `⩽ n/|P_η|`. -/
+lemma prob_coll_le (o : Fin n → ℕ) (hE : (etaPrimes η).Nonempty) :
+    (unifFinset (primeTuples η 1) fun _ => 2).toOuterMeasure {p | p 0 ∈ Set.range o} ≤
+      n / #(etaPrimes η) := by
+  classical
+  have hne : (primeTuples η 1).Nonempty := by
+    obtain ⟨e, he⟩ := hE
+    exact ⟨fun _ => e, mem_primeTuples.2 ⟨fun _ => he, fun i j _ => Subsingleton.elim i j⟩⟩
+  have h := prob_unifFinset (primeTuples η 1) (fun _ => 2) hne {p | p 0 ∈ Set.range o}
+  unfold prob at h
+  rw [← ENNReal.ofReal_toReal (toOuterMeasure_ne_top _ _), h, card_primeTuples_one,
+    ENNReal.ofReal_div_of_pos (by exact_mod_cast hE.card_pos), ENNReal.ofReal_natCast,
+    ENNReal.ofReal_natCast]
+  gcongr
+  exact_mod_cast card_filter_coll_le (η := η) o
+
+/-- Inserting a fresh prime into a tuple of distinct primes. -/
+lemma insertNth_mem_primeTuples {p : ℕ} {o : Fin n → ℕ} (i0 : Fin (n + 1))
+    (hp : p ∈ etaPrimes η) (ho : o ∈ primeTuples η n) (hc : p ∉ Set.range o) :
+    Fin.insertNth i0 p o ∈ primeTuples η (n + 1) := by
+  obtain ⟨hoE, hoI⟩ := mem_primeTuples.1 ho
+  refine mem_primeTuples.2 ⟨fun i => ?_, fun a b h => ?_⟩
+  · rcases Fin.eq_self_or_eq_succAbove i0 i with rfl | ⟨k, rfl⟩
+    · simpa using hp
+    · simpa using hoE k
+  · rcases Fin.eq_self_or_eq_succAbove i0 a with ha | ⟨ka, rfl⟩ <;>
+      rcases Fin.eq_self_or_eq_succAbove i0 b with hb | ⟨kb, rfl⟩
+    · rw [ha, hb]
+    · rw [ha] at h; simp at h; exact absurd ⟨kb, h.symm⟩ hc
+    · rw [hb] at h; simp at h; exact absurd ⟨ka, h⟩ hc
+    · simp at h; rw [hoI h]
+
+/-- Distinct `η`-bit primes and a `2^{λ²}`-rough `q_0` (with `η ⩽ λ²`) are valid CRT moduli. -/
+lemma crtModuli_of_primeTuples {lam q0 : ℕ} {P : Fin n → ℕ} (hη : η ≤ lam ^ 2)
+    (hq : 0 < q0 ∧ Rough (2 ^ (lam ^ 2)) q0) (hP : P ∈ primeTuples η n) :
+    CRTModuli (Fin.cons q0 P : Fin (n + 1) → ℕ) := by
+  obtain ⟨hPE, hPI⟩ := mem_primeTuples.1 hP
+  have hpr : ∀ i, (P i).Prime := fun i => (mem_filter.1 (hPE i)).2
+  have hlt : ∀ i, P i < 2 ^ (lam ^ 2) := fun i =>
+    (mem_Ico.1 (mem_filter.1 (hPE i)).1).2.trans_le (Nat.pow_le_pow_right two_pos hη)
+  have hcq : ∀ i, Nat.Coprime q0 (P i) := fun i => by
+    refine ((Nat.Prime.coprime_iff_not_dvd (hpr i)).2 fun hd => ?_).symm
+    have := hq.2 (P i) (Nat.mem_primeFactors.2 ⟨hpr i, hd, hq.1.ne'⟩)
+    exact absurd (hlt i) (not_lt.2 this)
+  refine ⟨fun i => ?_, fun i j hij => ?_⟩
+  · refine Fin.cases ?_ (fun k => ?_) i
+    · simpa using hq.1
+    · simpa using (hpr k).pos
+  · revert hij
+    refine Fin.cases ?_ (fun k => ?_) i <;> refine Fin.cases ?_ (fun k' => ?_) j <;> intro hij
+    · exact absurd rfl hij
+    · simpa [Function.onFun] using hcq k'
+    · simpa [Function.onFun] using (hcq k).symm
+    · simpa [Function.onFun] using (Nat.coprime_primes (hpr k) (hpr k')).2
+        fun h => hij (by rw [hPI h])
+
+lemma support_pqDistQ {ℓ Q lam : ℕ} (hne : (primeTuples η ℓ).Nonempty)
+    {x : (Fin ℓ → ℕ) × ℕ} (hx : x ∈ (pqDistQ η ℓ Q lam).support) :
+    x.1 ∈ primeTuples η ℓ ∧ 0 < x.2 ∧ Rough (2 ^ (lam ^ 2)) x.2 := by
+  rw [pqDistQ, PMF.mem_support_bind_iff] at hx
+  obtain ⟨p, hp, hx⟩ := hx
+  rw [PMF.support_map] at hx
+  obtain ⟨q, hq, rfl⟩ := hx
+  refine ⟨mem_support_unifFinset hne hp, ?_⟩
+  by_cases hR : (roughQ Q lam).Nonempty
+  · exact (mem_filter.1 (mem_support_unifFinset hR hq)).2
+  · rw [unifFinset, dite_eq_right (fun h => absurd h hR), PMF.support_pure] at hq
+    rw [Set.mem_singleton_iff.1 hq]
+    exact ⟨one_pos, fun r hr => by simp at hr⟩
+
+lemma pqDistQ_fst {ℓ Q lam : ℕ} :
+    (pqDistQ η ℓ Q lam).map Prod.fst = unifFinset (primeTuples η ℓ) fun _ => 2 := by
+  have h : ∀ a : Fin ℓ → ℕ, (unifFinset (roughQ Q lam) 1).map (fun _ => a) = PMF.pure a :=
+    fun a => PMF.map_const _ a
+  simp only [pqDistQ, PMF.map_bind, PMF.map_comp, Function.comp_def, h, PMF.bind_pure]
+
+end Collision
+
 end FheSchemes.ApproxGCD

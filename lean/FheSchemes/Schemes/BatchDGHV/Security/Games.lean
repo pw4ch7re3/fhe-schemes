@@ -44,13 +44,6 @@ noncomputable def expK (D : PMF κ) (pkOf : κ → PublicKey ℓ τ)
     (A : CPAAdversary (PublicKey ℓ τ) (Fin ℓ → ZMod 2) ℤ σ) (β : Bool) : PMF Bool :=
   D.bind fun k => (A.choose (pkOf k)).bind fun ch => (C k (pick β ch)).bind (A.guess ch.2.2)
 
-lemma abs_probTrue_sub_le (P Q : PMF Bool) : |probTrue P - probTrue Q| ≤ (tv P Q).toReal := by
-  have h1 := probTrue_bind_le_add_tv P Q PMF.pure
-  have h2 := probTrue_bind_le_add_tv Q P PMF.pure
-  simp only [PMF.bind_pure] at h1 h2
-  rw [tv_comm] at h2
-  rw [abs_le]; constructor <;> linarith
-
 theorem tv_expK_left (D D' : PMF κ) (pkOf : κ → PublicKey ℓ τ) (C : κ → (Fin ℓ → ZMod 2) → PMF ℤ)
     (A : CPAAdversary (PublicKey ℓ τ) (Fin ℓ → ZMod 2) ℤ σ) (β : Bool) :
     tv (expK D pkOf C A β) (expK D' pkOf C A β) ≤ tv D D' :=

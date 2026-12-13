@@ -89,24 +89,6 @@ lemma badD_le_one (D : PMF ((Fin ℓ → ℕ) × ℕ)) : badD D ≤ 1 := by
   calc _ ≤ ∑' x, D x := ENNReal.tsum_le_tsum fun x => by split_ifs <;> simp
     _ = 1 := PMF.tsum_coe _
 
-/-- Averaging a per-point bound that holds outside an event. -/
-theorem tv_bind_good {X β : Type*} (P : PMF X) (F G : X → PMF β) (good : X → Prop)
-    [DecidablePred good] (ε : ENNReal) (h : ∀ x ∈ P.support, good x → tv (F x) (G x) ≤ ε) :
-    tv (P.bind F) (P.bind G) ≤ ε + ∑' x, if good x then 0 else P x := by
-  refine (tv_bind_right_le P F G).trans ?_
-  calc ∑' x, P x * tv (F x) (G x) ≤ ∑' x, (P x * ε + if good x then 0 else P x) :=
-        ENNReal.tsum_le_tsum fun x => by
-          by_cases hx : x ∈ P.support
-          · by_cases hg : good x
-            · rw [if_pos hg, add_zero]; gcongr; exact h x hx hg
-            · rw [if_neg hg]
-              refine le_add_left ?_
-              calc P x * tv (F x) (G x) ≤ P x * 1 := by gcongr; exact tv_le_one _ _
-                _ = P x := mul_one _
-          · rw [(PMF.apply_eq_zero_iff P x).2 hx]; simp
-    _ = ε + ∑' x, if good x then 0 else P x := by
-        rw [ENNReal.tsum_add, ENNReal.tsum_mul_right, PMF.tsum_coe, one_mul]
-
 open Classical in
 /-- Averaging over `(p⃗, q_0)` a bound that holds when they are pairwise coprime. -/
 theorem tv_bind_pq {β : Type*} (D : PMF ((Fin ℓ → ℕ) × ℕ)) (F G : (Fin ℓ → ℕ) × ℕ → PMF β)
@@ -169,11 +151,6 @@ lemma idealPQ_indep {σ : Type*} (ρ ρ' α' : ℕ) (x : (Fin ℓ → ℕ) × �
   · rfl
   · haveI : NeZero x.2 := ⟨h⟩
     exact idealExp_indep ρ ρ' α' A
-
-/-- `tv(P, Q) ⩽ ε` gives `|Pr_P[1] − Pr_Q[1]| ⩽ ε`. -/
-lemma abs_probTrue_le_of_tv {P Q : PMF Bool} {ε : ENNReal} (hε : ε ≠ ⊤) (h : tv P Q ≤ ε) :
-    |probTrue P - probTrue Q| ≤ ε.toReal :=
-  (abs_probTrue_sub_le P Q).trans (ENNReal.toReal_mono hε h)
 
 /-- **Lemma 2** ([CLT13, §3.4]) for any law `D` of `(p⃗, q_0)` with `q_0 ⩽ Q` and
 `q_0` `2^{λ²}`-rough: IND-CPA security of batch DGHV with KeyGen on `D` from Definition 3 on the
