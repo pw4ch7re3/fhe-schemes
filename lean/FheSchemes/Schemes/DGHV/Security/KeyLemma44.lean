@@ -34,11 +34,6 @@ noncomputable def sigTV {τ : ℕ} (q0 : ℤ) (u : Fin τ → ℤ) : ℝ :=
     (tv (sigmaDist q0 u) (uniform (ZMod q0.toNat))).toReal
   else 0
 
-lemma tv_le_one {α : Type*} (P Q : PMF α) : tv P Q ≤ 1 := by
-  unfold tv
-  calc ∑' x, (P x - Q x) ≤ ∑' x, P x := ENNReal.tsum_le_tsum fun x => tsub_le_self
-    _ = 1 := P.tsum_coe
-
 lemma sigTV_nonneg {τ : ℕ} (q0 : ℤ) (u : Fin τ → ℤ) : 0 ≤ sigTV q0 u := by
   unfold sigTV; split_ifs <;> simp
 
