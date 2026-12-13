@@ -55,6 +55,7 @@ import FheSchemes.Lattice.KeySwitch.Algorithms
 import FheSchemes.Lattice.KeySwitch.Correctness
 import FheSchemes.Schemes.BGV.KeySwitch
 import FheSchemes.Schemes.BGV.Automorphism
+import FheSchemes.Schemes.BGV.ExactDivision
 import FheSchemes.Schemes.BGV.LinearTransform
 import FheSchemes.Schemes.BGV.BSGS
 import FheSchemes.Schemes.BGV.LinearTransformSlots
