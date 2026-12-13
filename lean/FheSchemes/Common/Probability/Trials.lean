@@ -63,6 +63,33 @@ theorem prob_bind_le_split (P : PMF α) (K : α → PMF β) (E : Set β) (S N : 
   exact ENNReal.toReal_mono (ENNReal.add_ne_top.mpr ⟨toOuterMeasure_ne_top P S,
     ENNReal.mul_ne_top (toOuterMeasure_ne_top P N) ENNReal.ofReal_ne_top⟩) hsum
 
+/-- **Lower bound through the first step**: if every first-step outcome in `A` leads to `E`
+with probability `≥ c`, the whole experiment lands in `E` with probability `≥ Pr[A]·c`. -/
+theorem prob_bind_ge_mul (P : PMF α) (K : α → PMF β) (E : Set β) (A : Set α) {c : ℝ}
+    (hc : 0 ≤ c) (h : ∀ a ∈ A, c ≤ prob (K a) E) : prob P A * c ≤ prob (P.bind K) E := by
+  have hpt : ∀ a, A.indicator P a * ENNReal.ofReal c ≤ P a * (K a).toOuterMeasure E := by
+    intro a
+    by_cases ha : a ∈ A
+    · rw [Set.indicator_of_mem ha]
+      gcongr
+      exact (ENNReal.ofReal_le_ofReal (h a ha)).trans
+        (ENNReal.ofReal_toReal (toOuterMeasure_ne_top _ _)).le
+    · rw [Set.indicator_of_notMem ha, zero_mul]; exact zero_le'
+  have hsum : P.toOuterMeasure A * ENNReal.ofReal c ≤ (P.bind K).toOuterMeasure E := by
+    rw [toOuterMeasure_bind_apply, toOuterMeasure_apply, ← ENNReal.tsum_mul_right]
+    exact ENNReal.tsum_le_tsum hpt
+  unfold prob
+  rw [← ENNReal.toReal_ofReal hc, ← ENNReal.toReal_mul]
+  exact ENNReal.toReal_mono (toOuterMeasure_ne_top _ _) hsum
+
+/-- The success probability of a two-step experiment is the average of the second step's. -/
+theorem probTrue_bind (P : PMF α) (K : α → PMF Bool) :
+    probTrue (P.bind K) = ∑' a, (P a).toReal * probTrue (K a) := by
+  unfold probTrue
+  rw [PMF.bind_apply, ENNReal.tsum_toReal_eq (fun a => ENNReal.mul_ne_top (PMF.apply_ne_top _ _)
+    (PMF.apply_ne_top _ _))]
+  simp only [ENNReal.toReal_mul]
+
 /-- `L` independent samples all land in `E` with probability at most `Pr[E]^L`. -/
 theorem prob_iid_forall_le (P : PMF α) (E : Set α) :
     ∀ L : ℕ, prob (iid P L) {ys | ∀ j, ys j ∈ E} ≤ prob P E ^ L := by

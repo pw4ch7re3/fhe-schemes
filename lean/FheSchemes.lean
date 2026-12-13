@@ -67,6 +67,7 @@ import FheSchemes.Schemes.DGHV.Security.KeyStructure
 import FheSchemes.Schemes.DGHV.Security.KeyGenProb
 import FheSchemes.Schemes.DGHV.Security.KeyLemma44
 import FheSchemes.Schemes.DGHV.Security.Verify
+import FheSchemes.Schemes.DGHV.Security.SolverB
 import FheSchemes.Common.NearMultiples
 import FheSchemes.Common.Probability.Trials
 import FheSchemes.Schemes.DGHV.Leveled.ModSwitch

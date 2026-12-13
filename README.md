@@ -136,6 +136,9 @@ graph TD
   NM["Common/NearMultiples<br/>q·p close to multiples of p'"] --> Ver["Schemes/DGHV/Security/Verify<br/>checking a candidate p (gap in §4.1.1)"]
   KGP --> Ver
   Tr --> Ver
+  Solv --> SB["Schemes/DGHV/Security/SolverB<br/>one run of B: restarts, retries, check"]
+  KL44 --> SB
+  Ver --> SB
 ```
 
 ## Modelling conventions
