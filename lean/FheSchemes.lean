@@ -58,6 +58,7 @@ import FheSchemes.Schemes.BGV.Automorphism
 import FheSchemes.Schemes.BGV.ExactDivision
 import FheSchemes.Schemes.BGV.PlaintextReduce
 import FheSchemes.Schemes.BGV.PolyEval
+import FheSchemes.Schemes.BGV.DigitExtractStep
 import FheSchemes.Schemes.BGV.LinearTransform
 import FheSchemes.Schemes.BGV.BSGS
 import FheSchemes.Schemes.BGV.LinearTransformSlots
