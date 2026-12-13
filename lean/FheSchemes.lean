@@ -96,6 +96,7 @@ import FheSchemes.Schemes.GL.BaseRing
 import FheSchemes.Schemes.GL.Rescale
 import FheSchemes.Schemes.GL.Encoding
 import FheSchemes.Schemes.GL.IntEncoding
+import FheSchemes.Schemes.GL.ModSwitch
 import FheSchemes.Lattice.NTRU.Assumption
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness
@@ -134,6 +135,7 @@ import FheSchemes.Schemes.CKKS.Bootstrapping.HomCoeffToSlot
 import FheSchemes.Schemes.CKKS.Security
 import FheSchemes.Schemes.CKKS.ReducedError
 import FheSchemes.Lattice.ModSwitch.Ring
+import FheSchemes.Lattice.ModSwitch.HS20
 import FheSchemes.Common.MvPolyBound
 import FheSchemes.Common.HammingWeightBits
 import FheSchemes.Lattice.ApproxGCD.Defs

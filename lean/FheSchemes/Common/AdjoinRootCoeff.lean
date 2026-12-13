@@ -48,7 +48,8 @@ lemma nontrivial_of_natDegree_pos (hd : 0 < f.natDegree) : Nontrivial (AdjoinRoo
     have := congrArg (fun y => coeff hf y 0) h
     have h1 : coeff hf (1 : AdjoinRoot f) 0 = 1 := by
       rw [← map_one (AdjoinRoot.mk f), coeff_mk_of_natDegree_lt hf _
-        (by rw [degree_one]; exact_mod_cast hd), Polynomial.coeff_one_zero]
+        (by rw [degree_one]; exact_mod_cast hd)]
+      simp
     have h0 : coeff hf (0 : AdjoinRoot f) 0 = 0 := by
       simp [coeff]
     simp only [h1, h0] at this
@@ -90,6 +91,30 @@ theorem mapCoeff_decomp (hd : 0 < f.natDegree) (c : R) (F G : R → R)
     ← Finset.sum_add_distrib]
   refine congrArg _ (Finset.sum_congr rfl fun k _ => ?_)
   rw [← mul_assoc, ← C_mul, ← add_mul, ← C_add, hFG]
+
+omit [Nontrivial R] in
+/-- **Lemma.** If `c·F(a) = c'·a + G(a)` on `R`, then `c·mapCoeff F x = c'·x + mapCoeff G x`. -/
+theorem mapCoeff_linear (hd : 0 < f.natDegree) (c c' : R) (F G : R → R)
+    (hFG : ∀ a, c * F a = c' * a + G a) (x : AdjoinRoot f) :
+    AdjoinRoot.of f c * mapCoeff hf F x = AdjoinRoot.of f c' * x + mapCoeff hf G x := by
+  have hx : AdjoinRoot.of f c' * x = AdjoinRoot.mk f
+      (∑ k : Fin f.natDegree, C (c' * coeff hf x k) * X ^ (k : ℕ)) := by
+    conv_lhs => rw [← mk_sum_coeff hf hd x]
+    rw [← AdjoinRoot.mk_C, ← map_mul, Finset.mul_sum]
+    refine congrArg _ (Finset.sum_congr rfl fun k _ => ?_)
+    rw [← mul_assoc, ← C_mul]
+  rw [hx, mapCoeff, mapCoeff, ← AdjoinRoot.mk_C, ← map_mul, ← map_add, Finset.mul_sum,
+    ← Finset.sum_add_distrib]
+  refine congrArg _ (Finset.sum_congr rfl fun k _ => ?_)
+  rw [← mul_assoc, ← C_mul, ← add_mul, ← C_add, hFG]
+
+omit [Nontrivial R] in
+/-- **Lemma.** If `G(a) = c·H(a)` on `R`, then `mapCoeff G x = c·mapCoeff H x`. -/
+theorem mapCoeff_mul (c : R) (G H : R → R) (hGH : ∀ a, G a = c * H a) (x : AdjoinRoot f) :
+    mapCoeff hf G x = AdjoinRoot.of f c * mapCoeff hf H x := by
+  rw [mapCoeff, mapCoeff, ← AdjoinRoot.mk_C, ← map_mul, Finset.mul_sum]
+  refine congrArg _ (Finset.sum_congr rfl fun k _ => ?_)
+  rw [hGH, C_mul, mul_assoc]
 
 omit [Nontrivial R] in
 include hf in
