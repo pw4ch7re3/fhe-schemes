@@ -226,7 +226,7 @@ graph TD
 
 The roots of the NTRU family: the modified NTRU encryption of [LTV12, §2.7] with its
 multikey evaluation (§3.3) and its security from DSPR and RLWE (§2.7.1), and YASHE as stated
-in [LN14, §2.4], and the flattened (GSW-style) F-NTRU of [DS16]. Integer keys and noise live in `ℤ[X]/(X^N+1)` (`Common/NegacyclicIntPoly`).
+in [LN14, §2.4], the flattened (GSW-style) F-NTRU of [DS16], and the small-modulus NTRU bootstrapping NTRU-ν-um of [Klu22]. Integer keys and noise live in `ℤ[X]/(X^N+1)` (`Common/NegacyclicIntPoly`).
 
 ```mermaid
 flowchart TD
@@ -246,6 +246,12 @@ flowchart TD
   FD --> FC["NTRU/FNTRU/Correctness<br/>[DS16] §3.1, §6: dec, fresh, XOR, AND"]
   Hyb["Common/Probability/IidHybrid<br/>hybrid over i.i.d. samples"] --> FS["NTRU/FNTRU/Security<br/>[DS16] §5: CPA ≤ 2 DSPR + 2ℓ RLWE"]
   FC --> FS
+  YC --> NUD["NTRU/NTRUnu/Defs<br/>[Klu22] Def 3, 5"]
+  NUD --> NUB["NTRU/NTRUnu/Basic<br/>Lemmas 2, 3, 5"]
+  NUB --> NUM["NTRU/NTRUnu/ModSwitch<br/>Lemma 6"]
+  NUM --> NUK["NTRU/NTRUnu/KeySwitch<br/>Def 4, Lemmas 4, 7"]
+  NUK --> NUR["NTRU/NTRUnu/BlindRotate<br/>Fig 1"]
+  NUR --> NUS["NTRU/NTRUnu/Bootstrap<br/>Fig 2, Theorem 1"]
   LTVS --> FS
 ```
 
