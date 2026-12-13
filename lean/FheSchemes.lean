@@ -112,3 +112,6 @@ import FheSchemes.Schemes.CS15.Bootstrapping.DecApprox
 import FheSchemes.Schemes.CS15.Bootstrapping.DecCircuit
 import FheSchemes.Schemes.CS15.Bootstrapping.EvalCirc
 import FheSchemes.Schemes.CS15.Bootstrapping.Bootstrappable
+import FheSchemes.Schemes.CS15.Truncation
+import FheSchemes.Schemes.CS15.TruncationEnc
+import FheSchemes.Schemes.CS15.TruncationMult
