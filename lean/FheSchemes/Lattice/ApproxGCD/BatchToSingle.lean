@@ -138,4 +138,66 @@ theorem oracleO_insertNth (hm : CRTModuli (Fin.cons q0 (Fin.insertNth i0 p other
 
 end CRT
 
+/-! ### Hybrid secrets -/
+
+/-- The hybrid secret with `v_i = 0` for `i < j` and `v_i ← {0,1}` for `i ⩾ j`. -/
+noncomputable def vHybM (m j : ℕ) : PMF (Fin m → ℤ) :=
+  (uniform (Fin m → Fin 2)).map fun u i => if (i : ℕ) < j then 0 else ((u i : ℕ) : ℤ)
+
+lemma vHybM_zero (m : ℕ) : vHybM m 0 = vSecret m true := by
+  simp [vHybM, vSecret]
+
+lemma vHybM_all (m : ℕ) : vHybM m m = vSecret m false := by
+  have h : (fun (u : Fin m → Fin 2) (i : Fin m) => if (i : ℕ) < m then (0 : ℤ) else ((u i : ℕ) : ℤ))
+      = fun _ => 0 := by
+    funext u i; simp [i.isLt]
+  simp only [vHybM, vSecret, h, Bool.false_eq_true, ↓reduceIte]
+  exact PMF.map_const _ _
+
+/-- The bits of `A_1`'s hybrid challenge at the positions `i ≠ i_0`: `0` below `i_0`, random
+above. -/
+def maskW {n : ℕ} (i0 : Fin (n + 1)) (u : Fin n → Fin 2) : Fin n → ℤ :=
+  fun k => if ((i0.succAbove k : ℕ) < i0) then 0 else ((u k : ℕ) : ℤ)
+
+/-- The hybrid challenge of `A_1`: `v_{i_0} = v_b` of the `1`-instance. `b = 0` gives the hybrid
+with threshold `i_0 + 1`, `b = 1` the one with threshold `i_0` ([CLT13, App. C]). -/
+theorem vHybM_split {n : ℕ} (i0 : Fin (n + 1)) (b : Bool) :
+    ((vSecret 1 b).bind fun v1 => (uniform (Fin n → Fin 2)).map fun u =>
+      Fin.insertNth i0 (v1 0) (maskW i0 u)) =
+      vHybM (n + 1) (if b then (i0 : ℕ) else i0 + 1) := by
+  have hR : ∀ j : ℕ, vHybM (n + 1) j = (uniform (Fin 2)).bind fun a =>
+      (uniform (Fin n → Fin 2)).map fun (u : Fin n → Fin 2) (i : Fin (n + 1)) =>
+        if (i : ℕ) < j then (0 : ℤ) else
+          ((Fin.insertNth (α := fun _ => Fin 2) i0 a u i : ℕ) : ℤ) := fun j => by
+    rw [vHybM, ← uniform_map_equiv (Fin.insertNthEquiv (fun _ => Fin 2) i0), uniform_prod]
+    simp only [PMF.map_bind, PMF.map_comp, Function.comp_def, Fin.insertNthEquiv_apply]
+  have hpt : ∀ (j : ℕ) (a : Fin 2) (c : ℤ) (u : Fin n → Fin 2),
+      (j = i0 + 1 ∧ c = 0 ∨ j = i0 ∧ c = ((a : ℕ) : ℤ)) →
+      (fun i : Fin (n + 1) => if (i : ℕ) < j then (0 : ℤ) else
+        ((Fin.insertNth (α := fun _ => Fin 2) i0 a u i : ℕ) : ℤ)) =
+        Fin.insertNth i0 c (maskW i0 u) := by
+    intro j a c u hj
+    funext i
+    rcases Fin.eq_self_or_eq_succAbove i0 i with rfl | ⟨k, rfl⟩
+    · rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
+    · have hne : (i0.succAbove k : ℕ) ≠ i0 := fun h => Fin.succAbove_ne i0 k (Fin.ext h)
+      simp only [Fin.insertNth_apply_succAbove, maskW]
+      rcases hj with ⟨rfl, -⟩ | ⟨rfl, -⟩
+      · by_cases h : (i0.succAbove k : ℕ) < i0
+        · rw [if_pos (by omega), if_pos h]
+        · rw [if_neg (by omega), if_neg h]
+      · rfl
+  cases b
+  · simp only [vSecret, Bool.false_eq_true, ↓reduceIte, PMF.pure_bind]
+    rw [hR]
+    refine (PMF.bind_const (uniform (Fin 2)) _).symm.trans ?_
+    congr 1; funext a; congr 1; funext u
+    exact (hpt _ a 0 u (Or.inl ⟨rfl, rfl⟩)).symm
+  · simp only [vSecret, ↓reduceIte, PMF.bind_map]
+    rw [hR, ← uniform_map_equiv (Equiv.funUnique (Fin 1) (Fin 2)).symm, PMF.bind_map]
+    refine congrArg _ (funext fun a => ?_)
+    simp only [Function.comp_apply, Equiv.funUnique_symm_apply, uniqueElim_const]
+    refine congrArg (fun f => PMF.map f _) (funext fun u => ?_)
+    exact (hpt _ a _ u (Or.inr ⟨rfl, rfl⟩)).symm
+
 end FheSchemes.ApproxGCD
