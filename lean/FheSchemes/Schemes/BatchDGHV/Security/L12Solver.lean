@@ -277,4 +277,76 @@ theorem runL12_succ_ge {η ρs ρ n fuel k L p γ : ℕ} (A : EFDecAdversary 1 N
   rw [prob_univ, one_mul] at this
   exact this
 
+/-! ### Good pools -/
+
+/-- The subset-sum distance of a pool of quotients. -/
+noncomputable def poolTV (q0 : ℕ) [NeZero q0] (qc : Fin β → Fin 2 → ZMod (q0 : ℤ).toNat) : ℝ :=
+  (tv (DGHV.sigmaDist (q0 : ℤ) fun j => (((qc (finProdFinEquiv.symm j).1
+    (finProdFinEquiv.symm j).2).val : ℕ) : ℤ)) (uniform (ZMod (q0 : ℤ).toNat))).toReal
+
+/-- The pool as a vector of `2β` quotients. -/
+def flatQ (n : ℕ) : (Fin β → Fin 2 → ZMod n) ≃ (Fin (β * 2) → ZMod n) :=
+  (Equiv.curry (Fin β) (Fin 2) (ZMod n)).symm.trans (Equiv.arrowCongr finProdFinEquiv (Equiv.refl _))
+
+/-- **Lemma 4.4 + Markov**: a pool of `2β` samples of `D_{ρ_s}(p, q_0)` has subset-sum
+distance `> t` with probability `≤ ½·√(q_0/2^{2β})/t`. -/
+theorem prob_badPool_le {p ρs : ℕ} (h2 : 2 * 2 ^ ρs < p) (q0 : ℕ) [NeZero q0] {t : ℝ}
+    (ht : 0 < t) :
+    prob (iid (iid (sampEF p ρs q0) 2) β) {key | ¬ goodPool p q0 t key} ≤
+      (1 / 2) * √(q0 / 2 ^ (β * 2)) / t := by
+  classical
+  set n := (q0 : ℤ).toNat
+  have hn : n = q0 := Int.toNat_natCast q0
+  set Kb : ℝ := (1 / 2) * √(q0 / 2 ^ (β * 2))
+  set QC := Fin β → Fin 2 → ZMod n
+  set RC := Fin β → Fin 2 → Fin (rCount ρs)
+  set f : QC × RC → ℝ := fun c => poolTV q0 c.1
+  have hf0 : ∀ c, 0 ≤ f c := fun _ => ENNReal.toReal_nonneg
+  have hkey : ∀ c : Fin β → Fin 2 → CoinEF n ρs,
+      goodPool p q0 t (fun i b => xEF p ρs (c i b)) ↔ f (splitKey n ρs c) ≤ t := by
+    intro c
+    have e : poolQ p (fun i b => xEF p ρs (c i b)) = fun j =>
+        (((c (finProdFinEquiv.symm j).1 (finProdFinEquiv.symm j).2).1.val : ℕ) : ℤ) :=
+      funext fun j => by simp only [poolQ, pool, qp_xEF h2]
+    simp only [goodPool, f, poolTV, splitKey, Equiv.coe_fn_mk, e]
+  rw [iid_key_eq, prob_map, prob_uniform]
+  simp only [Set.mem_preimage, Set.mem_setOf_eq, hkey, not_le]
+  have hq0 : (0 : ℤ) < q0 := by exact_mod_cast Nat.pos_of_ne_zero (NeZero.ne q0)
+  have hsumq : ∑ qc : QC, poolTV q0 qc ≤ Fintype.card QC * Kb := by
+    have h := sum_sigTV_le (τ := β * 2) (q0 : ℤ) hq0
+    have e : ∑ qc : QC, poolTV q0 qc =
+        ∑ g : Fin (β * 2) → ZMod n, sigTV (q0 : ℤ) (fun i => ((g i).val : ℤ)) := by
+      refine (Equiv.sum_comp (flatQ n).symm _).symm.trans (sum_congr rfl fun g _ => ?_)
+      simp only [poolTV, sigTV, dite_eq_left hq0, flatQ, Equiv.symm_trans_apply,
+        Equiv.arrowCongr_symm, Equiv.symm_symm, Equiv.refl_symm]
+      congr 3
+      funext j
+      have hj : finProdFinEquiv (j.divNat, j.modNat) = j :=
+        (finProdFinEquiv.apply_symm_apply j : _)
+      simp [Equiv.curry, Equiv.arrowCongr_apply, hj]
+    have hc : (Fintype.card QC : ℝ) = (n : ℝ) ^ (β * 2) := by
+      rw [Fintype.card_congr (flatQ n)]; simp [ZMod.card]
+    rw [e, hc]; refine h.trans_eq ?_; simp only [Kb, n, Int.toNat_natCast]
+  have hsumf : ∑ c : QC × RC, f c ≤ Fintype.card RC * (Fintype.card QC * Kb) := by
+    rw [Fintype.sum_prod_type_right]
+    calc ∑ r : RC, ∑ q : QC, f (q, r) ≤ ∑ _r : RC, Fintype.card QC * Kb :=
+          sum_le_sum fun r _ => hsumq
+      _ = _ := by rw [sum_const, card_univ, nsmul_eq_mul]
+  have hcount : t * ((univ.filter fun c : Fin β → Fin 2 → CoinEF n ρs =>
+      t < f (splitKey n ρs c)).card : ℝ) ≤ ∑ c : QC × RC, f c := by
+    rw [mul_comm, ← nsmul_eq_mul, ← sum_const]
+    calc ∑ _c ∈ univ.filter (fun c : Fin β → Fin 2 → CoinEF n ρs => t < f (splitKey n ρs c)), t
+        ≤ ∑ c ∈ univ.filter (fun c : Fin β → Fin 2 → CoinEF n ρs => t < f (splitKey n ρs c)),
+            f (splitKey n ρs c) := sum_le_sum fun c hc => (mem_filter.mp hc).2.le
+      _ ≤ ∑ c : Fin β → Fin 2 → CoinEF n ρs, f (splitKey n ρs c) :=
+          sum_le_sum_of_subset_of_nonneg (filter_subset _ _) fun c _ _ => hf0 _
+      _ = ∑ c : QC × RC, f c := Equiv.sum_comp (splitKey n ρs) f
+  have hcardC : (Fintype.card (Fin β → Fin 2 → CoinEF n ρs) : ℝ) =
+      Fintype.card QC * Fintype.card RC := by
+    rw [Fintype.card_congr (splitKey n ρs), Fintype.card_prod]; push_cast; ring
+  have hQ : (0 : ℝ) < Fintype.card QC := by exact_mod_cast Fintype.card_pos
+  have hR : (0 : ℝ) < Fintype.card RC := by exact_mod_cast Fintype.card_pos
+  rw [hcardC, div_le_div_iff₀ (by positivity) ht]
+  nlinarith
+
 end FheSchemes.BatchDGHV.L12
