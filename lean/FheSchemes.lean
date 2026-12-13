@@ -80,6 +80,8 @@ import FheSchemes.Lattice.RNS.Rescale
 import FheSchemes.Common.CanonicalEmbedding
 import FheSchemes.Lattice.GLWE.Defs
 import FheSchemes.Lattice.GLWE.Assumption
+import FheSchemes.Lattice.GLWE.Encryption
+import FheSchemes.Lattice.GLWE.KeySwitch
 import FheSchemes.Lattice.NTRU.Assumption
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness
