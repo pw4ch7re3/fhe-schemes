@@ -288,6 +288,12 @@ flowchart TD
   NUT --> NUF["NTRU/NTRUnu/FBootstrap<br/>Fig 2 F-Bootstrap, any F"]
   NUF --> NUC["NTRU/NTRUnu/Compute<br/>§4.2 multiplication, amortization"]
   NUC --> NUP["NTRU/NTRUnu/Pack<br/>§4.2 packing key: [LW26] §4.2, [WWHZH26] Alg 2"]
+  PiT["Common/Gaussian/PiTsum<br/>Σ over ℤ^N of products"] --> Rho["Common/Gaussian/Rho<br/>ρ_σ, 1-D Poisson summation"]
+  Rho --> Qary["Common/Gaussian/Qary<br/>q-ary lattices, character sums, Poisson over L_H"]
+  Qary --> Smooth["Common/Gaussian/Smoothing<br/>[SS11] Lemma 2.2 (q-ary)"]
+  SD --> SDF["Common/Probability/StatDistFinite<br/>Δ = ½ℓ¹ on finite sets"]
+  Smooth --> DGq["Common/Gaussian/DiscreteGaussian<br/>D_ℤ^N,σ,c; [SS11] Lemma 2.4 (q-ary)"]
+  SDF --> DGq
   NMap --> AutNeg["Common/NegacyclicAutNeg<br/>σ: X ↦ X⁻¹, coefficient formula"]
   AutNeg --> AOps["NTRU/AmortNTRU/Ops<br/>[LW26] select, aut. key switching (App D)"]
   NUR --> AOps

@@ -118,6 +118,12 @@ import FheSchemes.Schemes.NTRU.NTRUnu.FBootstrap
 import FheSchemes.Schemes.NTRU.NTRUnu.Compute
 import FheSchemes.Schemes.NTRU.NTRUnu.Pack
 import FheSchemes.Common.NegacyclicAutNeg
+import FheSchemes.Common.Gaussian.PiTsum
+import FheSchemes.Common.Gaussian.Rho
+import FheSchemes.Common.Gaussian.Qary
+import FheSchemes.Common.Gaussian.Smoothing
+import FheSchemes.Common.Gaussian.DiscreteGaussian
+import FheSchemes.Common.Probability.StatDistFinite
 import FheSchemes.Schemes.NTRU.AmortNTRU.Ops
 import FheSchemes.Schemes.NTRU.AmortNTRU.MPMul
 import FheSchemes.Schemes.NTRU.AmortNTRU.Sparse
