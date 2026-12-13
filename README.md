@@ -253,6 +253,8 @@ flowchart TD
   NUK --> NUR["NTRU/NTRUnu/BlindRotate<br/>Fig 1"]
   NUR --> NUS["NTRU/NTRUnu/Bootstrap<br/>Fig 2, Theorem 1"]
   NUS --> NUT["NTRU/NTRUnu/TestPoly<br/>§4 rotation polynomial"]
+  NUD --> NUSec["NTRU/NTRUnu/Security<br/>Theorem 2 (DSPR, RLWE, circular)"]
+  Hyb --> NUSec
   LTVS --> FS
 ```
 

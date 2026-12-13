@@ -94,4 +94,23 @@ theorem iid_bind_add [AddCommGroup α] {u : PMF α}
     simp only [this]
     exact hu (v 0) (fun b => (iid u n).bind fun xs => F (Fin.cons b xs))
 
+/-- **Theorem.** `n` independent samples of `φ(a, b)`, `a ← p`, `b ← q`, are `φ` applied
+coordinatewise to `n` samples of `p` and `n` samples of `q`. -/
+theorem iid_bind_zip {β δ : Type*} (p : PMF α) (q : PMF β) (φ : α → β → δ) :
+    ∀ n : ℕ, iid (p.bind fun a => q.bind fun b => PMF.pure (φ a b)) n
+      = (iid p n).bind fun as => (iid q n).bind fun bs => PMF.pure fun i => φ (as i) (bs i)
+  | 0 => by
+    simp only [iid, pure_bind]
+    congr 1; funext i; exact i.elim0
+  | n + 1 => by
+    rw [iid_succ_bind, iid, iid_bind_zip p q φ n]
+    simp only [bind_bind, pure_bind, iid_succ_bind]
+    refine congrArg p.bind (funext fun a => ?_)
+    rw [bind_comm]
+    refine congrArg (iid p n).bind (funext fun as => ?_)
+    refine congrArg q.bind (funext fun b => ?_)
+    refine congrArg (iid q n).bind (funext fun bs => ?_)
+    congr 1; funext i
+    refine Fin.cases ?_ (fun j => ?_) i <;> simp
+
 end FheSchemes
