@@ -102,6 +102,8 @@ import FheSchemes.Common.DiagDominant
 import FheSchemes.Common.Probability.TvIid
 import FheSchemes.Common.LatticeQuotient
 import FheSchemes.Common.LinearHash
+import FheSchemes.Common.Probability.SubgroupUniform
+import FheSchemes.Common.BlockLattice
 import FheSchemes.Schemes.BatchDGHV.Defs
 import FheSchemes.Schemes.BatchDGHV.Algorithms
 import FheSchemes.Schemes.BatchDGHV.Correctness

@@ -197,4 +197,35 @@ theorem exists_small_rep (B : Matrix (Fin n) (Fin n) ℤ) (hB : DiagDom B) (v : 
     push_cast; rw [← Int.cast_abs] at hb; push_cast at hb; linarith
   exact_mod_cast this
 
+/-- A diagonally dominant integer matrix has trivial kernel. -/
+theorem eq_zero_of_mulVec_eq_zero {B : Matrix (Fin n) (Fin n) ℤ} (hB : DiagDom B)
+    {y : Fin n → ℤ} (hy : B *ᵥ y = 0) : y = 0 := by
+  by_contra hne
+  rcases isEmpty_or_nonempty (Fin n) with hn | hn
+  · exact hne (funext fun i => isEmptyElim i)
+  obtain ⟨i, -, hi⟩ := Finset.exists_max_image univ (fun k => |y k|) univ_nonempty
+  have hM : 0 < |y i| := by
+    by_contra h0; push Not at h0
+    exact hne (funext fun k => by
+      have := (hi k (mem_univ k)).trans h0
+      simpa using abs_nonpos_iff.1 this)
+  have hsplit : (B *ᵥ y) i = B i i * y i + ∑ k ∈ univ.erase i, B i k * y k := by
+    simp only [mulVec, dotProduct]
+    rw [← Finset.add_sum_erase _ _ (mem_univ i)]
+  have hoff : |∑ k ∈ univ.erase i, B i k * y k| ≤ |y i| * offDiag B i := by
+    calc |∑ k ∈ univ.erase i, B i k * y k| ≤ ∑ k ∈ univ.erase i, |B i k * y k| :=
+          abs_sum_le_sum_abs _ _
+      _ ≤ ∑ k ∈ univ.erase i, |B i k| * |y i| := sum_le_sum fun k _ => by
+          rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hi k (mem_univ k)) (abs_nonneg _)
+      _ = |y i| * offDiag B i := by rw [offDiag, ← sum_mul, mul_comm]
+  have h0 : (B *ᵥ y) i = 0 := by rw [hy]; rfl
+  rw [hsplit] at h0
+  have h2 : |B i i| * |y i| ≤ |y i| * offDiag B i := by
+    have : B i i * y i = -∑ k ∈ univ.erase i, B i k * y k := by linarith
+    calc |B i i| * |y i| = |B i i * y i| := by rw [abs_mul]
+      _ = _ := by rw [this, abs_neg]
+      _ ≤ _ := hoff
+  have := hB i
+  nlinarith
+
 end FheSchemes
