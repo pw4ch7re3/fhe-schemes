@@ -188,4 +188,93 @@ theorem runL12_correct {η ρs ρ n fuel k L p : ℕ} (A : EFDecAdversary 1 N σ
   apply ho
   simp [checkB, verifyOK_self_EF hp hlo hhi hR hys]
 
+/-- **One run outputs a wrong accepted candidate with probability at most `β₀^L`.** -/
+theorem runL12_wrong_le {η ρs ρ n fuel k L p : ℕ} (A : EFDecAdversary 1 N σ) (flip : Bool)
+    (hp : Odd p) (hhi : p < 2 ^ η) {q0 : ℤ} [NeZero q0.toNat] (x0 : ℤ) :
+    prob ((blkEF (sampEF p ρs q0) β L).bind (runL12 η ρs ρ n fuel k A flip x0))
+        {o | o ≠ some (p : ℤ) ∧ o ≠ none} ≤ betaEF ρs η (q0.toNat : ℝ) ^ L := by
+  set b0 := betaEF ρs η (q0.toNat : ℝ)
+  have hβ : 0 ≤ b0 ^ L := by unfold b0 betaEF; positivity
+  unfold blkEF
+  simp only [PMF.bind_bind, PMF.bind_map, Function.comp_def, runL12]
+  refine prob_bind_le _ _ _ hβ fun key => prob_bind_le _ _ _ hβ fun z => ?_
+  have e : ((iid (sampEF p ρs q0) L).bind fun ys =>
+      (candL12 η ρs ρ n fuel k A flip x0 key z).map (checkB η ρs ys)) =
+      (candL12 η ρs ρ n fuel k A flip x0 key z).bind fun o =>
+        (iid (sampEF p ρs q0) L).map fun ys => checkB η ρs ys o := by
+    simp only [← PMF.bind_pure_comp]
+    exact PMF.bind_comm _ _ _
+  rw [e]
+  have hempty : ∀ S : Set (Fin L → ℤ), S ⊆ ∅ → prob (iid (sampEF p ρs q0) L) S ≤ b0 ^ L :=
+    fun S hS => by rw [Set.subset_empty_iff.mp hS]; simpa [prob] using hβ
+  refine prob_bind_le _ _ _ hβ fun o => ?_
+  rw [prob_map]
+  cases o with
+  | none =>
+    refine hempty _ fun ys hys => ?_
+    simp [checkB] at hys
+  | some c =>
+    by_cases hc : c = p
+    · subst hc
+      refine hempty _ fun ys hys => ?_
+      simp only [Set.mem_preimage, Set.mem_setOf_eq, checkB, Option.bind_some] at hys
+      split_ifs at hys <;> simp at hys
+    · refine (prob_mono _ fun ys hys => ?_).trans (prob_verify_wrong_EF L hp hhi hc)
+      simp only [Set.mem_preimage, Set.mem_setOf_eq, checkB, Option.bind_some] at hys ⊢
+      split_ifs at hys with hv
+      · exact hv
+      · simp at hys
+
+/-- The good pools of a run: the subset sums of the quotients are `t`-close to uniform. -/
+def goodPool (p q0 : ℕ) [NeZero q0] (t : ℝ) (key : Fin β → Fin 2 → ℤ) : Prop :=
+  (tv (sigmaDist (q0 : ℤ) (poolQ p key)) (uniform (ZMod (q0 : ℤ).toNat))).toReal ≤ t
+
+/-- **One run outputs `p` with probability `≥ Pr[good pool]·p_z·(1 − err)`** when `A_1`'s bit
+guess succeeds with probability `≥ 1/2 + η_A + δ` on `(p, q_0)`. -/
+theorem runL12_succ_ge {η ρs ρ n fuel k L p γ : ℕ} (A : EFDecAdversary 1 N σ) (flip : Bool)
+    (hp : Odd p) (hlo : 2 ^ (η - 1) ≤ p) (hhi : p < 2 ^ η) (h4 : 4 * 2 ^ ρs < p)
+    {q0 : ℕ} [NeZero q0] (hodd : Odd q0) (hm : CRTModuli (mods q0 (fun _ : Fin 1 => p)))
+    (hq0γ : q0 ≤ 2 ^ γ) (hn2 : 2 * γ < n) (hf2 : γ < fuel) {t δ ηA : ℝ}
+    (htδ : (N + 1) * (t + 4 * (2 ^ ρs + β * 2 * 2 ^ ρs) / (rCount ρ : ℝ)) ≤ δ)
+    (hηA0 : 0 ≤ ηA) (hηA1 : ηA ≤ 1 / 2)
+    (hsucc : 1 / 2 + ηA + δ ≤ succOf (realView ρ q0 p A) (guessBit A flip ((q0 : ℤ) * p)))
+    (herr : (2 * n + 3 * fuel) * (1 - 2 * ηA ^ 2) ^ k ≤ 1)
+    (hpz : 0 ≤ 7 / 18 - (2 * 2 ^ ρs + 4) / (q0 : ℝ)) :
+    prob (iid (iid (sampEF p ρs q0) 2) β) {key | goodPool p q0 t key} *
+        ((7 / 18 - (2 * 2 ^ ρs + 4) / (q0 : ℝ)) * (1 - (2 * n + 3 * fuel) * (1 - 2 * ηA ^ 2) ^ k))
+      ≤ prob ((blkEF (sampEF p ρs q0) β L).bind (runL12 η ρs ρ n fuel k A flip ((q0 : ℤ) * p)))
+          {some (p : ℤ)} := by
+  set er := (2 * n + 3 * fuel) * (1 - 2 * ηA ^ 2) ^ k
+  have her : 0 ≤ 1 - er := by linarith
+  unfold blkEF
+  rw [PMF.bind_bind]
+  refine prob_bind_ge_mul _ _ _ _ (mul_nonneg hpz her) fun key hkey hks => ?_
+  rw [PMF.bind_bind]
+  have hpair : 7 / 18 - (2 * 2 ^ ρs + 4) / (q0 : ℝ) ≤
+      prob (pairD (sampEF p ρs q0)) {z | pairGood p (2 ^ ρs) n fuel q0 z} := by
+    rw [sampEF_eq_fin, pairD_map_uniform]
+    have h := prob_pairGood_ge_coins (p := p) (ρ := ρs) (N := q0) hq0γ hn2 hf2 (NeZero.pos q0)
+      le_rfl (q0 := (q0 : ℤ)) le_rfl
+    have hq0r : (0 : ℝ) < q0 := by exact_mod_cast NeZero.pos q0
+    rw [div_self hq0r.ne', one_pow, one_mul] at h
+    exact h
+  refine (mul_le_mul_of_nonneg_right hpair her).trans ?_
+  refine prob_bind_ge_mul _ _ _ _ her fun z hz _ => ?_
+  rw [PMF.bind_map]
+  have hall : ∀ ys ∈ (iid (sampEF p ρs q0) L).support,
+      1 - er ≤ prob (runL12 η ρs ρ n fuel k A flip ((q0 : ℤ) * p) (key, z, ys)) {some (p : ℤ)} := by
+    intro ys hys
+    have := runL12_correct A flip hp hlo hhi h4 hodd hm key hks hkey htδ hηA0 hηA1 hsucc z hz ys
+      hys (n := n) (fuel := fuel) (k := k)
+    have hc : prob (runL12 η ρs ρ n fuel k A flip ((q0 : ℤ) * p) (key, z, ys)) {some (p : ℤ)} =
+        1 - prob (runL12 η ρs ρ n fuel k A flip ((q0 : ℤ) * p) (key, z, ys))
+          {o | o ≠ some (p : ℤ)} := by
+      rw [← prob_compl]; congr 1; ext o; simp
+    rw [hc]; linarith
+  have := prob_bind_ge_mul (iid (sampEF p ρs q0) L)
+    (fun ys => runL12 η ρs ρ n fuel k A flip ((q0 : ℤ) * p) (key, z, ys)) {some (p : ℤ)} Set.univ
+    her (fun ys _ hys => hall ys hys)
+  rw [prob_univ, one_mul] at this
+  exact this
+
 end FheSchemes.BatchDGHV.L12
