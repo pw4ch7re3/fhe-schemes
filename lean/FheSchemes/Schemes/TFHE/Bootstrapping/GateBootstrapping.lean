@@ -35,7 +35,8 @@ Remark (relation to FHEW): the refresh procedure of [DM15, §4, Definition 1, Al
 Theorem 8] accumulates `b + ∑ a_i s_i` in a homomorphic accumulator and extracts its most
 significant bit; [CGGI20, §6.1] replaces the accumulator by the blind rotation of a test vector
 (Algorithm 4) and the GSW internal product by the external product. DM15's own accumulator
-(§5, Ring-GSW over `ℤ_Q`) is not formalized here.
+(§5, Ring-GSW over `ℤ_Q`) is in `Variants/DM15` (Algorithm 1, Fact 9), `Variants/DM15MsbExtract`
+(Algorithm 2) and `Variants/DM15Invertible` (invertibility part of the proof of Fact 12).
 
 Remark (checked against the text): the last paragraph of the proof of Theorem 6.2 swaps the two
 cases ("the message is equal to `μ₁`" when `|φ| < 1/4 - δ`); the theorem statement (and the
