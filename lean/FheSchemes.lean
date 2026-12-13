@@ -106,3 +106,9 @@ import FheSchemes.Schemes.DGHV.Security.Reduction
 import FheSchemes.Schemes.DGHV.Leveled.Security
 import FheSchemes.Common.LangWeil.Basic
 import FheSchemes.Common.LangWeil.PlaneAverage
+import FheSchemes.Common.LangWeil.WeightedDet
+import FheSchemes.Common.LangWeil.GaussCoprime
+import FheSchemes.Common.LangWeil.LinearChange
+import FheSchemes.Common.LangWeil.Biv
+import FheSchemes.Common.LangWeil.TopForm
+import FheSchemes.Common.LangWeil.PlaneBezout
