@@ -7,7 +7,7 @@ import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 import Mathlib.FieldTheory.Minpoly.IsIntegrallyClosed
 
 /-!
-# The concrete base ring `ℤ[i][W]/Φ_p(W)` of GL25 ([GL25, §2.1, §3.1, §3.3, §4.1])
+# The concrete base ring `ℤ[i][W]/Φ_p(W)` of GL25 ([GL25, §2.1, §3.1, §3.4, §4.1])
 
 [GL25, §2.1] fixes `n = 2^m`, an odd `p`, and
 

@@ -94,6 +94,7 @@ import FheSchemes.Schemes.GL.Scheme
 import FheSchemes.Schemes.GL.Automorphisms
 import FheSchemes.Schemes.GL.BaseRing
 import FheSchemes.Schemes.GL.Rescale
+import FheSchemes.Schemes.GL.Encoding
 import FheSchemes.Lattice.NTRU.Assumption
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness

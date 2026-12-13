@@ -2,6 +2,7 @@
 Copyright (c) 2026. Released under the MIT license (see LICENSE).
 -/
 import Mathlib.RingTheory.AdjoinRoot
+import Mathlib.Algebra.Polynomial.Roots
 
 /-!
 # Coefficientwise maps on `R[X]/(f)` for monic `f`
@@ -15,6 +16,10 @@ additive, e.g. rounding) `mapCoeff F x = Σ_k F(x_k) X^k`.
   `c·mapCoeff F x + mapCoeff G x = x`. Applied with `F = ⌊·/q⌉` and `G` the rounding residue,
   this lifts the decomposition `a = q·⌊a/q⌉ + (a − q·⌊a/q⌉)` through nested quotient rings
   (used for the rescaling by `q_o` in [GL25, §2.3]).
+* `eq_zero_of_forall_lift`: if a family of homs `φ_t : R → K` is jointly injective and, for
+  each `t`, `x_{t,0}, …, x_{t,d−1}` are distinct roots of `f^{φ_t}`, then the evaluations
+  `y ↦ y^{φ_t}(x_{t,j})` are jointly injective on `R[X]/(f)` (a polynomial of degree `< d` with
+  `d` roots vanishes). Iterated, this gives injectivity of the matrix decoding of [GL25, §3.1].
 -/
 
 namespace FheSchemes.AdjoinRootCoeff
@@ -72,5 +77,42 @@ theorem mapCoeff_decomp (hd : 0 < f.natDegree) (c : R) (F G : R → R)
     ← Finset.sum_add_distrib]
   refine congrArg _ (Finset.sum_congr rfl fun k _ => ?_)
   rw [← mul_assoc, ← C_mul, ← add_mul, ← C_add, hFG]
+
+omit [Nontrivial R] in
+include hf in
+/-- **Lemma** (joint injectivity of evaluations). -/
+theorem eq_zero_of_forall_lift (hd : 0 < f.natDegree) {K : Type*} [Field K] {ι : Type*}
+    (φ : ι → R →+* K) (hφ : ∀ r, (∀ t, φ t r = 0) → r = 0) (x : ι → Fin f.natDegree → K)
+    (hx : ∀ t, Function.Injective (x t)) (hroot : ∀ t j, f.eval₂ (φ t) (x t j) = 0)
+    (y : AdjoinRoot f) (hy : ∀ t j, AdjoinRoot.lift (φ t) (x t j) (hroot t j) y = 0) : y = 0 := by
+  have hc : ∀ k, coeff hf y k = 0 := by
+    intro k
+    refine hφ _ fun t => ?_
+    let Q : K[X] := ∑ k : Fin f.natDegree, C (φ t (coeff hf y k)) * X ^ (k : ℕ)
+    have hQ : Q = 0 := by
+      refine eq_zero_of_natDegree_lt_card_of_eval_eq_zero Q (hx t) (fun j => ?_) ?_
+      · have := hy t j
+        rw [← mk_sum_coeff hf hd y, AdjoinRoot.lift_mk, eval₂_finsetSum] at this
+        simpa [Q, eval_finsetSum] using this
+      · rw [Fintype.card_fin]
+        by_cases hQ0 : Q = 0
+        · rw [hQ0, natDegree_zero]; exact hd
+        · exact (natDegree_lt_iff_degree_lt hQ0).2 (degree_sum_fin_lt _)
+    by_cases hk : k < f.natDegree
+    · have := congrArg (fun P => P.coeff k) hQ
+      simp only [Q, finsetSum_coeff, coeff_C_mul_X_pow, coeff_zero] at this
+      rw [Finset.sum_eq_single ⟨k, hk⟩ (fun j _ hj => by
+        have : k ≠ (j : ℕ) := fun h => hj (Fin.ext h.symm)
+        simp [this]) (by simp)] at this
+      simpa using this
+    · rw [coeff, Polynomial.coeff_eq_zero_of_natDegree_lt, map_zero]
+      have : (AdjoinRoot.modByMonicHom hf y).natDegree < f.natDegree := by
+        induction y using AdjoinRoot.induction_on with
+        | ih P =>
+          rw [AdjoinRoot.modByMonicHom_mk]
+          exact natDegree_modByMonic_lt P hf (fun h => by simp [h] at hd)
+      omega
+  rw [← mk_sum_coeff hf hd y]
+  simp [hc]
 
 end FheSchemes.AdjoinRootCoeff
