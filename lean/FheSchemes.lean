@@ -55,6 +55,7 @@ import FheSchemes.Lattice.KeySwitch.Algorithms
 import FheSchemes.Lattice.KeySwitch.Correctness
 import FheSchemes.Schemes.BGV.KeySwitch
 import FheSchemes.Schemes.BGV.Automorphism
+import FheSchemes.Schemes.BGV.LinearTransform
 import FheSchemes.Schemes.BFV.KeySwitch
 import FheSchemes.Schemes.BFV.Mult.Algorithms
 import FheSchemes.Schemes.BFV.Mult.Correctness
