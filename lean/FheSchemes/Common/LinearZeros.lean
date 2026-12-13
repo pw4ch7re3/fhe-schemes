@@ -82,6 +82,18 @@ theorem card_ker_two (M : O → κ → F) {o₁ o₂ : O} {k₁ k₂ : κ}
   have := congrFun he l
   simpa using this
 
+/-- Renaming the variables along `σ ≃ τ` keeps the number of zeros. -/
+lemma card_zeros_rename {σ τ : Type*} [Fintype σ] [Fintype τ] [DecidableEq σ] [DecidableEq τ]
+    (e : σ ≃ τ) (p : MvPolynomial σ F) :
+    #{u : σ → F | eval u p = 0} = #{f : τ → F | eval f (rename e p) = 0} := by
+  refine card_bij' (fun u _ => u ∘ e.symm) (fun f _ => f ∘ e) ?_ ?_ ?_ ?_
+  · intro u hu; simp only [mem_filter, mem_univ, true_and] at hu ⊢
+    rw [eval_rename]; convert hu using 3; funext s; simp
+  · intro f hf; simp only [mem_filter, mem_univ, true_and] at hf ⊢
+    rwa [eval_rename] at hf
+  · intro u _; funext s; simp
+  · intro f _; funext s; simp
+
 /-- **[CNT12, Lemma 2, first part]** (Schwartz–Zippel): a nonzero polynomial of total degree
 `D` over `F` has at most `D·|F|^{|σ|−1}` zeros in `F^σ`. -/
 theorem card_eval_eq_zero_le {σ : Type*} [Fintype σ] [DecidableEq σ] {p : MvPolynomial σ F}

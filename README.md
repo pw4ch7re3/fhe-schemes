@@ -105,6 +105,13 @@ graph TD
   BZ["Common/BilinearZeros<br/>zeros of a bilinear form mod q"] --> QH["Common/Probability/QuadraticHash<br/>CMNT11 Lemma 4.2"]
   PH --> QH
   QH --> QHC["Common/Probability/QuadraticHashCRT<br/>CMNT11 Corollary 4.1 (CRT)"]
+  MLF["Common/MultilinearFactor<br/>CNT12 §4.1: reducible P_a splits"] --> MLZ["Common/MultilinearZeros<br/>#V_a ≤ q^(N−1)+(d−1)²q^(N−2) for irreducible P_a"]
+  LZ["Common/LinearZeros<br/>kernel counts, CNT12 Lemma 2 part 1 (Schwartz–Zippel)"] --> MLZ
+  PH --> MLH["Common/Probability/MultilinearHash<br/>CNT12 Theorem 2 (no Lang–Weil)"]
+  MLZ --> MLH
+  LZ --> CM["Common/CafureMatera<br/>CNT12 Lemma 2 part 2 (stated)"]
+  MLH --> MLHCM["Common/Probability/MultilinearHashCM<br/>CNT12 Theorem 2 via Cafure–Matera hypothesis"]
+  CM --> MLHCM
   QKey --> QD1["Schemes/DGHV/Variants/QuadraticKeyLemmaD1<br/>CMNT11 Lemma D.1 (fixed key)"]
   L43 --> QD1
   QH --> QD1
