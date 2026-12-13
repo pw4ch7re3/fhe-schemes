@@ -226,4 +226,130 @@ theorem abs_integral_mul_sub_le {μ : Measure α} {c p q : α → ℝ} (hc : Mea
           _ = θ / 2 * q x := by ring
     _ = θ / 2 * ∫ x, q x ∂μ := integral_const_mul _ _
 
+/-! ### Advantage with `m` samples and per-sample post-processing -/
+
+/-- **Definition** (distinguishing advantage of a test `A` given `m` independent samples). -/
+noncomputable def advM (m : ℕ) (A : (Fin m → α) → ℝ) (P Q : Measure α) : ℝ :=
+  |∫ x, A x ∂(Measure.pi fun _ => P) - ∫ x, A x ∂(Measure.pi fun _ => Q)|
+
+lemma abs_sub_ge_of_close {a b a' b' x y : ℝ} (h1 : |a - a'| ≤ x) (h2 : |b - b'| ≤ y) :
+    |a' - b'| - (x + y) ≤ |a - b| := by
+  have := abs_sub_abs_le_abs_sub (a' - b') (a - b)
+  have h3 : |(a' - b') - (a - b)| ≤ x + y := by
+    calc |(a' - b') - (a - b)| = |(a - a') - (b - b')| := by rw [← abs_neg]; congr 1; ring
+      _ ≤ |a - a'| + |b - b'| := abs_sub _ _
+      _ ≤ x + y := add_le_add h1 h2
+  linarith
+
+/-- **Theorem** (hybrid argument). Replacing both distributions by `ε`- and `δ`-close ones
+changes the advantage of a test by at most `m(ε + δ)`. -/
+theorem advM_ge_of_sdClose {m : ℕ} {A : (Fin m → α) → ℝ} (hA : IsTest A) {P P' Q Q' : Measure α}
+    [IsProbabilityMeasure P] [IsProbabilityMeasure P'] [IsProbabilityMeasure Q]
+    [IsProbabilityMeasure Q'] {ε δ : ℝ} (hε : 0 ≤ ε) (hδ : 0 ≤ δ) (hP : SDClose P P' ε)
+    (hQ : SDClose Q Q' δ) : advM m A P' Q' - m * (ε + δ) ≤ advM m A P Q := by
+  have h1 := SDClose.pi hε hP m A hA
+  have h2 := SDClose.pi hδ hQ m A hA
+  have := abs_sub_ge_of_close h1 h2
+  unfold advM
+  linarith
+
+variable {γ ω : Type*} [MeasurableSpace γ] [MeasurableSpace ω]
+
+/-- **Definition.** Post-processing each of `m` samples with a fresh coin `f ← R` and a map `τ`,
+then running `A`; the result is averaged over the coins. -/
+noncomputable def postAvg (m : ℕ) (R : Measure γ) (τ : α × γ → ω) (A : (Fin m → ω) → ℝ) :
+    (Fin m → α) → ℝ :=
+  fun xs => ∫ fs, A (fun i => τ (xs i, fs i)) ∂(Measure.pi fun _ : Fin m => R)
+
+lemma isTest_postAvg {m : ℕ} (R : Measure γ) [IsProbabilityMeasure R] {τ : α × γ → ω}
+    (hτ : Measurable τ) {A : (Fin m → ω) → ℝ} (hA : IsTest A) : IsTest (postAvg m R τ A) := by
+  have hm : Measurable fun p : (Fin m → α) × (Fin m → γ) => A (fun i => τ (p.1 i, p.2 i)) :=
+    hA.1.comp (measurable_pi_iff.2 fun i => hτ.comp
+      (((measurable_pi_apply i).comp measurable_fst).prodMk
+        ((measurable_pi_apply i).comp measurable_snd)))
+  exact SDClose.isTest_integral_right ⟨hm, fun p => hA.2 _⟩ _
+
+/-- **Theorem** (per-sample reductions). Running `postAvg m R τ A` on `m` samples of `P` is
+running `A` on `m` samples of `τ(P ⊗ R)`. -/
+theorem integral_postAvg {m : ℕ} (P : Measure α) [IsProbabilityMeasure P] (R : Measure γ)
+    [IsProbabilityMeasure R] {τ : α × γ → ω} (hτ : Measurable τ) {A : (Fin m → ω) → ℝ}
+    (hA : IsTest A) :
+    ∫ xs, postAvg m R τ A xs ∂(Measure.pi fun _ => P) =
+      ∫ ys, A ys ∂(Measure.pi fun _ : Fin m => (P.prod R).map τ) := by
+  have : IsProbabilityMeasure ((P.prod R).map τ) :=
+    (Measure.isProbabilityMeasure_map_iff hτ.aemeasurable).2 inferInstance
+  have hm : Measurable fun p : (Fin m → α) × (Fin m → γ) => A (fun i => τ (p.1 i, p.2 i)) :=
+    hA.1.comp (measurable_pi_iff.2 fun i => hτ.comp
+      (((measurable_pi_apply i).comp measurable_fst).prodMk
+        ((measurable_pi_apply i).comp measurable_snd)))
+  have e := measurePreserving_arrowProdEquivProdArrow α γ (Fin m) (fun _ => P) (fun _ => R)
+  symm
+  calc ∫ ys, A ys ∂(Measure.pi fun _ : Fin m => (P.prod R).map τ)
+      = ∫ z, A (fun i => τ (z i)) ∂(Measure.pi fun _ : Fin m => P.prod R) := by
+        rw [← Measure.pi_map_pi (fun _ => hτ.aemeasurable)]
+        exact integral_map (φ := fun x : Fin m → α × γ => fun i => τ (x i))
+          (measurable_pi_iff.2 fun i => hτ.comp (measurable_pi_apply i)).aemeasurable
+          hA.1.aestronglyMeasurable
+    _ = ∫ p, A (fun i => τ (p.1 i, p.2 i)) ∂((Measure.pi fun _ : Fin m => P).prod
+          (Measure.pi fun _ : Fin m => R)) :=
+        (e.integral_comp (MeasurableEquiv.measurableEmbedding _)
+          (fun p => A (fun i => τ (p.1 i, p.2 i))))
+    _ = _ := integral_prod _ (IsTest.integrable (f := fun p : (Fin m → α) × (Fin m → γ) =>
+          A (fun i => τ (p.1 i, p.2 i))) ⟨hm, fun p => hA.2 _⟩ _)
+
+theorem advM_postAvg {m : ℕ} (P Q : Measure α) [IsProbabilityMeasure P] [IsProbabilityMeasure Q]
+    (R : Measure γ) [IsProbabilityMeasure R] {τ : α × γ → ω} (hτ : Measurable τ)
+    {A : (Fin m → ω) → ℝ} (hA : IsTest A) :
+    advM m (postAvg m R τ A) P Q = advM m A ((P.prod R).map τ) ((Q.prod R).map τ) := by
+  unfold advM; rw [integral_postAvg P R hτ hA, integral_postAvg Q R hτ hA]
+
+/-! ### Rearranging products -/
+
+/-- `((x, y), z) ↦ ((x, z), y)`. -/
+def swapInner {α β γ : Type*} (p : (α × β) × γ) : (α × γ) × β := ((p.1.1, p.2), p.1.2)
+
+lemma measurable_swapInner {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    [MeasurableSpace γ] : Measurable (swapInner : (α × β) × γ → (α × γ) × β) := by
+  unfold swapInner; fun_prop
+
+/-- **Theorem.** `((μ ⊗ ν) ⊗ ρ).map swapInner = (μ ⊗ ρ) ⊗ ν`. -/
+theorem map_swapInner {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
+    [MeasurableSpace γ] (μ : Measure α) (ν : Measure β) (ρ : Measure γ) [SFinite μ] [SFinite ν]
+    [SFinite ρ] : ((μ.prod ν).prod ρ).map swapInner = (μ.prod ρ).prod ν := by
+  have e1 := (measurePreserving_prodAssoc μ ν ρ).map_eq
+  have e2 := (measurePreserving_prodAssoc μ ρ ν).map_eq
+  have hs : swapInner = (MeasurableEquiv.prodAssoc (α := α) (β := γ) (γ := β)).symm ∘
+      (Prod.map id Prod.swap) ∘ (MeasurableEquiv.prodAssoc (α := α) (β := β) (γ := γ)) := by
+    ext p <;> rfl
+  rw [hs]
+  calc ((μ.prod ν).prod ρ).map ((MeasurableEquiv.prodAssoc (α := α) (β := γ) (γ := β)).symm ∘
+        (Prod.map id Prod.swap) ∘ (MeasurableEquiv.prodAssoc (α := α) (β := β) (γ := γ)))
+      = (((μ.prod ν).prod ρ).map (MeasurableEquiv.prodAssoc (α := α) (β := β) (γ := γ))).map
+          ((MeasurableEquiv.prodAssoc (α := α) (β := γ) (γ := β)).symm ∘
+            (Prod.map id Prod.swap)) := by
+        rw [Measure.map_map (by fun_prop) (MeasurableEquiv.measurable _)]; rfl
+    _ = ((μ.prod (ν.prod ρ)).map (Prod.map id Prod.swap)).map
+          (MeasurableEquiv.prodAssoc (α := α) (β := γ) (γ := β)).symm := by
+        rw [e1, Measure.map_map (MeasurableEquiv.measurable _) (by fun_prop)]
+    _ = (μ.prod (ρ.prod ν)).map (MeasurableEquiv.prodAssoc (α := α) (β := γ) (γ := β)).symm := by
+        congr 1
+        conv_lhs => rw [← Measure.map_id (μ := μ)]
+        rw [← Measure.map_prod_map _ _ measurable_id measurable_swap, Measure.map_id,
+          Measure.prod_swap]
+        simp only [Measure.map_id]
+    _ = (μ.prod ρ).prod ν := by
+        rw [← e2, Measure.map_map (MeasurableEquiv.measurable _) (MeasurableEquiv.measurable _)]
+        simp
+
+/-- **Theorem.** `pi (fun _ : Fin 1 => μ) = μ.map (fun x _ => x)`. -/
+theorem pi_fin_one (μ : Measure α) [SigmaFinite μ] :
+    Measure.pi (fun _ : Fin 1 => μ) = μ.map fun x _ => x := by
+  have h := (measurePreserving_funUnique μ (Fin 1)).map_eq
+  conv_rhs => rw [← h]
+  rw [Measure.map_map (by fun_prop) (MeasurableEquiv.measurable _)]
+  have : ((fun x : α => fun _ : Fin 1 => x) ∘ MeasurableEquiv.funUnique (Fin 1) α) = id := by
+    ext f i; simp [Fin.fin_one_eq_zero i]
+  rw [this, Measure.map_id]
+  rfl
+
 end FheSchemes

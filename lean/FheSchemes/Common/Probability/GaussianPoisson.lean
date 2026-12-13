@@ -255,4 +255,16 @@ theorem gTheta_le {s : ℝ} (hs : 0 < s) :
   have : 2 * q / (1 - q) = q / (1 - q) + q / (1 - q) := by ring
   linarith
 
+/-- **Theorem.** `θ` is antitone on `(0, ∞)`. -/
+theorem gTheta_anti {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) : gTheta b ≤ gTheta a := by
+  unfold gTheta
+  have hb : 0 < b := ha.trans_le hab
+  have := (summable_theta_term hb).tsum_le_tsum (fun n => by
+    rw [exp_le_exp]
+    have : a ^ 2 ≤ b ^ 2 := pow_le_pow_left₀ ha.le hab 2
+    have : 0 ≤ (n : ℝ) ^ 2 := sq_nonneg _
+    have := mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_right ‹a ^ 2 ≤ b ^ 2› this) pi_pos.le
+    linarith) (summable_theta_term ha)
+  linarith
+
 end FheSchemes

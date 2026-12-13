@@ -31,7 +31,7 @@ instance : IsProbabilityMeasure (volume : Measure Torus) := ⟨UnitAddCircle.mea
 /-- **Definition.** `x mod 1`. -/
 def modOne (x : ℝ) : Torus := (x : UnitAddCircle)
 
-lemma measurable_modOne : Measurable modOne := AddCircle.measurable_mk'
+@[fun_prop] lemma measurable_modOne : Measurable modOne := AddCircle.measurable_mk'
 
 lemma modOne_add_int (x : ℝ) (n : ℤ) : modOne (x + n) = modOne x := by
   unfold modOne; rw [AddCircle.coe_add]; simp
