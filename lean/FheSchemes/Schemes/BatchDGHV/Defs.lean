@@ -24,7 +24,8 @@ import FheSchemes.Common.ArithCircuit
 * `Permitted` ([CLT13, App. A]): "a permitted circuit [is] one where for any `i ⩾ 1` and any
   set of integers inputs less than `ℓ^i·2^{i(α'+ρ'+2)}` in absolute value, the generalized
   circuit's output has absolute value at most `2^{i(η−3−n)}` with `n = ⌈log₂(λ+1)⌉`".
-  Circuits are `ACirc t`, their generalization to the integers is `ACirc.toPoly`.
+  As in [DGHV10], a circuit is represented by its generalization to the integers, the integer
+  polynomial it computes (for a gate-by-gate circuit `C : ACirc t` this is `C.toPoly`).
 -/
 
 namespace FheSchemes.BatchDGHV
@@ -52,9 +53,9 @@ structure KeyInv {ℓ τ : ℕ} (ρ ρ' : ℕ) (p : Fin ℓ → ℕ) (pk : Publi
   Pi : ∀ i j, ∃ w : ℤ, |w| < 2 ^ ρ ∧ pk.Pi i ≡ 2 * w + δ i j * 2 ^ (ρ' + 1) [ZMOD p j]
 
 /-- **Definition** (permitted circuit, [CLT13, App. A]). -/
-def Permitted {t : ℕ} (ℓ α' ρ' η n : ℕ) (C : ACirc t) : Prop :=
+def Permitted {t : ℕ} (ℓ α' ρ' η n : ℕ) (f : MvPolynomial (Fin t) ℤ) : Prop :=
   ∀ i : ℕ, 1 ≤ i → ∀ x : Fin t → ℤ,
     (∀ k, |x k| < (ℓ : ℤ) ^ i * 2 ^ (i * (α' + ρ' + 2))) →
-      |MvPolynomial.eval x C.toPoly| ≤ 2 ^ (i * (η - 3 - n))
+      |MvPolynomial.eval x f| ≤ 2 ^ (i * (η - 3 - n))
 
 end FheSchemes.BatchDGHV

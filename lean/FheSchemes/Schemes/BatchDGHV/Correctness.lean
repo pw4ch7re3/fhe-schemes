@@ -203,50 +203,60 @@ lemma eval_modEq {n : ℕ} (f : MvPolynomial (Fin t) ℤ) {c c' : Fin t → ℤ}
     fun d => MvPolynomial.eval₂_comp (Int.castRingHom (ZMod n)) d f
   rw [e, e]; congr 1; funext i; exact (ZMod.intCast_eq_intCast_iff _ _ _).2 (h i)
 
+/-- **The core of Lemma 1** ([CLT13, App. A], eq. (16) and the step after it), for one slot.
+If `v ≡ f(N⃗) (mod p_j)` with `|N_k| < ℓ·2^{α'+ρ'+2}`, `N_k ≡ m_k (mod 2)` and `f` permitted,
+then `[v]_{p_j} = f(N⃗)` and `[v]_{p_j} mod 2 = f(m⃗)`. -/
+theorem slot_dec {ρ' α' η n pj : ℕ} {f : MvPolynomial (Fin t) ℤ}
+    (hf : Permitted ℓ α' ρ' η n f) (hp : 2 ^ (η - 1) ≤ pj) (hn : 1 ≤ n) (hη : n + 4 ≤ η) {v : ℤ}
+    {N : Fin t → ℤ} {m : Fin t → ZMod 2} (hv : v ≡ MvPolynomial.eval N f [ZMOD pj])
+    (hN : ∀ k, |N k| < (ℓ : ℤ) * 2 ^ (α' + ρ' + 2)) (hm : ∀ k, (N k : ZMod 2) = m k) :
+    centered (v : ZMod pj) = MvPolynomial.eval N f ∧
+      (centered (v : ZMod pj) : ZMod 2) =
+        MvPolynomial.eval m (MvPolynomial.map (Int.castRingHom (ZMod 2)) f) := by
+  have hbd := hf 1 le_rfl N fun k => by simpa using hN k
+  rw [one_mul] at hbd
+  set F := MvPolynomial.eval N f
+  have hpj : (2 : ℤ) ^ (η - 1) ≤ pj := by exact_mod_cast hp
+  have hsmall : 2 * |F| < pj := by
+    have h3 : (2 : ℤ) ^ (η - 3 - n) ≤ 2 ^ (η - 4) :=
+      pow_le_pow_right₀ (by norm_num : (1 : ℤ) ≤ 2) (show η - 3 - n ≤ η - 4 by omega)
+    have h4 : (2 : ℤ) ^ (η - 1) = 8 * 2 ^ (η - 4) := by
+      rw [show η - 1 = (η - 4) + 3 by omega, pow_add]; ring
+    have : (0 : ℤ) < 2 ^ (η - 4) := by positivity
+    linarith
+  have : NeZero pj := ⟨by
+    have : (0 : ℤ) < pj := lt_of_lt_of_le (by positivity) hpj
+    exact_mod_cast this.ne'⟩
+  have hcen : centered (v : ZMod pj) = F := by
+    rw [(ZMod.intCast_eq_intCast_iff _ _ _).2 hv]
+    exact centered_intCast_of_small hsmall
+  refine ⟨hcen, ?_⟩
+  rw [hcen, MvPolynomial.eval_map]
+  rw [show ((F : ℤ) : ZMod 2) = Int.castRingHom (ZMod 2) F from rfl,
+    MvPolynomial.eval₂_comp (Int.castRingHom (ZMod 2))]
+  congr 1; funext k; exact hm k
+
 /-- **Lemma 1** ([CLT13, §3.2, proof in App. A]) in the form of **Definition 4**: Batch DGHV
 is correct for permitted circuits. Encrypt plaintext vectors `m⃗_1, …, m⃗_t` with any coins
-in range, evaluate a permitted `C`, decrypt: slot `j` holds `C(m⃗_1[j], …, m⃗_t[j])`.
-Parameter conditions: `p_j ⩾ 2^{η−1}` (`η`-bit primes), `1 ⩽ n`, `n + 4 ⩽ η`, and `hpar`: the
-fresh noise bound (15) is below the input bound `ℓ·2^{α'+ρ'+2}` of permitted circuits. -/
+in range, evaluate a circuit `C` whose generalization `C.toPoly` is permitted, decrypt: slot
+`j` holds `C(m⃗_1[j], …, m⃗_t[j])`. Parameter conditions: `p_j ⩾ 2^{η−1}` (`η`-bit primes),
+`1 ⩽ n`, `n + 4 ⩽ η`, and `hpar`: the fresh noise bound (15) is below the input bound `ℓ·2^{α'+ρ'+2}`
+of permitted circuits. -/
 theorem lemma_1 {ρ ρ' α α' η n : ℕ} {p : Fin ℓ → ℕ} {pk : PublicKey ℓ τ}
     (hk : KeyInv ρ ρ' p pk) (hp : ∀ j, 2 ^ (η - 1) ≤ p j) (hn : 1 ≤ n) (hη : n + 4 ≤ η)
     (hpar : noiseB ℓ τ ρ ρ' α α' < (ℓ : ℤ) * 2 ^ (α' + ρ' + 2))
-    {C : ACirc t} (hC : Permitted ℓ α' ρ' η n C) (m : Fin t → Fin ℓ → ZMod 2)
+    {C : ACirc t} (hC : Permitted ℓ α' ρ' η n C.toPoly) (m : Fin t → Fin ℓ → ZMod 2)
     {b : Fin t → Fin τ → ℤ} {b' : Fin t → Fin ℓ → ℤ} (hb : ∀ k i, |b k i| < 2 ^ α)
     (hb' : ∀ k i, |b' k i| < 2 ^ α') :
     dec p (eval pk C fun k => enc pk (m k) (b k) (b' k)) = fun j => evalPlain C fun k => m k j := by
   funext j
   choose N hN hNm hNb using fun k => enc_noise hk (m k) (hb k) (hb' k) j
   set c : Fin t → ℤ := fun k => enc pk (m k) (b k) (b' k)
-  -- evaluation modulo `p_j`
   have h1 : eval pk C c ≡ MvPolynomial.eval c C.toPoly [ZMOD p j] := by
     have := ACirc.evalRed_cast (n := p j) (redX0 pk) (fun z => (ZMod.intCast_eq_intCast_iff _ _ _).2
       (redX0_modEq hk.x0_pos (hk.dvd_x0 j) z)) c C
     exact (ZMod.intCast_eq_intCast_iff _ _ _).1 this
-  have h2 : eval pk C c ≡ MvPolynomial.eval (fun k => N k) C.toPoly [ZMOD p j] :=
-    h1.trans (eval_modEq _ fun k => hN k)
-  -- the size bound from `Permitted` with `i = 1`
-  have hbd := hC 1 le_rfl (fun k => N k) fun k => by
-    simpa using (hNb k).trans_lt hpar
-  rw [one_mul] at hbd
-  set F := MvPolynomial.eval (fun k => N k) C.toPoly
-  have hpj : (2 : ℤ) ^ (η - 1) ≤ p j := by exact_mod_cast hp j
-  have hsmall : 2 * |F| < p j := by
-    have h3 : (2 : ℤ) ^ (η - 3 - n) ≤ 2 ^ (η - 4) := pow_le_pow_right₀ (by norm_num) (by omega)
-    have h4 : (2 : ℤ) ^ (η - 1) = 8 * 2 ^ (η - 4) := by
-      rw [show η - 1 = (η - 4) + 3 by omega, pow_add]; ring
-    have : (0 : ℤ) < 2 ^ (η - 4) := by positivity
-    linarith
-  have : NeZero (p j) := ⟨by
-    have : (0 : ℤ) < p j := lt_of_lt_of_le (by positivity) hpj
-    exact_mod_cast this.ne'⟩
-  have hcen : centered ((eval pk C c : ℤ) : ZMod (p j)) = F := by
-    rw [(ZMod.intCast_eq_intCast_iff _ _ _).2 h2]
-    exact centered_intCast_of_small hsmall
-  simp only [dec, hcen, evalPlain, MvPolynomial.eval_map, F]
-  rw [show ((MvPolynomial.eval (fun k => N k) C.toPoly : ℤ) : ZMod 2) = Int.castRingHom (ZMod 2)
-    (MvPolynomial.eval (fun k => N k) C.toPoly) from rfl,
-    MvPolynomial.eval₂_comp (Int.castRingHom (ZMod 2))]
-  congr 1; funext k; exact hNm k
+  exact (slot_dec hC (hp j) hn hη (h1.trans (eval_modEq _ fun k => hN k))
+    (fun k => (hNb k).trans_lt hpar) hNm).2
 
 end FheSchemes.BatchDGHV
