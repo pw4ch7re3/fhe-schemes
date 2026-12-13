@@ -104,3 +104,5 @@ import FheSchemes.Common.RoundingPolyUnique
 import FheSchemes.Common.MvPolyDegree
 import FheSchemes.Schemes.DGHV.Security.Reduction
 import FheSchemes.Schemes.DGHV.Leveled.Security
+import FheSchemes.Common.LangWeil.Basic
+import FheSchemes.Common.LangWeil.PlaneAverage

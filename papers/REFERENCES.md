@@ -23,6 +23,7 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CNT12 | J.-S. Coron, D. Naccache, M. Tibouchi | Public Key Compression and Modulus Switching for Fully Homomorphic Encryption over the Integers | EUROCRYPT 2012 | IACR ePrint 2011/440 |
 | CLT13 | J.-S. Coron, T. Lepoint, M. Tibouchi | Batch Fully Homomorphic Encryption over the Integers | EUROCRYPT 2013 | IACR ePrint 2013/036 |
 | CS15 | J. H. Cheon, D. Stehlé | Fully Homomorphic Encryption over the Integers Revisited | EUROCRYPT 2015 | IACR ePrint 2016/837 |
+| CM06 | A. Cafure, G. Matera | Improved explicit estimates on the number of solutions of equations over a finite field | Finite Fields Appl. 12(2), 2006 | arXiv math/0405302v1 (PDF to be added; numbering follows the arXiv version) |
 
 ## Where each paper is used
 
