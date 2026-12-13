@@ -97,6 +97,8 @@ import FheSchemes.Common.CarrySave
 import FheSchemes.Schemes.DGHV.Security.Reduction
 import FheSchemes.Schemes.DGHV.Leveled.Security
 import FheSchemes.Common.CRT
+import FheSchemes.Common.KernelCard
+import FheSchemes.Common.DiagDominant
 import FheSchemes.Schemes.BatchDGHV.Defs
 import FheSchemes.Schemes.BatchDGHV.Algorithms
 import FheSchemes.Schemes.BatchDGHV.Correctness
