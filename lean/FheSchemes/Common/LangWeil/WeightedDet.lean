@@ -108,3 +108,59 @@ theorem natDegree_resultant_le (f g : R[X][X]) (m n : ℕ)
     · exact absurd rfl hij
 
 end FheSchemes.LangWeil
+
+/-! ### The same bounds for total degrees of multivariate coefficients -/
+
+namespace FheSchemes.LangWeil
+
+open Polynomial Finset
+
+variable {R : Type*} [CommRing R] {σ : Type*} {N : ℕ}
+
+lemma totalDegree_prod_perm_le (M : Matrix (Fin N) (Fin N) (MvPolynomial σ R))
+    (r c : Fin N → ℕ) (h : ∀ i j, M i j ≠ 0 → (M i j).totalDegree + r i ≤ c j)
+    (σ' : Equiv.Perm (Fin N)) :
+    (∏ j, M (σ' j) j).totalDegree ≤ ∑ j, c j - ∑ i, r i := by
+  by_cases hz : ∃ j, M (σ' j) j = 0
+  · obtain ⟨j, hj⟩ := hz
+    have : ∏ k, M (σ' k) k = 0 := Finset.prod_eq_zero (i := j) (Finset.mem_univ j) hj
+    rw [this, MvPolynomial.totalDegree_zero]; exact Nat.zero_le _
+  · push Not at hz
+    have h1 : (∏ j, M (σ' j) j).totalDegree ≤ ∑ j, (M (σ' j) j).totalDegree :=
+      MvPolynomial.totalDegree_finsetProd _ _
+    have h2 : ∑ j, ((M (σ' j) j).totalDegree + r (σ' j)) ≤ ∑ j, c j :=
+      sum_le_sum fun j _ ↦ h _ _ (hz j)
+    rw [sum_add_distrib, Equiv.sum_comp σ' r] at h2
+    omega
+
+theorem totalDegree_det_le (M : Matrix (Fin N) (Fin N) (MvPolynomial σ R)) (r c : Fin N → ℕ)
+    (h : ∀ i j, M i j ≠ 0 → (M i j).totalDegree + r i ≤ c j) :
+    M.det.totalDegree ≤ ∑ j, c j - ∑ i, r i := by
+  rw [Matrix.det_apply]
+  refine MvPolynomial.totalDegree_finsetSum_le fun σ' _ ↦ ?_
+  rcases Int.units_eq_one_or (Equiv.Perm.sign σ') with hs | hs
+  · rw [hs, one_smul]; exact totalDegree_prod_perm_le M r c h σ'
+  · rw [hs, Units.neg_smul, one_smul, MvPolynomial.totalDegree_neg]
+    exact totalDegree_prod_perm_le M r c h σ'
+
+/-- **`deg Res_Y(f, g) ≤ m·n` (total degree)** for `f, g` over `R[X₁,…]` whose
+`Y^k`-coefficients have total degree `≤ m − k`, `≤ n − k`. -/
+theorem totalDegree_resultant_le (f g : (MvPolynomial σ R)[X]) (m n : ℕ)
+    (hf : ∀ k, f.coeff k ≠ 0 → (f.coeff k).totalDegree + k ≤ m)
+    (hg : ∀ k, g.coeff k ≠ 0 → (g.coeff k).totalDegree + k ≤ n) :
+    (resultant f g m n).totalDegree ≤ m * n := by
+  rw [resultant, ← sum_sylWeight m n]
+  refine totalDegree_det_le _ (fun i ↦ (i : ℕ)) (sylWeight m n) fun i j hij ↦ ?_
+  induction j using Fin.addCases with
+  | left j₁ =>
+    simp only [sylvester, Matrix.of_apply, Fin.addCases_left, sylWeight] at hij ⊢
+    split_ifs at hij with hI
+    · rw [ite_eq_left hI]; have := hg _ hij; simp only [Set.mem_Icc] at hI; omega
+    · exact absurd rfl hij
+  | right j₁ =>
+    simp only [sylvester, Matrix.of_apply, Fin.addCases_right, sylWeight] at hij ⊢
+    split_ifs at hij with hI
+    · rw [ite_eq_left hI]; have := hf _ hij; simp only [Set.mem_Icc] at hI; omega
+    · exact absurd rfl hij
+
+end FheSchemes.LangWeil
