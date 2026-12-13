@@ -147,34 +147,45 @@ theorem lemma2_2 {σ : ℝ} (hσ : 0 < σ) (H : AddSubgroup (Fin N → ZMod q))
   · simp only [hw, ↓reduceIte]; rw [hn]
     split_ifs with h1 h2 <;> simp_all
 
-/-- **Lemma** ([SS11, Lemma 2.2], upper end): `ρ_σ(L_H + v) ≤ ρ_σ(L_H)`. -/
-theorem cosetLatSum_le {σ : ℝ} (hσ : 0 < σ) (H : AddSubgroup (Fin N → ZMod q))
-    (g : Fin N → ZMod q) (u : Fin N → ℝ) :
-    cosetLatSum σ H g u ≤ cosetLatSum σ H 0 0 := by
-  classical
-  obtain ⟨hn, hs, -⟩ := poisson_series hσ H g u
-  obtain ⟨hn0, hs0, -⟩ := poisson_series hσ H 0 0
-  have hP := poisson_qary hσ H g u
+open Classical in
+/-- `ρ_σ(L_H) = (σ/q)^N·|H|·Σ_{w ∈ L_{H^⊥}} ρ_{q/σ}(w)` (Poisson summation at `v = 0`). -/
+theorem cosetLatSum_zero_eq {σ : ℝ} (hσ : 0 < σ) (H : AddSubgroup (Fin N → ZMod q)) :
+    cosetLatSum σ H 0 0 = (σ / q) ^ N * Nat.card H
+      * ∑' w : Fin N → ℤ, if modq w ∈ perp H then rho (q / σ) (fun i => (w i : ℝ)) else 0 := by
   have hP0 := poisson_qary hσ H 0 0
-  have hA : 0 ≤ (σ / q) ^ N * (Nat.card H : ℝ) := by positivity
-  have hpos := cosetLatSum_pos hσ H g u
-  rw [← abs_of_pos hpos, ← Real.norm_eq_abs, ← Complex.norm_real, hP, norm_mul]
   have h00 : ((cosetLatSum σ H 0 0 : ℝ) : ℂ) = (((σ / q) ^ N * Nat.card H : ℝ) : ℂ)
       * ((∑' w : Fin N → ℤ, if modq w ∈ perp H then rho (q / σ) (fun i => (w i : ℝ)) else 0 : ℝ)
         : ℂ) := by
     rw [hP0, Complex.ofReal_tsum]; push_cast
     congr 1; refine tsum_congr fun w => ?_
     split_ifs <;> simp [dot_comm _ 0, dot_zero_left]
-  have h00' : cosetLatSum σ H 0 0 = (σ / q) ^ N * Nat.card H
+  exact_mod_cast h00
+
+open Classical in
+/-- `ρ_σ(L_H + v) ≤ (σ/q)^N·|H|·Σ_{w ∈ L_{H^⊥}} ρ_{q/σ}(w)` (Poisson summation, triangle
+inequality). -/
+theorem cosetLatSum_le_series {σ : ℝ} (hσ : 0 < σ) (H : AddSubgroup (Fin N → ZMod q))
+    (g : Fin N → ZMod q) (u : Fin N → ℝ) :
+    cosetLatSum σ H g u ≤ (σ / q) ^ N * Nat.card H
       * ∑' w : Fin N → ℤ, if modq w ∈ perp H then rho (q / σ) (fun i => (w i : ℝ)) else 0 := by
-    exact_mod_cast h00
-  rw [h00']
+  obtain ⟨hn, hs, -⟩ := poisson_series hσ H g u
+  have hP := poisson_qary hσ H g u
+  have hA : 0 ≤ (σ / q) ^ N * (Nat.card H : ℝ) := by positivity
+  have hpos := cosetLatSum_pos hσ H g u
+  rw [← abs_of_pos hpos, ← Real.norm_eq_abs, ← Complex.norm_real, hP, norm_mul]
   have : ‖((σ / q : ℝ) : ℂ) ^ N * (Nat.card H : ℂ)‖ = (σ / q) ^ N * Nat.card H := by
     rw [← Complex.ofReal_natCast, ← Complex.ofReal_pow, ← Complex.ofReal_mul, Complex.norm_real,
       Real.norm_of_nonneg hA]
   rw [this]
   refine mul_le_mul_of_nonneg_left ?_ hA
-  refine (norm_tsum_le_tsum_norm hs).trans (le_of_eq (tsum_congr fun w => hn w))
+  exact (norm_tsum_le_tsum_norm hs).trans (le_of_eq (tsum_congr fun w => hn w))
+
+/-- **Lemma** ([SS11, Lemma 2.2], upper end): `ρ_σ(L_H + v) ≤ ρ_σ(L_H)`. -/
+theorem cosetLatSum_le {σ : ℝ} (hσ : 0 < σ) (H : AddSubgroup (Fin N → ZMod q))
+    (g : Fin N → ZMod q) (u : Fin N → ℝ) :
+    cosetLatSum σ H g u ≤ cosetLatSum σ H 0 0 := by
+  rw [cosetLatSum_zero_eq hσ H]
+  exact cosetLatSum_le_series hσ H g u
 
 /-- **Lemma** ([SS11, Lemma 2.2], consequence): for `σ ≥ η_δ(L_H)`, `δ < 1`,
 `ρ_σ(L_H + v)/ρ_σ(L_H) ∈ [(1−δ)/(1+δ), 1]`. With `v = −c` this is

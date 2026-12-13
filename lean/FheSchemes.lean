@@ -123,6 +123,8 @@ import FheSchemes.Common.Gaussian.Rho
 import FheSchemes.Common.Gaussian.Qary
 import FheSchemes.Common.Gaussian.Smoothing
 import FheSchemes.Common.Gaussian.DiscreteGaussian
+import FheSchemes.Common.Gaussian.SmoothingBound
+import FheSchemes.Common.Gaussian.Tail
 import FheSchemes.Common.Probability.StatDistFinite
 import FheSchemes.Schemes.NTRU.AmortNTRU.Ops
 import FheSchemes.Schemes.NTRU.AmortNTRU.MPMul

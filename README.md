@@ -319,6 +319,8 @@ flowchart TD
   SD --> SDF["Common/Probability/StatDistFinite<br/>Δ = ½ℓ¹ on finite sets"]
   Smooth --> DGq["Common/Gaussian/DiscreteGaussian<br/>D_ℤ^N,σ,c; [SS11] Lemma 2.4 (q-ary)"]
   SDF --> DGq
+  DGq --> SmB["Common/Gaussian/SmoothingBound<br/>[SS11] Lemma 2.1 (both bounds), Banaszczyk tails"]
+  SmB --> GTail["Common/Gaussian/Tail<br/>[SS11] Lemma 2.3 corrected + counterexample"]
   NMap --> AutNeg["Common/NegacyclicAutNeg<br/>σ: X ↦ X⁻¹, coefficient formula"]
   AutNeg --> AOps["NTRU/AmortNTRU/Ops<br/>[LW26] select, aut. key switching (App D)"]
   NUR --> AOps
