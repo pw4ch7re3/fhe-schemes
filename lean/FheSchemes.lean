@@ -60,6 +60,8 @@ import FheSchemes.Common.MultilinearFactor
 import FheSchemes.Common.LinearZeros
 import FheSchemes.Common.MultilinearZeros
 import FheSchemes.Common.CafureMatera
+import FheSchemes.Common.EulerProductBound
+import FheSchemes.Lattice.ApproxGCD.SmoothPartAttack
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyLemmaD1
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyLemmaD1Avg
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyQ0

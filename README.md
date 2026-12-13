@@ -112,6 +112,8 @@ graph TD
   LZ --> CM["Common/CafureMatera<br/>CNT12 Lemma 2 part 2 (stated)"]
   MLH --> MLHCM["Common/Probability/MultilinearHashCM<br/>CNT12 Theorem 2 via Cafure–Matera hypothesis"]
   CM --> MLHCM
+  EPB["Common/EulerProductBound<br/>CNT12 §6 Lemma 6 + corollaries"]
+  AGCD --> SPA["Lattice/ApproxGCD/SmoothPartAttack<br/>CNT12 §6 attack: g = gcd(y_j), g/g'"]
   QKey --> QD1["Schemes/DGHV/Variants/QuadraticKeyLemmaD1<br/>CMNT11 Lemma D.1 (fixed key)"]
   L43 --> QD1
   QH --> QD1
