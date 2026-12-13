@@ -124,6 +124,7 @@ graph TD
   BGO --> Solv["Schemes/DGHV/Security/Solver<br/>DGHV10 §4.1 solver B for one public key"]
   LLSB --> Solv
   OC --> Solv
+  DGHVAlg --> KeyS["Schemes/DGHV/Security/KeyStructure<br/>KeyGen distribution, Step 1, key shape"]
 ```
 
 ## Modelling conventions
