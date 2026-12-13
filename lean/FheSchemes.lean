@@ -118,3 +118,4 @@ import FheSchemes.Common.LangWeil.Slice
 import FheSchemes.Common.LangWeil.PairBezout
 import FheSchemes.Common.LangWeil.FamilyBezout
 import FheSchemes.Common.LangWeil.LinearSystem
+import FheSchemes.Common.LangWeil.TruncRoot
