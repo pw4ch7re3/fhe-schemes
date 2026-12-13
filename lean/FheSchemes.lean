@@ -122,3 +122,4 @@ import FheSchemes.Schemes.BatchDGHV.Security.Hybrid
 import FheSchemes.Schemes.BatchDGHV.Security.Reduction
 import FheSchemes.Schemes.BatchDGHV.Security.Simulate
 import FheSchemes.Schemes.BatchDGHV.Security.GameB0
+import FheSchemes.Schemes.BatchDGHV.Security.GameB1
