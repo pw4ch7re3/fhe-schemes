@@ -23,6 +23,10 @@ plaintexts `δ̃_v` (`homC2S`, `homC2S_valid`) encrypts the same message with `�
 Homomorphic SlotToCoeff (`z = U₀ z₀ + U₁ z₁`, [CHKKS18, §5.1]) is the same construction on
 two input ciphertexts without the conjugation term: `s2cMsg`, `embedR_s2cMsg`,
 `norm_embedR_s2cMsg_sub_le`, `homS2C`, `homS2C_valid`.
+
+With the diagonals encoded as `⌊Δ·σ⁻¹(u_v)⌉` (`diagRound`), the slots are `Δ·CoeffToSlot_k(z)`
+up to `N·(N/2)·‖m‖^can_∞` (`norm_embedR_c2sMsg_round_sub_le`) and `Δ·SlotToCoeff(z₀, z₁)` up to
+`(N/2)·(N/2)·(‖m₀‖ + ‖m₁‖)` (`norm_embedR_s2cMsg_round_sub_le`).
 -/
 
 namespace FheSchemes.CKKS.Bootstrapping
@@ -182,6 +186,82 @@ theorem norm_embedR_s2cMsg_sub_le (δ₀ δ₁ δ₀' δ₁' : ℕ → Negacycli
   exact add_le_add ((canNormR_sum_le n _ _).trans (sum_le_sum fun v _ =>
     term _ _ _ (canNormR_autR_le _ _))) ((canNormR_sum_le n _ _).trans (sum_le_sum fun v _ =>
     term _ _ _ (canNormR_autR_le _ _)))
+
+/-- **Algorithm** (integer diagonal plaintext `⌊Δ·σ⁻¹(u)⌉`, [CHKKS18, §4.3, Algorithm 1]:
+the diagonals are encoded with `Ecd(u; Δ)`, i.e. `σ⁻¹` followed by coefficientwise rounding). -/
+noncomputable def diagRound (Δ : ℝ) (u : Fin (2 ^ n) → ℂ) : NegacyclicRing ℤ (2 ^ (n + 1)) :=
+  ofCoeffs fun i => round (Δ * coeff (slotPoly n u) i)
+
+/-- **Lemma** (encoding error of a diagonal). `‖⌊Δ·σ⁻¹(u)⌉ − Δ·σ⁻¹(u)‖^can_∞ ≤ N/2`. -/
+lemma canNormR_diagRound_sub_le (Δ : ℝ) (u : Fin (2 ^ n) → ℂ) :
+    canNormR (NegacyclicRing.map (Int.castRingHom ℝ) (diagRound n Δ u)
+      - algebraMap ℝ _ Δ * slotPoly n u) ≤ ((2 ^ (n + 1) : ℕ) : ℝ) * (1 / 2) := by
+  refine canNormR_le_of_coeff fun i => ?_
+  rw [map_sub, Pi.sub_apply, coeff_algebraMap_mul, coeff_map, diagRound, coeff_ofCoeffs,
+    eq_intCast]
+  generalize Δ * coeff (slotPoly n u) i = r
+  rw [abs_sub_comm]; exact abs_sub_round r
+
+/-- **Theorem** (homomorphic CoeffToSlot with rounded diagonals, [CHKKS18, §4.3, §5.1]). With the
+integer diagonals `⌊Δ·σ⁻¹(u_v)⌉` the computed message has slots `Δ·CoeffToSlot_k(z)` up to an
+error `N·N/2·‖m‖^can_∞` (`N/2` slots, two matrices, each rounding error `≤ N/2`). -/
+theorem norm_embedR_c2sMsg_round_sub_le (Δ : ℝ) (k : Fin 2) (m : NegacyclicRing ℝ (2 ^ (n + 1)))
+    (a : Fin (2 ^ n)) :
+    ‖embedR ((fiveTransversal n).e (Sum.inl a))
+        (c2sMsg n (fun v => NegacyclicRing.map (Int.castRingHom ℝ)
+            (diagRound n Δ (shiftedDiag n (c2sA n k) v)))
+          (fun v => NegacyclicRing.map (Int.castRingHom ℝ)
+            (diagRound n Δ (shiftedDiag n (c2sB n k) v))) m)
+        - Δ * coeffToSlot (fiveTransversal n) k (sl n m) a‖
+      ≤ ((2 ^ (n + 1) : ℕ) : ℝ) * (((2 ^ (n + 1) : ℕ) : ℝ) * (1 / 2)) * canNormR m := by
+  have h := norm_embedR_c2sMsg_sub_le n
+    (fun v => algebraMap ℝ _ Δ * slotPoly n (shiftedDiag n (c2sA n k) v))
+    (fun v => algebraMap ℝ _ Δ * slotPoly n (shiftedDiag n (c2sB n k) v))
+    (fun v => NegacyclicRing.map (Int.castRingHom ℝ) (diagRound n Δ (shiftedDiag n (c2sA n k) v)))
+    (fun v => NegacyclicRing.map (Int.castRingHom ℝ) (diagRound n Δ (shiftedDiag n (c2sB n k) v)))
+    m ((fiveTransversal n).e (Sum.inl a))
+  rw [c2sMsg_smul, map_mul, embedR_algebraMap, embedR_c2sMsg] at h
+  refine h.trans (mul_le_mul_of_nonneg_right ?_ (canNormR_nonneg _))
+  have hs : ∀ u : ℕ → Fin (2 ^ n) → ℂ, ∑ v ∈ range (2 ^ n), canNormR
+      (NegacyclicRing.map (Int.castRingHom ℝ) (diagRound n Δ (u v))
+        - algebraMap ℝ _ Δ * slotPoly n (u v)) ≤ (2 ^ n : ℕ) * (((2 ^ (n + 1) : ℕ) : ℝ) * (1 / 2)) :=
+    fun u => (sum_le_sum fun v _ => canNormR_diagRound_sub_le n Δ (u v)).trans
+      (by rw [sum_const, card_range, nsmul_eq_mul])
+  refine (add_le_add (hs _) (hs _)).trans (le_of_eq ?_)
+  push_cast; ring
+
+/-- **Theorem** (homomorphic SlotToCoeff with rounded diagonals, [CHKKS18, §4.3, §5.1]). Slots
+`Δ·SlotToCoeff(z₀, z₁)` up to `(N/2)·(N/2)·(‖m₀‖ + ‖m₁‖)`. -/
+theorem norm_embedR_s2cMsg_round_sub_le (Δ : ℝ) (m₀ m₁ : NegacyclicRing ℝ (2 ^ (n + 1)))
+    (b : Fin (2 ^ n)) :
+    ‖embedR ((fiveTransversal n).e (Sum.inl b))
+        (s2cMsg n (fun v => NegacyclicRing.map (Int.castRingHom ℝ)
+            (diagRound n Δ (shiftedDiag n (s2cU n 0) v)))
+          (fun v => NegacyclicRing.map (Int.castRingHom ℝ)
+            (diagRound n Δ (shiftedDiag n (s2cU n 1) v))) m₀ m₁)
+        - Δ * slotToCoeff (fiveTransversal n) (sl n m₀) (sl n m₁) b‖
+      ≤ (2 ^ n : ℕ) * (((2 ^ (n + 1) : ℕ) : ℝ) * (1 / 2)) * (canNormR m₀ + canNormR m₁) := by
+  have h := norm_embedR_s2cMsg_sub_le n
+    (fun v => algebraMap ℝ _ Δ * slotPoly n (shiftedDiag n (s2cU n 0) v))
+    (fun v => algebraMap ℝ _ Δ * slotPoly n (shiftedDiag n (s2cU n 1) v))
+    (fun v => NegacyclicRing.map (Int.castRingHom ℝ) (diagRound n Δ (shiftedDiag n (s2cU n 0) v)))
+    (fun v => NegacyclicRing.map (Int.castRingHom ℝ) (diagRound n Δ (shiftedDiag n (s2cU n 1) v)))
+    m₀ m₁ ((fiveTransversal n).e (Sum.inl b))
+  have hsm : s2cMsg n (fun v => algebraMap ℝ _ Δ * slotPoly n (shiftedDiag n (s2cU n 0) v))
+      (fun v => algebraMap ℝ _ Δ * slotPoly n (shiftedDiag n (s2cU n 1) v)) m₀ m₁
+      = algebraMap ℝ _ Δ * s2cMsg n (fun v => slotPoly n (shiftedDiag n (s2cU n 0) v))
+        (fun v => slotPoly n (shiftedDiag n (s2cU n 1) v)) m₀ m₁ := by
+    simp only [s2cMsg, mul_add, mul_sum, mul_assoc]
+  rw [hsm, map_mul, embedR_algebraMap, embedR_s2cMsg] at h
+  refine h.trans ?_
+  have hs : ∀ u : ℕ → Fin (2 ^ n) → ℂ, ∑ v ∈ range (2 ^ n), canNormR
+      (NegacyclicRing.map (Int.castRingHom ℝ) (diagRound n Δ (u v))
+        - algebraMap ℝ _ Δ * slotPoly n (u v)) ≤ (2 ^ n : ℕ) * (((2 ^ (n + 1) : ℕ) : ℝ) * (1 / 2)) :=
+    fun u => (sum_le_sum fun v _ => canNormR_diagRound_sub_le n Δ (u v)).trans
+      (by rw [sum_const, card_range, nsmul_eq_mul])
+  rw [mul_add]
+  exact add_le_add (mul_le_mul_of_nonneg_right (hs _) (canNormR_nonneg _))
+    (mul_le_mul_of_nonneg_right (hs _) (canNormR_nonneg _))
 
 end FheSchemes.CKKS.Bootstrapping
 
