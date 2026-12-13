@@ -27,7 +27,8 @@ parameter `m` (so `N/2 = m + 1`), and `acc ⊛ brk_j` is the external product `b
 * `IsSample.lmkCore_rotation` : with `g^{N/2} ≡ 1`, `α_i ≡ ±g^{k_i} (mod 2N)` and `X^{2N}`
   acting trivially, `E` may be replaced by `⟨α, s⟩`.
 
-The algorithms for even `α_i` (Algorithms 4–7) are not formalized yet. The automorphisms are
+The algorithms for even `α_i` are in `Variants/LMKCDEYCanonical` (Algorithms 4, 6, 7) and
+`Variants/LMKCDEYCE` (Algorithm 5). The automorphisms are
 abstract (`AutAction`), with the monomial rule `ψ_t(X^e v) = X^{te} ψ_t(v)` as a hypothesis.
 LMKCDEY23 analyses variances; the bounds here are our worst-case counterparts.
 -/
