@@ -128,3 +128,4 @@ import FheSchemes.Schemes.BatchDGHV.Security.Lemma2
 import FheSchemes.Schemes.BatchDGHV.Security.L12Sim
 import FheSchemes.Schemes.BatchDGHV.Security.L12Solver
 import FheSchemes.Schemes.BatchDGHV.Security.Lemma12
+import FheSchemes.Schemes.BatchDGHV.Security.Lemma3
