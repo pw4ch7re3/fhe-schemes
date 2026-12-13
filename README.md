@@ -130,6 +130,10 @@ graph TD
   BootDef["Common/Crypto/Bootstrappable<br/>DGHV10 Def 2.2–2.6"] --> Gentry["Common/Crypto/GentryBootstrap<br/>Thm 2.7: E^(d) correct, compact"]
   LHL --> SSU["Common/Probability/SubsetSumUniform<br/>DGHV10 Lemma 4.4"]
   CS["Common/CarrySave<br/>three-for-two adder, degree"]
+  CS --> CST["Common/CarrySaveTree<br/>reduction tree ≤ ⌈log_{3/2} k⌉ levels, rounding polynomial"]
+  CST --> DecCS["Schemes/DGHV/Bootstrapping/DecCircuitCS<br/>DGHV10 Thm 6.2 step 3 with three-for-two adders"]
+  DecC --> DecCS
+  MPD["Common/MvPolyDegree<br/>degree under substitution"] --> DecCS
   DGHVDefs --> DGHVRed["Schemes/DGHV/Security/Reduction<br/>Thm 4.2: Learn-LSB bit, binary GCD noise, recover p"]
   Rounding --> DGHVRed
   DGHVRed --> L43["Schemes/DGHV/Security/Lemma43<br/>DGHV10 Lemma 4.3 (fixed pk, precise)"]
