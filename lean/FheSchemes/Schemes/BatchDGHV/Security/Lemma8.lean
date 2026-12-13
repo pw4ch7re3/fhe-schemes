@@ -254,6 +254,49 @@ noncomputable def colDist (q0 : ℕ) [NeZero q0] (cq : Fin ℓ → ℤ) (ρ' : �
     (uniform (Fin q0)).map fun a : Fin q0 =>
       modB (piMat' q0 cq ρ' w) (Fin.cons ((a : ℕ) : ℤ) fun j => noiseOf (ρ' - 1) (r j))
 
+/-- One column of `X` modulo `Π'` is `4ℓ²·2^{ρ−ρ'}`-close to uniform on `Y` ([CLT13, App. B.4]). -/
+theorem tv_colDist_le {ρ ρ' q0 : ℕ} [NeZero q0] (cq : Fin ℓ → ℤ) (w : Fin ℓ → Fin ℓ → ℤ)
+    (hw : ∀ i j, |w i j| < 2 ^ ρ) (hℓ : 1 ≤ ℓ) (hρ : 1 ≤ ρ) (hP : ℓ * 2 ^ (ρ + 2) ≤ 2 ^ ρ')
+    [Fintype (ZQuot (piMat ρ' w))] [Fintype (ZQuot (piMat' q0 cq ρ' w))]
+    [Fintype (genK q0 cq (piMat ρ' w))]
+    [Fintype (ZQuot (piMat' q0 cq ρ' w) ⧸ genK q0 cq (piMat ρ' w))] :
+    tv (colDist q0 cq ρ' w) (uniform (ZQuot (piMat' q0 cq ρ' w))) ≤
+      ENNReal.ofReal (ℓ ^ 2 * 2 ^ ρ * 4 / 2 ^ ρ') := by
+  have hdom : DiagDom (piMat ρ' w) := diagDom_piMat hw (by
+    have h4 : (ℓ : ℤ) * 2 ^ (ρ + 2) ≤ 2 ^ ρ' := by exact_mod_cast hP
+    have : (2 : ℤ) ^ (ρ + 2) = 4 * 2 ^ ρ := by rw [pow_add]; ring
+    rw [this] at h4
+    have : (0 : ℤ) ≤ ℓ * 2 ^ ρ := by positivity
+    linarith)
+  have h1 := tv_cons_uniform q0 cq (piMat ρ' w) hdom (Nat.pos_of_ne_zero (NeZero.ne q0))
+    ((uniform (Fin ℓ → Fin (rCount (ρ' - 1)))).map fun r j => noiseOf (ρ' - 1) (r j))
+  rw [PMF.bind_map] at h1
+  refine h1.trans ?_
+  rw [map_comp]
+  have hρ' : 1 ≤ ρ' := by
+    by_contra h0
+    have : ρ' = 0 := by omega
+    subst this
+    have : 2 ^ 2 ≤ 2 ^ (ρ + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    simp at hP; nlinarith
+  have hH0 : 2 * (2 ^ (ρ' - 1) - 1) + 1 = 2 ^ ρ' - 1 := by
+    have h2 : 2 ^ ρ' = 2 * 2 ^ (ρ' - 1) := by
+      rw [← pow_succ']; congr 1; omega
+    have := Nat.one_le_two_pow (n := ρ' - 1)
+    omega
+  have hs := lemma8_single w hw hℓ hρ hP (2 ^ (ρ' - 1) - 1) hH0
+  have hcen : ∀ r : Fin ℓ → Fin (rCount (ρ' - 1)),
+      (fun j => noiseOf (ρ' - 1) (r j)) = fun j => cen (2 ^ (ρ' - 1) - 1) (r j) := fun r => by
+    funext j
+    simp only [noiseOf, cen]
+    push_cast [Nat.cast_sub (Nat.one_le_two_pow)]
+    ring
+  have : (modB (piMat ρ' w) ∘ fun (r : Fin ℓ → Fin (rCount (ρ' - 1))) j => noiseOf (ρ' - 1) (r j)) =
+      fun r => modB (piMat ρ' w) fun j => cen (2 ^ (ρ' - 1) - 1) (r j) := by
+    funext r; simp only [Function.comp]; rw [hcen]
+  rw [this]
+  exact hs
+
 /-- **Lemma 8** ([CLT13, App. B.4]) as stated: the `τ` columns of `X`, with first coordinates
 uniform modulo `q_0` and independent of the residues, are `ε`-close to uniform over `Y^τ`,
 `ε = ℓ²·τ·2^{ρ−ρ'+2}`. -/
@@ -264,43 +307,7 @@ theorem lemma_8' {ρ ρ' q0 : ℕ} [NeZero q0] (cq : Fin ℓ → ℤ) (w : Fin �
     [Fintype (ZQuot (piMat' q0 cq ρ' w) ⧸ genK q0 cq (piMat ρ' w))] :
     tv (iid (colDist q0 cq ρ' w) τ) (uniform (Fin τ → ZQuot (piMat' q0 cq ρ' w))) ≤
       ENNReal.ofReal (eps8 ℓ τ ρ ρ') := by
-  have hdom : DiagDom (piMat ρ' w) := diagDom_piMat hw (by
-    have h4 : (ℓ : ℤ) * 2 ^ (ρ + 2) ≤ 2 ^ ρ' := by exact_mod_cast hP
-    have : (2 : ℤ) ^ (ρ + 2) = 4 * 2 ^ ρ := by rw [pow_add]; ring
-    rw [this] at h4
-    have : (0 : ℤ) ≤ ℓ * 2 ^ ρ := by positivity
-    linarith)
-  -- one column
-  have hcol : tv (colDist q0 cq ρ' w) (uniform (ZQuot (piMat' q0 cq ρ' w))) ≤
-      ENNReal.ofReal (ℓ ^ 2 * 2 ^ ρ * 4 / 2 ^ ρ') := by
-    have h1 := tv_cons_uniform q0 cq (piMat ρ' w) hdom (Nat.pos_of_ne_zero (NeZero.ne q0))
-      ((uniform (Fin ℓ → Fin (rCount (ρ' - 1)))).map fun r j => noiseOf (ρ' - 1) (r j))
-    rw [PMF.bind_map] at h1
-    refine h1.trans ?_
-    rw [map_comp]
-    have hρ' : 1 ≤ ρ' := by
-      by_contra h0
-      have : ρ' = 0 := by omega
-      subst this
-      have : 2 ^ 2 ≤ 2 ^ (ρ + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
-      simp at hP; nlinarith
-    have hH0 : 2 * (2 ^ (ρ' - 1) - 1) + 1 = 2 ^ ρ' - 1 := by
-      have h2 : 2 ^ ρ' = 2 * 2 ^ (ρ' - 1) := by
-        rw [← pow_succ']; congr 1; omega
-      have := Nat.one_le_two_pow (n := ρ' - 1)
-      omega
-    have hs := lemma8_single w hw hℓ hρ hP (2 ^ (ρ' - 1) - 1) hH0
-    have hcen : ∀ r : Fin ℓ → Fin (rCount (ρ' - 1)),
-        (fun j => noiseOf (ρ' - 1) (r j)) = fun j => cen (2 ^ (ρ' - 1) - 1) (r j) := fun r => by
-      funext j
-      simp only [noiseOf, cen]
-      push_cast [Nat.cast_sub (Nat.one_le_two_pow)]
-      ring
-    have : (modB (piMat ρ' w) ∘ fun (r : Fin ℓ → Fin (rCount (ρ' - 1))) j => noiseOf (ρ' - 1) (r j)) =
-        fun r => modB (piMat ρ' w) fun j => cen (2 ^ (ρ' - 1) - 1) (r j) := by
-      funext r; simp only [Function.comp]; rw [hcen]
-    rw [this]
-    exact hs
+  have hcol := tv_colDist_le (q0 := q0) cq w hw hℓ hρ hP
   rw [← iid_uniform]
   have hτ : (τ : ENNReal) * ENNReal.ofReal (ℓ ^ 2 * 2 ^ ρ * 4 / 2 ^ ρ') =
       ENNReal.ofReal (eps8 ℓ τ ρ ρ') := by
