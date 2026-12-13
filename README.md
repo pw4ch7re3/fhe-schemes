@@ -132,6 +132,10 @@ graph TD
   KGP --> KL44["Schemes/DGHV/Security/KeyLemma44<br/>Lemma 4.4 for KeyGen keys, Markov"]
   L43 --> KL44
   SSU --> KL44
+  FC --> Tr["Common/Probability/Trials<br/>repetition with verification"]
+  NM["Common/NearMultiples<br/>q·p close to multiples of p'"] --> Ver["Schemes/DGHV/Security/Verify<br/>checking a candidate p (gap in §4.1.1)"]
+  KGP --> Ver
+  Tr --> Ver
 ```
 
 ## Modelling conventions
