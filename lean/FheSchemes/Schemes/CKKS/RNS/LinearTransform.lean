@@ -17,8 +17,9 @@ polynomial `δ_v` whose slots are `u_v`.
 
 * `pmul_valid` : plaintext multiplication by `δ ∈ R`, bounds `(‖δ‖ν, ‖δ‖B)`.
 * `ctSum_valid` : sums of valid encryptions ([CKKS17, Lemma 3], `Add`, iterated).
-* `linTrans_valid` (worst case): `LT(ct) = Σ_v δ_v ⊙ Rot_{5^v}(ct)` is a valid encryption of
-  `Σ_v δ_v·κ_{5^v}(m)` with bounds `(Σ_v ‖δ_v‖ ν, Σ_v ‖δ_v‖ (B + B_ks))`.
+* `rot5_valid` : `Rot(ct; v)`, the identity for `v = 0` as in Algorithm 1.
+* `linTrans_valid` (worst case): `LT(ct) = Σ_v δ_v ⊙ Rot(ct; v)` is a valid encryption of
+  `Σ_v δ_v·κ_{5^v}(m)` with bounds `(Σ_v ‖δ_v‖ ν, Σ_v ‖δ_v‖ (B + [v ≠ 0]·B_ks))`.
 * `embedR_linTrans` ([CHKKS18, §4.3, Algorithm 1]): slot `a` of that message is
   `Σ_v σ_a(δ_v)·z_{a+v}`, i.e. `(A·z)_a` when `σ_a(δ_v) = A_{a, a+v}`.
 -/
@@ -84,17 +85,46 @@ theorem ctSum_valid {Q : ℕ} [Fact (1 < Q)] {S : NegacyclicRing ℤ N} {κ : Ty
 
 variable {β : ℕ} {α : Fin β → ℕ} (q : ∀ j, Fin (α j) → ℕ) {k : ℕ} (p : Fin k → ℕ)
 
+/-- **Algorithm** (`Rot(ct; v)` for `v ≥ 0`, [CHKKS18, §4.2–4.3]): the identity for `v = 0`
+(Algorithm 1, line 2 uses `ct` itself), `Rot_{5^v}` with key `rk` otherwise. -/
+noncomputable def rot5 {Q M : ℕ} (v : ℕ) (rk : Fin β → Ct M N) (c : Ct Q N) : Ct Q N :=
+  if v = 0 then c else rot q p (5 ^ v) (odd_five_pow v) rk c
+
 /-- **Algorithm** (homomorphic linear transform by the diagonal method, [CHKKS18, §4.3, Algorithm 1]).
-`LT(ct) = Σ_{v ∈ V} δ_v ⊙ Rot_{5^v}(ct)`, with rotation keys `rk v`. -/
+`LT(ct) = Σ_{v ∈ V} δ_v ⊙ Rot(ct; v)`, with rotation keys `rk v` (no rotation for `v = 0`). -/
 noncomputable def linTrans {Q M : ℕ} (V : Finset ℕ) (δ : ℕ → NegacyclicRing ℤ N)
     (rk : ℕ → Fin β → Ct M N) (c : Ct Q N) : Ct Q N :=
-  ctSum V fun v => pmul (δ v) (rot q p (5 ^ v) (odd_five_pow v) (rk v) c)
+  ctSum V fun v => pmul (δ v) (rot5 q p v (rk v) c)
 
 variable {q p}
 
+/-- **Theorem** (`Rot(ct; v)`, worst case). Valid encryption of `κ_{5^v}(m)` with bounds
+`(ν, B)` for `v = 0` and `(ν, B + B_ks)` otherwise (`rot_valid`). -/
+theorem rot5_valid {Q P : ℕ} [Fact (1 < Q)] [Fact (1 < P * Q)]
+    (hq : ∀ j i, 0 < q j i) (hcopq : ∀ j, Pairwise (Nat.Coprime on q j))
+    (hQcop : Pairwise (Nat.Coprime on blockMod q)) (hQ : topMod q = Q)
+    (hp : ∀ i, 0 < p i) (hcopp : Pairwise (Nat.Coprime on p)) (hP : ∏ i, p i = P)
+    (v : ℕ) {S : NegacyclicRing ℤ N} {E : Fin β → NegacyclicRing ℤ N} {h Be : ℝ}
+    (hS : canNorm S ≤ h) (hE : ∀ j, canNorm (E j) ≤ Be) (a : Fin β → Rq (P * Q) N)
+    {c : Ct Q N} {m : NegacyclicRing ℝ N} {ν B : ℝ} (hc : Valid S c m ν B) :
+    Valid S (rot5 q p v (fun j => ksGen P (qHat (blockMod q) j)
+          ((π (P * Q)) (autR (5 ^ v) (odd_five_pow v) S)) ((π (P * Q)) S) (a j)
+          ((π (P * Q)) (E j))) c)
+      (autR (5 ^ v) (odd_five_pow v) m) ν (B + if v = 0 then 0 else
+        ((P : ℝ)⁻¹ * ∑ j, N * (α j * (blockMod q j : ℝ) / 2) * Be + N * (k / 2) * (1 + h))) := by
+  by_cases hv : v = 0
+  · subst hv
+    have h1 : (5 ^ 0) % (2 * N) = 1 := by
+      have := NeZero.pos N; rw [pow_zero]; exact Nat.mod_eq_of_lt (by omega)
+    simp only [rot5, ↓reduceIte, add_zero]
+    rw [autR_eq_self_of_mod _ h1]
+    exact hc
+  · simp only [rot5, hv, ↓reduceIte]
+    exact rot_valid hq hcopq hQcop hQ hp hcopp hP (5 ^ v) (odd_five_pow v) hS hE a hc
+
 /-- **Theorem** (homomorphic linear transform, worst case). With rotation keys
 `rk_v = KSGen(κ_{5^v}(s), s)` ([HK20, §3.1]), `LT(ct)` is a valid encryption of
-`Σ_v δ_v·κ_{5^v}(m)` with bounds `(Σ_v ‖δ_v‖·ν, Σ_v ‖δ_v‖·(B + B_ks))`. -/
+`Σ_v δ_v·κ_{5^v}(m)` with bounds `(Σ_v ‖δ_v‖·ν, Σ_v ‖δ_v‖·(B + [v ≠ 0]·B_ks))`. -/
 theorem linTrans_valid {Q P : ℕ} [Fact (1 < Q)] [Fact (1 < P * Q)]
     (hq : ∀ j i, 0 < q j i) (hcopq : ∀ j, Pairwise (Nat.Coprime on q j))
     (hQcop : Pairwise (Nat.Coprime on blockMod q)) (hQ : topMod q = Q)
@@ -108,10 +138,10 @@ theorem linTrans_valid {Q P : ℕ} [Fact (1 < Q)] [Fact (1 < P * Q)]
           ((π (P * Q)) (E v j))) c)
       (∑ v ∈ V, ι (δ v) * autR (5 ^ v) (odd_five_pow v) m)
       (∑ v ∈ V, canNorm (δ v) * ν)
-      (∑ v ∈ V, canNorm (δ v) * (B + ((P : ℝ)⁻¹ * ∑ j, N * (α j * (blockMod q j : ℝ) / 2) * Be
-        + N * (k / 2) * (1 + h)))) :=
+      (∑ v ∈ V, canNorm (δ v) * (B + if v = 0 then 0 else
+        ((P : ℝ)⁻¹ * ∑ j, N * (α j * (blockMod q j : ℝ) / 2) * Be + N * (k / 2) * (1 + h)))) :=
   ctSum_valid V fun v _ => pmul_valid (δ v)
-    (rot_valid hq hcopq hQcop hQ hp hcopp hP (5 ^ v) (odd_five_pow v) hS (hE v) (a v) hc)
+    (rot5_valid hq hcopq hQcop hQ hp hcopp hP v hS (hE v) (a v) hc)
 
 end FheSchemes.CKKS.Hybrid
 

@@ -288,7 +288,7 @@ variable {n q p}
 valid encryption of `m` with bounds `(ν, B)` to a valid encryption of
 `c2sMsg (ι ∘ δA) (ι ∘ δB) m` (whose slots are given by `embedR_c2sMsg`,
 `norm_embedR_c2sMsg_sub_le`), with bounds
-`(Σ_v (‖δA_v‖ + ‖δB_v‖)·ν, Σ_v ‖δA_v‖(B + B_ks) + Σ_v ‖δB_v‖(B + 2B_ks))`. -/
+`(Σ_v (‖δA_v‖ + ‖δB_v‖)·ν, Σ_v ‖δA_v‖(B + [v≠0]B_ks) + Σ_v ‖δB_v‖(B + B_ks + [v≠0]B_ks))`. -/
 theorem homC2S_valid {Q P : ℕ} [Fact (1 < Q)] [Fact (1 < P * Q)]
     (hq : ∀ j i, 0 < q j i) (hcopq : ∀ j, Pairwise (Nat.Coprime on q j))
     (hQcop : Pairwise (Nat.Coprime on blockMod q)) (hQ : topMod q = Q)
@@ -308,10 +308,10 @@ theorem homC2S_valid {Q P : ℕ} [Fact (1 < Q)] [Fact (1 < P * Q)]
           ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) (Ec j))) c)
       (c2sMsg n (fun v => NegacyclicRing.map (Int.castRingHom ℝ) (δA v)) (fun v => NegacyclicRing.map (Int.castRingHom ℝ) (δB v)) m)
       (∑ v ∈ range (2 ^ n), canNorm (δA v) * ν + ∑ v ∈ range (2 ^ n), canNorm (δB v) * ν)
-      (∑ v ∈ range (2 ^ n), canNorm (δA v) * (B + ((P : ℝ)⁻¹ * ∑ j, ((2 ^ (n + 1) : ℕ) : ℝ) * (α j * (blockMod q j : ℝ) / 2) * Be
+      (∑ v ∈ range (2 ^ n), canNorm (δA v) * (B + if v = 0 then 0 else ((P : ℝ)⁻¹ * ∑ j, ((2 ^ (n + 1) : ℕ) : ℝ) * (α j * (blockMod q j : ℝ) / 2) * Be
           + ((2 ^ (n + 1) : ℕ) : ℝ) * (k / 2) * (1 + h)))
         + ∑ v ∈ range (2 ^ n), canNorm (δB v) * ((B + ((P : ℝ)⁻¹ * ∑ j, ((2 ^ (n + 1) : ℕ) : ℝ) * (α j * (blockMod q j : ℝ) / 2) * Be
-          + ((2 ^ (n + 1) : ℕ) : ℝ) * (k / 2) * (1 + h))) + ((P : ℝ)⁻¹ * ∑ j, ((2 ^ (n + 1) : ℕ) : ℝ) * (α j * (blockMod q j : ℝ) / 2) * Be
+          + ((2 ^ (n + 1) : ℕ) : ℝ) * (k / 2) * (1 + h))) + if v = 0 then 0 else ((P : ℝ)⁻¹ * ∑ j, ((2 ^ (n + 1) : ℕ) : ℝ) * (α j * (blockMod q j : ℝ) / 2) * Be
           + ((2 ^ (n + 1) : ℕ) : ℝ) * (k / 2) * (1 + h)))) := by
   have hrot := rot_valid hq hcopq hQcop hQ hp hcopp hP (2 * 2 ^ (n + 1) - 1)
     odd_two_mul_sub_one hS hEc ac hc
@@ -345,7 +345,7 @@ noncomputable def homS2C {Q M : ℕ} (δ₀ δ₁ : ℕ → NegacyclicRing ℤ (
 /-- **Theorem** (homomorphic SlotToCoeff, worst case). With rotation keys
 `rk_v = KSGen(κ_{5^v}(s), s)`, `homS2C` maps valid encryptions of `m₀`, `m₁` to a valid
 encryption of `s2cMsg (ι ∘ δ₀) (ι ∘ δ₁) m₀ m₁` (slots: `embedR_s2cMsg`,
-`norm_embedR_s2cMsg_sub_le`) with bounds `Σ_v ‖δ_k,v‖·ν_k` and `Σ_v ‖δ_k,v‖(B_k + B_ks)`. -/
+`norm_embedR_s2cMsg_sub_le`) with bounds `Σ_v ‖δ_k,v‖·ν_k` and `Σ_v ‖δ_k,v‖(B_k + [v≠0]B_ks)`. -/
 theorem homS2C_valid {Q P : ℕ} [Fact (1 < Q)] [Fact (1 < P * Q)]
     (hq : ∀ j i, 0 < q j i) (hcopq : ∀ j, Pairwise (Nat.Coprime on q j))
     (hQcop : Pairwise (Nat.Coprime on blockMod q)) (hQ : topMod q = Q)
@@ -361,9 +361,9 @@ theorem homS2C_valid {Q P : ℕ} [Fact (1 < Q)] [Fact (1 < P * Q)]
           ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) (E v j))) c₀ c₁)
       (s2cMsg n (fun v => NegacyclicRing.map (Int.castRingHom ℝ) (δ₀ v)) (fun v => NegacyclicRing.map (Int.castRingHom ℝ) (δ₁ v)) m₀ m₁)
       (∑ v ∈ range (2 ^ n), canNorm (δ₀ v) * ν₀ + ∑ v ∈ range (2 ^ n), canNorm (δ₁ v) * ν₁)
-      (∑ v ∈ range (2 ^ n), canNorm (δ₀ v) * (B₀ + ((P : ℝ)⁻¹ * ∑ j, ((2 ^ (n + 1) : ℕ) : ℝ) * (α j * (blockMod q j : ℝ) / 2) * Be
+      (∑ v ∈ range (2 ^ n), canNorm (δ₀ v) * (B₀ + if v = 0 then 0 else ((P : ℝ)⁻¹ * ∑ j, ((2 ^ (n + 1) : ℕ) : ℝ) * (α j * (blockMod q j : ℝ) / 2) * Be
           + ((2 ^ (n + 1) : ℕ) : ℝ) * (k / 2) * (1 + h)))
-        + ∑ v ∈ range (2 ^ n), canNorm (δ₁ v) * (B₁ + ((P : ℝ)⁻¹ * ∑ j, ((2 ^ (n + 1) : ℕ) : ℝ) * (α j * (blockMod q j : ℝ) / 2) * Be
+        + ∑ v ∈ range (2 ^ n), canNorm (δ₁ v) * (B₁ + if v = 0 then 0 else ((P : ℝ)⁻¹ * ∑ j, ((2 ^ (n + 1) : ℕ) : ℝ) * (α j * (blockMod q j : ℝ) / 2) * Be
           + ((2 ^ (n + 1) : ℕ) : ℝ) * (k / 2) * (1 + h)))) := by
   have hh : homS2C n q p δ₀ δ₁ (fun v j => ksGen P (qHat (blockMod q) j)
           ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) (autR (5 ^ v) (odd_five_pow v) S)) ((NegacyclicRing.map (Int.castRingHom (ZMod (P * Q)))) S) (a v j)

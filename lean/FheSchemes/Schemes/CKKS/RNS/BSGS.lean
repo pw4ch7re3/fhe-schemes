@@ -17,15 +17,14 @@ diagonal `ρ(u; −N₁j)` is `κ_{5^{N₁j(2^n − 1)}}(δ)`, since `5^{2^n} �
 
 ## Main results
 
-* `bsgs` : the algorithm, `Σ_j Rot_{5^{N₁j}}(LT_j(ct))` with `LT_j` the baby-step diagonal sum.
+* `bsgs` : the algorithm, `Σ_j Rot(LT_j(ct); N₁j)` with `LT_j` the baby-step diagonal sum.
 * `bsgs_valid` : worst-case validity for any baby-step plaintexts `δ'_{j,i}`.
 * `bsgsMsg_eq` : if `κ_{5^{N₁j}}(δ'_{j,i}) = δ_{N₁j+i}`, the BSGS message equals the plain
   diagonal-method message `Σ_{v<N₁N₂} δ_v·κ_{5^v}(m)` (the polynomial form of the identity above).
 * `bsgsDiag`, `autR_bsgsDiag` : the pre-rotated diagonals satisfy this.
 
-As in `linTrans`, the terms `i = 0` and `j = 0` are written with `Rot_{5^0}`, a key switch from
-`κ_1(s) = s` to `s`: it leaves the message unchanged and only adds key-switching noise, where
-the paper skips it.
+As in the paper, the baby step `i = 0` and the giant step `j = 0` use no rotation (`rot5`), so
+exactly `(N₁ − 1) + (N₂ − 1)` key switches are performed.
 -/
 
 namespace FheSchemes.CKKS.Hybrid
@@ -37,19 +36,19 @@ variable {N : ℕ} [NeZero N]
 variable {β : ℕ} {α : Fin β → ℕ} (q : ∀ j, Fin (α j) → ℕ) {k : ℕ} (p : Fin k → ℕ)
 
 /-- **Algorithm** (baby-step giant-step linear transform, [CHKKS18, §4.3]).
-`Σ_{j<N₂} Rot_{5^{N₁j}}(Σ_{i<N₁} δ'_{j,i} ⊙ Rot_{5^i}(ct))`, with rotation keys `rk v` for
-`κ_{5^v}`. -/
+`Σ_{j<N₂} Rot(Σ_{i<N₁} δ'_{j,i} ⊙ Rot(ct; i); N₁j)`, with rotation keys `rk v` for
+`κ_{5^v}` and no rotation by `0`. -/
 noncomputable def bsgs {Q M : ℕ} (N₁ N₂ : ℕ) (δ' : ℕ → ℕ → NegacyclicRing ℤ N)
     (rk : ℕ → Fin β → Ct M N) (c : Ct Q N) : Ct Q N :=
   ctSum (range N₂) fun j =>
-    rot q p (5 ^ (N₁ * j)) (odd_five_pow _) (rk (N₁ * j)) (linTrans q p (range N₁) (δ' j) rk c)
+    rot5 q p (N₁ * j) (rk (N₁ * j)) (linTrans q p (range N₁) (δ' j) rk c)
 
 variable {q p}
 
 /-- **Theorem** (BSGS linear transform, worst case). With rotation keys
 `rk_v = KSGen(κ_{5^v}(s), s)`, `bsgs` maps a valid encryption of `m` with bounds `(ν, B)` to a
 valid encryption of `Σ_j κ_{5^{N₁j}}(Σ_i δ'_{j,i}·κ_{5^i}(m))` with bounds
-`(Σ_j Σ_i ‖δ'_{j,i}‖·ν, Σ_j (Σ_i ‖δ'_{j,i}‖·(B + B_ks) + B_ks))`. -/
+`(Σ_j Σ_i ‖δ'_{j,i}‖·ν, Σ_j (Σ_i ‖δ'_{j,i}‖·(B + [i≠0]B_ks) + [N₁j≠0]B_ks))`. -/
 theorem bsgs_valid {Q P : ℕ} [Fact (1 < Q)] [Fact (1 < P * Q)]
     (hq : ∀ j i, 0 < q j i) (hcopq : ∀ j, Pairwise (Nat.Coprime on q j))
     (hQcop : Pairwise (Nat.Coprime on blockMod q)) (hQ : topMod q = Q)
@@ -66,11 +65,12 @@ theorem bsgs_valid {Q P : ℕ} [Fact (1 < Q)] [Fact (1 < P * Q)]
         (∑ i ∈ range N₁, NegacyclicRing.map (Int.castRingHom ℝ) (δ' j i) *
           autR (5 ^ i) (odd_five_pow i) m))
       (∑ j ∈ range N₂, ∑ i ∈ range N₁, canNorm (δ' j i) * ν)
-      (∑ j ∈ range N₂, (∑ i ∈ range N₁, canNorm (δ' j i) * (B + ((P : ℝ)⁻¹ * ∑ l, N * (α l * (blockMod q l : ℝ) / 2) * Be
-        + N * (k / 2) * (1 + h))) + ((P : ℝ)⁻¹ * ∑ l, N * (α l * (blockMod q l : ℝ) / 2) * Be
-        + N * (k / 2) * (1 + h)))) :=
+      (∑ j ∈ range N₂, (∑ i ∈ range N₁, canNorm (δ' j i) * (B + if i = 0 then 0 else
+        ((P : ℝ)⁻¹ * ∑ l, N * (α l * (blockMod q l : ℝ) / 2) * Be + N * (k / 2) * (1 + h)))
+        + if N₁ * j = 0 then 0 else
+        ((P : ℝ)⁻¹ * ∑ l, N * (α l * (blockMod q l : ℝ) / 2) * Be + N * (k / 2) * (1 + h)))) :=
   ctSum_valid (range N₂) fun j _ =>
-    rot_valid hq hcopq hQcop hQ hp hcopp hP (5 ^ (N₁ * j)) (odd_five_pow _) hS (hE (N₁ * j))
+    rot5_valid hq hcopq hQcop hQ hp hcopp hP (N₁ * j) hS (hE (N₁ * j))
       (a (N₁ * j)) (linTrans_valid hq hcopq hQcop hQ hp hcopp hP (range N₁) (δ' j) hS hE a hc)
 
 /-- Splitting `range (N₁·N₂)` as `v = N₁j + i`. -/
