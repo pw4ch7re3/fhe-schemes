@@ -81,6 +81,41 @@ theorem convZ_spec {q : Fin ℓ → ℕ} (hcop : Pairwise (Nat.Coprime on q)) (h
       _ ≤ ∑ _j : Fin ℓ, ((∏ j, q j : ℕ) : ℤ) := sum_le_sum fun j _ => hterm j
       _ = ℓ * ((∏ j, q j : ℕ) : ℤ) := by simp
 
+/-- **Theorem** ([CHKKS19, §2.3]). `Conv` is exact modulo each `q_j`: for any residue vector
+`r`, `convZ q r ≡ r_j (mod q_j)`. -/
+theorem convZ_cast {q : Fin ℓ → ℕ} (hcop : Pairwise (Nat.Coprime on q)) (r : ∀ j, ZMod (q j))
+    (j : Fin ℓ) : (convZ q r : ZMod (q j)) = r j := by
+  rw [convZ]
+  push_cast
+  rw [Finset.sum_eq_single j]
+  · have hu := ZMod.coe_mul_inv_eq_one _ (coprime_qHat hcop j)
+    rw [centered_cast, mul_assoc, mul_comm _ ((qHat q j : ℕ) : ZMod (q j)), hu, mul_one]
+  · intro j' _ hj'
+    have : ((qHat q j' : ℕ) : ZMod (q j)) = 0 := by
+      rw [ZMod.natCast_eq_zero_iff]
+      exact Finset.dvd_prod_of_mem _ (mem_erase.2 ⟨Ne.symm hj', mem_univ _⟩)
+    rw [this, mul_zero]
+  · exact fun h => absurd (mem_univ j) h
+
+/-- **Theorem** ([CHKKS19, §2.3]). For any residue vector `r`, `|convZ q r| ≤ (ℓ/2)·Q`. -/
+theorem two_mul_abs_convZ_le {q : Fin ℓ → ℕ} (hq : ∀ j, 0 < q j) (r : ∀ j, ZMod (q j)) :
+    2 * |convZ q r| ≤ ℓ * ((∏ j, q j : ℕ) : ℤ) := by
+  have hterm : ∀ j, 2 * |centered (r j * ((qHat q j : ZMod (q j)))⁻¹) *
+      (qHat q j : ℤ)| ≤ ((∏ j, q j : ℕ) : ℤ) := fun j => by
+    have : NeZero (q j) := ⟨(hq j).ne'⟩
+    have h1 := natAbs_centered_le (r j * ((qHat q j : ZMod (q j)))⁻¹)
+    rw [abs_mul, Nat.abs_cast, ← mul_assoc, ← mul_qHat q j]
+    push_cast
+    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
+    rw [Int.abs_eq_natAbs]; omega
+  calc 2 * |convZ q r|
+      ≤ 2 * ∑ j, |centered (r j * ((qHat q j : ZMod (q j)))⁻¹) * (qHat q j : ℤ)| :=
+        mul_le_mul_of_nonneg_left (abs_sum_le_sum_abs _ _) (by norm_num)
+    _ = ∑ j, 2 * |centered (r j * ((qHat q j : ZMod (q j)))⁻¹) * (qHat q j : ℤ)| :=
+        mul_sum _ _ _
+    _ ≤ ∑ _j : Fin ℓ, ((∏ j, q j : ℕ) : ℤ) := sum_le_sum fun j _ => hterm j
+    _ = ℓ * ((∏ j, q j : ℕ) : ℤ) := by simp
+
 /-- `[a]_C` depends only on `a` modulo `Q`. -/
 lemma toRNS_eq_of_dvd {q : Fin ℓ → ℕ} {a b : ℤ} (h : ((∏ j, q j : ℕ) : ℤ) ∣ a - b) :
     toRNS q a = toRNS q b := by

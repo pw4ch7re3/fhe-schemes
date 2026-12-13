@@ -94,8 +94,14 @@ graph TD
   DGHVCorr --> Squash
   HW["Common/HammingWeightBits<br/>DGHV10 Lemma 6.3, e_k DP"] --> ColSum["Schemes/DGHV/Bootstrapping/ColumnSum<br/>Σ a_i = Σ 2^-j W_-j"]
   Squash --> ColSum
+  PolyB --> EB["Common/EvalBound<br/>circuit size bounds, boolean polynomials"]
+  ColSum --> DecC["Schemes/DGHV/Bootstrapping/DecCircuit<br/>DGHV10 Thm 6.2: D_E ⊂ C(P_E)"]
+  EB --> DecC
   DecompCorr --> ColSum
   DGHVCorr --> CNTKey["Schemes/DGHV/Variants/CompressedKey<br/>CNT12 §3.1"]
+  Adv --> SD["Common/Probability/StatDist<br/>statistical distance, intervals"]
+  SD --> CNTKeySec["Schemes/DGHV/Variants/CompressedKeySecurity<br/>CNT12 Lemma 1 (corrected proof)"]
+  CNTKey --> CNTKeySec
   DGHVAlg --> CNTMS["Schemes/DGHV/Leveled/ModSwitch<br/>CNT12 Lemmas 4, 5, SwitchKey"]
   DecompCorr --> CNTMS
   CNTMS --> CNTLev["Schemes/DGHV/Leveled/Correctness<br/>CNT12 Thm 3 step, ladder"]

@@ -29,7 +29,7 @@ decryption"; this bounds `2Σ b_i r_i` but not `2r`, which has `ρ' + 1 > ρ + �
 noise is `|m + 2r| + 2τ·2^{α+ρ}` (`enc_noise`).
 
 The statistical part of [CNT12, Lemma 1] (the `(χ, δ, x)` distributions are `O(2^{−λ})`
-close) is not formalized here.
+close) is in `Variants/CompressedKeySecurity`.
 -/
 
 namespace FheSchemes.DGHV.CNT12

@@ -67,4 +67,34 @@ theorem modDown_spec {p : Fin k → ℕ} {q : Fin ℓ → ℕ} (hcop : Pairwise 
   push_cast at hu
   rw [← mul_assoc, hu, one_mul]
 
+/-- **Definition** (the integer that `ModDown` computes, [CHKKS19, Algorithm 2]):
+`b ↦ P⁻¹·(b − ã)` with `ã = Conv_{B→C}([b]_B)` taken as the integer `convZ p [b]_B`. -/
+def modDownZ (p : Fin k → ℕ) (b : ℤ) : ℤ := (b - convZ p (toRNS p b)) / (∏ i, p i : ℕ)
+
+/-- **Theorem** ([CHKKS19, §3.2]). `P·modDownZ(b) = b − ã` exactly, with `|ã| ≤ (k/2)·P`. -/
+theorem modDownZ_spec {p : Fin k → ℕ} (hcop : Pairwise (Nat.Coprime on p)) (hp : ∀ i, 0 < p i)
+    (b : ℤ) :
+    ((∏ i, p i : ℕ) : ℤ) * modDownZ p b = b - convZ p (toRNS p b) ∧
+      2 * |convZ p (toRNS p b)| ≤ k * ((∏ i, p i : ℕ) : ℤ) := by
+  obtain ⟨hdvd, hb⟩ := convZ_spec hcop hp b
+  refine ⟨?_, hb⟩
+  rw [modDownZ, Int.mul_ediv_cancel']
+  rw [← dvd_neg, neg_sub]; exact hdvd
+
+/-- **Theorem** ([CHKKS19, Algorithm 2]). The RNS algorithm `ModDown` outputs the residues of
+the integer `modDownZ p b`. -/
+theorem modDown_eq_toRNS {p : Fin k → ℕ} {q : Fin ℓ → ℕ} (hcop : Pairwise (Nat.Coprime on p))
+    (hp : ∀ i, 0 < p i) (hpq : ∀ i j, Nat.Coprime (p i) (q j)) (b : ℤ) :
+    modDown p q (toRNS p b, toRNS q b) = toRNS q (modDownZ p b) := by
+  have hP := (modDownZ_spec hcop hp b).1
+  funext j
+  have hu := ZMod.coe_mul_inv_eq_one (n := q j) (∏ i, p i)
+    (Nat.Coprime.prod_left fun i _ => hpq i j)
+  have hc := congrArg (fun z : ℤ => (z : ZMod (q j))) hP
+  push_cast at hc hu
+  simp only [modDown, toRNS]
+  rw [← hc, ← mul_assoc]
+  push_cast
+  rw [mul_comm _ (∏ i, (p i : ZMod (q j))), hu, one_mul]
+
 end FheSchemes.RNS

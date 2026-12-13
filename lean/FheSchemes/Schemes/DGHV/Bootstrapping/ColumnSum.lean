@@ -18,8 +18,8 @@ Numbers with `n` bits after the binary point in `[0, 2)` are `Z / 2^n` with `Z <
 `j` of `Z` (`j = 0, …, n`) is the paper's `a_{i, j−n}`. Here `a_i = s_i·z_i`, so the
 nonzero rows are those `i ∈ S`.
 
-The rest of Theorem 6.2 (three-for-two adders, the degree bound `64θ log²θ`, and
-`D_E ⊆ C(P_E)`) is not formalized yet.
+The rest of Theorem 6.2 (the final rounding, the size bound and `D_E ⊆ C(P_E)`) is in
+`Bootstrapping/DecCircuit`.
 -/
 
 namespace FheSchemes.DGHV.Squash
