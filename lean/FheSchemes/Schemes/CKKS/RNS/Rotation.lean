@@ -5,12 +5,13 @@ import FheSchemes.Schemes.CKKS.RNS.HybridKeySwitch
 import FheSchemes.Common.NegacyclicRingAut
 
 /-!
-# Homomorphic automorphisms (rotations) for full-RNS CKKS ([CKKS17, §3.4, "Permutations over the Plaintext Slots"]; [HK20, §3.1])
+# Homomorphic automorphisms (rotations) for full-RNS CKKS ([CKKS17, §3.4]; [CHKKS18, §4.2]; [HK20, §3.1])
 
 [CKKS17, §3.4, "Permutations over the Plaintext Slots"]: for `ct = (b, a)` encrypting `m` under `s`,
 `(κ_t(b), κ_t(a))` encrypts `κ_t(m)` under `κ_t(s)`, and key switching from `κ_t(s)` back to
-`s` gives `ct_rot = (κ_t(b), 0) + KS_{κ_t(s) → s}(κ_t(a))`. With `t = 5^k` this rotates the
-plaintext slots, with `t = 2N − 1` it conjugates them (`Canonical.embedR_autR`). We use the
+`s` gives `ct_rot = (κ_t(b), 0) + KS_{κ_t(s) → s}(κ_t(a))`. With `t = 5^r` this is
+[CHKKS18, §4.2] `Rot(ct; r) = KS_{rk_r}(κ_{5^r}(ct))` with `rk_r = KSGen(κ_{5^r}(s))`, which
+rotates the plaintext slots; `t = 2N − 1` gives `Conj` (§4.2) (`Canonical.embedR_autR`). We use the
 generalized key switching of [HK20, §3.1] (`Hybrid.keySwitch`, `Hybrid.keySwitch_spec`), whose
 switching keys `KSGen(κ_t(s), s)` are the rotation keys.
 
