@@ -128,6 +128,13 @@ graph TD
   L43 --> LLSB["Schemes/DGHV/Security/LearnLSB<br/>DGHV10 §4.1 Learn-LSB correctness"]
   Subg --> Amp
   Amp --> LLSB
+  BGCD["Common/BinaryGCD<br/>binary GCD on ℕ, O(bits) iterations"] --> BGO["Schemes/DGHV/Security/BinaryGCDOracle<br/>DGHV10 §4.1 Steps 3–4, recover p"]
+  DGHVRed --> BGO
+  Event --> OC["Common/Probability/OracleComp<br/>adaptive oracle algorithms, query union bound"]
+  Event --> OddC["Common/Probability/OddCoprime<br/>no common odd factor, prob ≥ 7/18 − 3/N"]
+  BGO --> Solv["Schemes/DGHV/Security/Solver<br/>DGHV10 §4.1 solver B for one public key"]
+  LLSB --> Solv
+  OC --> Solv
 ```
 
 ### TFHE (`Schemes/TFHE`, [CGGI20])
