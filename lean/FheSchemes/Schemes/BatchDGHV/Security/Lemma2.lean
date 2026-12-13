@@ -52,18 +52,6 @@ noncomputable def pkeD (D : PMF ((Fin ℓ → ℕ) × ℕ)) (ρ ρ' α α' : ℕ
   keyGen := keyGenD D ρ ρ'
   enc := encDist α α'
 
-/-- Definition 3 with `(p⃗, q_0) ← D`. -/
-noncomputable def efDecExpD {N : ℕ} {σ : Type*} (D : PMF ((Fin ℓ → ℕ) × ℕ)) (ρ : ℕ)
-    (B : EFDecAdversary ℓ N σ) (b : Bool) : PMF Bool :=
-  D.bind fun x => (vSecret ℓ b).bind fun v => (oracleO ρ x.2 x.1 v).bind fun z =>
-    B.queries.bind fun qs => (piDist fun k => oracleO ρ x.2 x.1 (qs.1 k)).bind fun ans =>
-      B.guess qs.2 ((x.2 : ℤ) * ∏ j, (x.1 j : ℤ)) z ans
-
-/-- The advantage in Definition 3 with `(p⃗, q_0) ← D`. -/
-noncomputable def efDecAdvD {N : ℕ} {σ : Type*} (D : PMF ((Fin ℓ → ℕ) × ℕ)) (ρ : ℕ)
-    (B : EFDecAdversary ℓ N σ) : ℝ :=
-  |probTrue (efDecExpD D ρ B false) - probTrue (efDecExpD D ρ B true)|
-
 lemma cpaExpD_eq {σ : Type*} (D : PMF ((Fin ℓ → ℕ) × ℕ)) (ρ ρ' α α' : ℕ)
     (A : CPAAdversary (PublicKey ℓ τ) (Fin ℓ → ZMod 2) ℤ σ) (β : Bool) :
     cpaExp (pkeD D ρ ρ' α α') A β = D.bind fun x => realExp ρ ρ' α α' x.2 x.1 A β := by
@@ -79,7 +67,7 @@ lemma pke_eq_pkeD (γ η ρ ρ' lam α α' : ℕ) :
 
 lemma efDecExp_eq_D (ρ η γ lam : ℕ) {N : ℕ} {σ : Type*} (B : EFDecAdversary ℓ N σ) (b : Bool) :
     efDecExp ρ η γ lam ℓ B b = efDecExpD (pqDist γ η lam ℓ) ρ B b := by
-  simp only [efDecExp, efDecExpD, pqDist, PMF.bind_bind, PMF.bind_map, Function.comp_def]
+  simp only [efDecExp, efDecExpD, efDecExpV, pqDist, PMF.bind_bind, PMF.bind_map, Function.comp_def]
 
 lemma pq_support {γ η lam : ℕ} {x : (Fin ℓ → ℕ) × ℕ} (hx : x ∈ (pqDist γ η lam ℓ).support) :
     x.2 ≤ 2 ^ γ ∧ Rough (2 ^ (lam ^ 2)) x.2 := by

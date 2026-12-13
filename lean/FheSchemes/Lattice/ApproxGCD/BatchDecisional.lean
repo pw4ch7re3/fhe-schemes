@@ -76,4 +76,21 @@ noncomputable def efDecAdv {N : ℕ} {σ : Type*} (ρ η γ lam ℓ : ℕ)
     (B : EFDecAdversary ℓ N σ) : ℝ :=
   |probTrue (efDecExp ρ η γ lam ℓ B false) - probTrue (efDecExp ρ η γ lam ℓ B true)|
 
+/-- The experiment of Definition 3 with `(p⃗, q_0) ← D` and secret `v ← V`. -/
+noncomputable def efDecExpV {N : ℕ} {σ : Type*} (D : PMF ((Fin ℓ → ℕ) × ℕ)) (ρ : ℕ)
+    (B : EFDecAdversary ℓ N σ) (V : PMF (Fin ℓ → ℤ)) : PMF Bool :=
+  D.bind fun x => V.bind fun v => (oracleO ρ x.2 x.1 v).bind fun z =>
+    B.queries.bind fun qs => (piDist fun k => oracleO ρ x.2 x.1 (qs.1 k)).bind fun ans =>
+      B.guess qs.2 ((x.2 : ℤ) * ∏ j, (x.1 j : ℤ)) z ans
+
+/-- Definition 3 with `(p⃗, q_0) ← D`. -/
+noncomputable def efDecExpD {N : ℕ} {σ : Type*} (D : PMF ((Fin ℓ → ℕ) × ℕ)) (ρ : ℕ)
+    (B : EFDecAdversary ℓ N σ) (b : Bool) : PMF Bool :=
+  efDecExpV D ρ B (vSecret ℓ b)
+
+/-- The advantage in Definition 3 with `(p⃗, q_0) ← D`. -/
+noncomputable def efDecAdvD {N : ℕ} {σ : Type*} (D : PMF ((Fin ℓ → ℕ) × ℕ)) (ρ : ℕ)
+    (B : EFDecAdversary ℓ N σ) : ℝ :=
+  |probTrue (efDecExpD D ρ B false) - probTrue (efDecExpD D ρ B true)|
+
 end FheSchemes.ApproxGCD
