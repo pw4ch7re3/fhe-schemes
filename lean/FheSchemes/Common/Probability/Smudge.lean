@@ -259,4 +259,12 @@ theorem piDist_append {m n : ℕ} (P : Fin m → PMF α) (Q : Fin n → PMF α) 
     intro y; rw [if_neg]
     intro h; apply hx; funext i; rw [h]; simp
 
+/-- `piDist_append` for blocks given by a family `P`. -/
+theorem piDist_comp_append {γ : Type*} {m n : ℕ} (P : γ → PMF α) (a : Fin m → γ) (b : Fin n → γ) :
+    (piDist fun k => P (Fin.append a b k)) =
+      (piDist fun i => P (a i)).bind fun x => (piDist fun j => P (b j)).map (Fin.append x) := by
+  rw [show (fun k => P (Fin.append a b k)) = Fin.append (fun i => P (a i)) (fun j => P (b j)) by
+    funext k; refine Fin.addCases (fun i => ?_) (fun j => ?_) k <;> simp]
+  exact piDist_append _ _
+
 end FheSchemes

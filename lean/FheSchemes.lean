@@ -114,3 +114,10 @@ import FheSchemes.Schemes.BatchDGHV.Bootstrapping.Recrypt
 import FheSchemes.Schemes.BatchDGHV.Security.Lemma8
 import FheSchemes.Schemes.BatchDGHV.Security.Lemma9
 import FheSchemes.Schemes.BatchDGHV.Security.VectorRep
+import FheSchemes.Schemes.BatchDGHV.Security.Simulation
+import FheSchemes.Schemes.BatchDGHV.Security.ReduceModPi
+import FheSchemes.Schemes.BatchDGHV.Security.Games
+import FheSchemes.Schemes.BatchDGHV.Security.Claims
+import FheSchemes.Schemes.BatchDGHV.Security.Hybrid
+import FheSchemes.Schemes.BatchDGHV.Security.Reduction
+import FheSchemes.Schemes.BatchDGHV.Security.Simulate
