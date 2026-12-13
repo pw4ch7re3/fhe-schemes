@@ -136,6 +136,8 @@ import FheSchemes.Lattice.NTRU.Regularity.ShortCount
 import FheSchemes.Lattice.NTRU.Regularity.UnionBound
 import FheSchemes.Lattice.NTRU.Regularity.Lemma32
 import FheSchemes.Lattice.NTRU.Regularity.Lemma33
+import FheSchemes.Lattice.NTRU.Regularity.Lemma34
+import FheSchemes.Lattice.NTRU.Regularity.Theorem31
 import FheSchemes.Common.Probability.StatDistFinite
 import FheSchemes.Schemes.NTRU.AmortNTRU.Ops
 import FheSchemes.Schemes.NTRU.AmortNTRU.MPMul

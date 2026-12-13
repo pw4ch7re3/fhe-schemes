@@ -335,6 +335,10 @@ flowchart TD
   SC --> UB["Lattice/NTRU/Regularity/UnionBound<br/>union bound of Lemma 3.2"]
   UB --> L32["Lattice/NTRU/Regularity/Lemma32<br/>[SS11] Lemma 3.2"]
   L32 --> L33["Lattice/NTRU/Regularity/Lemma33<br/>[SS11] Lemma 3.3 (constant 2^{4mn})"]
+  L32 --> L34["Lattice/NTRU/Regularity/Lemma34<br/>[SS11] Lemma 3.4"]
+  ML --> L34
+  SmB --> L34
+  L34 --> T31["Lattice/NTRU/Regularity/Theorem31<br/>[SS11] Theorem 3.1"]
   NMap --> AutNeg["Common/NegacyclicAutNeg<br/>σ: X ↦ X⁻¹, coefficient formula"]
   AutNeg --> AOps["NTRU/AmortNTRU/Ops<br/>[LW26] select, aut. key switching (App D)"]
   NUR --> AOps
