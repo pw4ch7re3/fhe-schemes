@@ -139,6 +139,7 @@ graph TD
   Solv --> SB["Schemes/DGHV/Security/SolverB<br/>one run of B: restarts, retries, check"]
   KL44 --> SB
   Ver --> SB
+  SB --> RP["Schemes/DGHV/Security/RunProb<br/>§4.1.1 success of one run of B"]
 ```
 
 ## Modelling conventions
