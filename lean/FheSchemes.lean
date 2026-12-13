@@ -48,6 +48,8 @@ import FheSchemes.Schemes.DGHV.Correctness
 import FheSchemes.Schemes.DGHV.Bootstrapping.Squash
 import FheSchemes.Schemes.DGHV.Bootstrapping.ColumnSum
 import FheSchemes.Schemes.DGHV.Variants.CompressedKey
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKey
+import FheSchemes.Common.ArithCircuit
 import FheSchemes.Schemes.DGHV.Variants.CompressedKeySecurity
 import FheSchemes.Common.Probability.StatDist
 import FheSchemes.Common.Probability.Amplify
