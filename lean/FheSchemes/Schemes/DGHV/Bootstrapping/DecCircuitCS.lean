@@ -14,9 +14,9 @@ above, this time with `k = n + 1`, thus obtaining the sum of the `a_i`'s mod 2",
 the rounding polynomial under the promise that `Σ s_i z_i` is within `1/4` of an integer.
 
 With `Z_i = z_i·2^n`, the number `w_j·2^n` has the bits of the column weight `W_j`
-(`colPoly`) at positions `j, …, j + K − 1` (`wBits`). We keep all `K` bits of `W_j`
-instead of reducing `w_j` mod 2: this changes the sum by a multiple of `2` only, which the
-final `mod 2` ignores.
+(`colPoly`) at positions `j, …, j + K − 1`; reducing `w_j` mod 2 keeps the positions `≤ n`
+(`wBits`). The paper does not spell out the rounding polynomial ("degree 4 and only nine
+terms"); `CarrySave.rndBit` is one with eight terms of degree `≤ 3`.
 
 * `decPolyCS`: `c* + csRound n [w_0, …, w_n]`.
 * `decPolyCS_correct`: under the promise, `decPolyCS` computes the squashed Decrypt.
@@ -34,9 +34,10 @@ open MvPolynomial Finset CarrySave
 
 variable {Θ : ℕ} (n K : ℕ)
 
-/-- The bits of `w_j·2^n = W_j·2^j`: bit `j + k` is bit `k` of `W_j`, `k < K`. -/
+/-- The bits of `w_j·2^n = (2^{−j} W_j mod 2)·2^n`: bit `j + k` is bit `k` of `W_j`
+(`k < K`), kept only at positions `≤ n`. -/
 noncomputable def wBits (j : ℕ) : ℕ → MvPolynomial (DecVar Θ n) ℤ := fun i =>
-  if h : j ≤ i ∧ i - j < K ∧ j < n + 1 then colPoly n ⟨j, h.2.2⟩ (i - j) else 0
+  if h : j ≤ i ∧ i - j < K ∧ i < n + 1 then colPoly n ⟨j, by omega⟩ (i - j) else 0
 
 /-- **Algorithm** ([DGHV10, §6.2], step 3 with three-for-two adders). -/
 noncomputable def decPolyCS : MvPolynomial (DecVar Θ n) ℤ :=
@@ -107,6 +108,23 @@ theorem promise_of_near (N : ℕ) (hn : 2 ≤ n) (m : ℤ) (h : |(N : ℚ) / 2 ^
     exact_mod_cast this
   omega
 
+/-- Numbers that agree mod `8u` have the same bits at positions `u`, `2u` and the same
+rounding mod 2. -/
+lemma div_mod_congr {S S' u : ℕ} (hu : 0 < u) (h : S % (8 * u) = S' % (8 * u)) :
+    S / u % 4 = S' / u % 4 ∧ (S + 2 * u) / (4 * u) % 2 = (S' + 2 * u) / (4 * u) % 2 := by
+  have a := Nat.div_add_mod S (8 * u)
+  have b := Nat.div_add_mod S' (8 * u)
+  set r := S % (8 * u)
+  rw [← h] at b
+  set x := S / (8 * u); set y := S' / (8 * u)
+  have d1 : ∀ z, (8 * u * z + r) / u = r / u + 8 * z := fun z => by
+    rw [show 8 * u * z + r = r + u * (8 * z) by ring, Nat.add_mul_div_left _ _ hu]
+  have d2 : ∀ z, (8 * u * z + r + 2 * u) / (4 * u) = (r + 2 * u) / (4 * u) + 2 * z := fun z => by
+    rw [show 8 * u * z + r + 2 * u = r + 2 * u + 4 * u * (2 * z) by ring,
+      Nat.add_mul_div_left _ _ (by omega)]
+  rw [← a, ← b, d1, d1, d2, d2]
+  omega
+
 /-! ### Correctness -/
 
 /-- **Correctness of the three-for-two circuit** ([DGHV10, §6.2]): on the bits of
@@ -127,18 +145,25 @@ theorem decPolyCS_correct (hn : 2 ≤ n) (S : Finset (Fin Θ)) (hS : #S < 2 ^ K)
     lt_of_le_of_lt (card_le_card (filter_subset _ _)) hS
   set v : ℕ → ℕ → ZMod 2 := fun j i => if j ≤ i ∧ i - j < K then
     ((W j / 2 ^ (i - j) % 2 : ℕ) : ZMod 2) else 0
-  have hv : ∀ j ∈ List.range (n + 1), (φ ∘ ·) (wBits n K j) = v j := by
-    intro j hj
-    have hj' := List.mem_range.mp hj
+  set v' : ℕ → ℕ → ZMod 2 := fun j i => if i < n + 1 then v j i else 0
+  have hv : ∀ j ∈ List.range (n + 1), (φ ∘ ·) (wBits n K j) = v' j := by
+    intro j _
     funext i
-    simp only [Function.comp, wBits, v]
-    by_cases h : j ≤ i ∧ i - j < K
-    · rw [dif_pos ⟨h.1, h.2, hj'⟩, if_pos h, hφ, eval_colPoly, Int.cast_natCast,
-        ← ZMod.natCast_mod, HammingWeight.choose_two_pow_mod_two]
-    · rw [dif_neg (fun h' => h ⟨h'.1, h'.2.1⟩), if_neg h, map_zero]
+    simp only [Function.comp, wBits, v', v]
+    by_cases hi : i < n + 1
+    · rw [if_pos hi]
+      by_cases h : j ≤ i ∧ i - j < K
+      · rw [dif_pos ⟨h.1, h.2, hi⟩, if_pos h, hφ, eval_colPoly, Int.cast_natCast,
+          ← ZMod.natCast_mod, HammingWeight.choose_two_pow_mod_two]
+      · rw [dif_neg (fun h' => h ⟨h'.1, h'.2.1⟩), if_neg h, map_zero]
+    · rw [if_neg hi, dif_neg (fun h' => hi h'.2.2), map_zero]
   rw [show (List.range (n + 1)).map ((fun x => ⇑φ ∘ x) ∘ wBits n K) =
-      (List.range (n + 1)).map v from List.map_congr_left hv]
+      (List.range (n + 1)).map v' from List.map_congr_left hv]
   set L := n + 1 + K
+  have hvan' : ∀ a ∈ (List.range (n + 1)).map v', Vanish (n + 1) a := by
+    intro a ha i hi
+    obtain ⟨j, -, rfl⟩ := List.mem_map.mp ha
+    simp only [v']; rw [if_neg (by omega)]
   have hvan : ∀ a ∈ (List.range (n + 1)).map v, Vanish L a := by
     intro a ha i hi
     obtain ⟨j, hj, rfl⟩ := List.mem_map.mp ha
@@ -174,12 +199,36 @@ theorem decPolyCS_correct (hn : 2 ≤ n) (S : Finset (Fin Θ)) (hS : #S < 2 ^ K)
     exact_mod_cast this.symm
   have hN : ∑ i ∈ S, (Z i : ℚ) / 2 ^ n = ((∑ i ∈ S, Z i : ℕ) : ℚ) / 2 ^ n := by
     push_cast; rw [sum_div]
+  -- the reduced numbers agree with the full ones mod `2^{n+1}`
+  have hlist : ∀ g : ℕ → ℕ, ((List.range (n + 1)).map g).sum = ∑ j ∈ range (n + 1), g j :=
+    fun g => by
+      rw [Finset.sum, Finset.range_val, Multiset.range, Multiset.map_coe, Multiset.sum_coe]
+  have hred : ∀ j, val (n + 1) (v' j) = val L (v j) % 2 ^ (n + 1) := fun j => by
+    have e1 : val (n + 1) (v' j) = val (n + 1) (v j) := by
+      simp only [CarrySave.val]
+      exact sum_congr rfl fun i hi => by simp only [v']; rw [if_pos (mem_range.mp hi)]
+    have e2 := val_add_eq (v j) (n + 1) K
+    rw [e1, e2, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (val_lt _ _)]
+  set S' := (((List.range (n + 1)).map v').map (val (n + 1))).sum
+  have hS' : (∑ i ∈ S, Z i) % 2 ^ (n + 1) = S' % 2 ^ (n + 1) := by
+    rw [← hsum]
+    simp only [S', List.map_map, hlist]
+    rw [Finset.sum_nat_mod]
+    simp only [Function.comp, hred]
+  have hu0 : 0 < 2 ^ (n - 2) := by positivity
+  have e8 : 2 ^ (n + 1) = 8 * 2 ^ (n - 2) := by
+    rw [show (8 : ℕ) = 2 ^ 3 by norm_num, ← pow_add]; congr 1; omega
+  have e2 : 2 ^ (n - 1) = 2 * 2 ^ (n - 2) := by rw [← pow_succ']; congr 1; omega
+  have e4 : 2 ^ n = 4 * 2 ^ (n - 2) := by
+    rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_add]; congr 1; omega
+  rw [e8] at hS'
+  obtain ⟨hc1, hc2⟩ := div_mod_congr hu0 hS'
   rw [hN] at hprom
   have hp := promise_of_near n _ hn m hprom
-  rw [← hsum] at hp
-  rw [← csRound_correct hn (by omega : n < L) _ hvan hp, hsum, squashDec, hN,
+  rw [hc1] at hp
+  rw [← csRound_correct hn (by omega : n < n + 1) _ hvan' hp, squashDec, hN,
     round_div_pow n _ (by omega), Int.cast_sub, sub_eq_add_neg, ZMod.neg_eq_self_mod_two,
-    Int.cast_natCast]
+    Int.cast_natCast, e2, e4, ← ZMod.natCast_mod, ← hc2, ZMod.natCast_mod]
   rfl
 
 /-- **[DGHV10, Theorem 6.2]** with the paper's three-for-two circuit: under the hypotheses of
