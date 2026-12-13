@@ -180,6 +180,24 @@ theorem piDist_map (P : PMF α) (f : α → β) : ∀ n : ℕ,
     congr 1; funext i
     refine Fin.cases ?_ (fun i => ?_) i <;> simp
 
+
+/-- Coordinatewise images of independent samples by index-dependent maps. -/
+theorem piDist_map_dep (P : PMF α) : ∀ {n : ℕ} (f : Fin n → α → β),
+    (piDist fun _ : Fin n => P).map (fun x i => f i (x i)) = piDist fun i => P.map (f i)
+  | 0, f => by
+    simp only [piDist, PMF.pure_map]
+    congr 1; funext i; exact i.elim0
+  | n + 1, f => by
+    simp only [piDist]
+    rw [PMF.map_bind, PMF.bind_map]
+    congr 1; funext x
+    simp only [Function.comp_apply, PMF.map_bind, PMF.pure_map]
+    rw [← piDist_map_dep P (fun i => f i.succ), PMF.bind_map]
+    congr 1; funext xs
+    simp only [Function.comp_apply]
+    congr 1; funext i
+    refine Fin.cases ?_ (fun i => ?_) i <;> simp
+
 /-- A vector of independent uniform intervals `[−c, n − c)` shifted by `z`:
 `Δ ⩽ Σ_j |z_j|/n`. -/
 theorem tv_shift_vec {ℓ : ℕ} (n : ℕ) [NeZero n] (c : ℤ) (z : Fin ℓ → ℤ) (F : (Fin ℓ → ℤ) → β) :
