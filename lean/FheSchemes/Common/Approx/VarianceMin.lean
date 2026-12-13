@@ -20,8 +20,10 @@ where the weights `w_i` are the variances of the basis errors (§4.3), and show
 We work with a finitely supported distribution `Pr_T` (a `Finset S` with weights `P ≥ 0`); the
 paper notes that "the integral can be directly calculated or approximated by the sum of
 discretized values" (§4.4). `E[e²]` is used as the variance, which is how [LLKKNK22] use it once
-`E[e] = 0` (true in the setting of Theorem 2). We assume `w_i > 0`, under which the paper's
-"there exists one and only solution" holds.
+`E[e] = 0` (true in the setting of Theorem 2). The weights are `w_i = Var(e_basis,i)` (§4.3);
+`finVar_pos` shows they are positive for any basis error that is not almost surely constant, and
+`theorem1_var` states Theorem 1 with that choice. Positivity is what makes the paper's minimizer
+unique.
 
 Main results: `J_add` (exact expansion around `c`), `isMin_of_normal`, `eq_of_normal_of_le`
 (uniqueness), `exists_normal` (existence via injectivity of `T + W`), `normal_iff_mulVec`
@@ -221,5 +223,42 @@ theorem theorem2_odd (hP : ∀ t ∈ Q.S, 0 ≤ Q.P t) (hw : ∀ i, 0 < Q.w i)
   have := congrFun (h2.trans h1.symm) i
   simp only [reflect, hi.neg_one_pow, one_mul] at this
   linarith
+
+/-! ### The weights are variances, hence positive
+
+[LLKKNK22, §4.3]: "`w_i` in (1) corresponds to `Var(e_basis,i)`", the variance of the basis error,
+which contains (at least) a rescaling error ([LLKKNK22, §5.3, Lemma 1]). For a finitely supported
+error distribution the variance is positive as soon as the error is not almost surely constant. -/
+
+/-- The variance `Σ_x Q(x)(x − μ)²`, `μ = Σ_x Q(x) x`, of a finitely supported distribution. -/
+def finVar (A : Finset ℝ) (Q : ℝ → ℝ) : ℝ :=
+  ∑ x ∈ A, Q x * (x - ∑ y ∈ A, Q y * y) ^ 2
+
+/-- **Lemma.** A distribution with non-negative weights that gives positive mass to two distinct
+values has positive variance. -/
+theorem finVar_pos {A : Finset ℝ} {Q : ℝ → ℝ} (hQ : ∀ x ∈ A, 0 ≤ Q x) {a b : ℝ}
+    (ha : a ∈ A) (hb : b ∈ A) (hab : a ≠ b) (hQa : 0 < Q a) (hQb : 0 < Q b) :
+    0 < finVar A Q := by
+  set μ := ∑ y ∈ A, Q y * y
+  have hnn : ∀ x ∈ A, 0 ≤ Q x * (x - μ) ^ 2 := fun x hx => mul_nonneg (hQ x hx) (sq_nonneg _)
+  by_cases h : a = μ
+  · have hb' : b - μ ≠ 0 := by rw [← h]; exact sub_ne_zero.2 (Ne.symm hab)
+    exact lt_of_lt_of_le (mul_pos hQb (by positivity))
+      (single_le_sum (f := fun x => Q x * (x - μ) ^ 2) hnn hb)
+  · have ha' : a - μ ≠ 0 := sub_ne_zero.2 h
+    exact lt_of_lt_of_le (mul_pos hQa (by positivity))
+      (single_le_sum (f := fun x => Q x * (x - μ) ^ 2) hnn ha)
+
+/-- **[LLKKNK22, Theorem 1]** with `w_i = Var(e_basis,i)` (§4.3): if each basis error is a
+finitely supported, not almost surely constant random variable, the weights are positive and
+`J` has a unique minimizer solving Eq. (4). -/
+theorem theorem1_var (hP : ∀ t ∈ Q.S, 0 ≤ Q.P t) (A : Fin n → Finset ℝ) (E : Fin n → ℝ → ℝ)
+    (hE : ∀ i, ∀ x ∈ A i, 0 ≤ E i x) (hwv : ∀ i, Q.w i = finVar (A i) (E i))
+    (hnc : ∀ i, ∃ a ∈ A i, ∃ b ∈ A i, a ≠ b ∧ 0 < E i a ∧ 0 < E i b) :
+    ∃! c, ∀ c', J Q c ≤ J Q c' ∧ ((gram Q).mulVec c = rhs Q) := by
+  refine theorem1 hP fun i => ?_
+  obtain ⟨a, ha, b, hb, hab, hQa, hQb⟩ := hnc i
+  rw [hwv i]
+  exact finVar_pos (hE i) ha hb hab hQa hQb
 
 end FheSchemes.Approx.VarMin

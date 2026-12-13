@@ -70,4 +70,43 @@ theorem evalMod_theorem2 {n : ℕ} {S : Finset ℝ} {P : ℝ → ℝ} {w : Fin n
       simp [Int.negOnePow_def])
     hmin
 
+/-- The weight of [LLKKNK22, §5.3, Eq. (8)]: the rescaling-error variance `2n(h+1)/12`
+([LLKKNK22, Lemma 1], `n` slots, key Hamming weight `h`) scaled by `1/q²`. -/
+noncomputable def rescaleWeight (nslots h : ℕ) (q : ℝ) : ℝ := 2 * nslots * (h + 1) / (12 * q ^ 2)
+
+lemma rescaleWeight_pos {nslots h : ℕ} (hn : 0 < nslots) {q : ℝ} (hq : q ≠ 0) :
+    0 < rescaleWeight nslots h q := by
+  unfold rescaleWeight; positivity
+
+/-- **[LLKKNK22, Theorem 1]** for EvalMod with the uniform weight `w_i = w = 2n(h+1)/(12q²)` of
+§5.3 Eq. (8): no hypothesis on the weights remains. -/
+theorem evalMod_theorem1_rescale {n nslots h : ℕ} (hn : 0 < nslots) {q : ℝ} (hq : q ≠ 0)
+    {S : Finset ℝ} {P : ℝ → ℝ} (hP : ∀ t ∈ S, 0 ≤ P t) :
+    let Q := evalModProblem n S P (fun _ => rescaleWeight nslots h q)
+    ∃! c, ∀ c', VarMin.J Q c ≤ VarMin.J Q c' ∧ (VarMin.gram Q).mulVec c = VarMin.rhs Q :=
+  evalMod_theorem1 hP fun _ => rescaleWeight_pos hn hq
+
+/-- **[LLKKNK22, Theorem 2]** for EvalMod with the weight of §5.3 Eq. (8). -/
+theorem evalMod_theorem2_rescale {n nslots h : ℕ} (hn : 0 < nslots) {q : ℝ} (hq : q ≠ 0)
+    {S : Finset ℝ} {P : ℝ → ℝ} (hP : ∀ t ∈ S, 0 ≤ P t) (hS : ∀ t ∈ S, -t ∈ S)
+    (hPe : ∀ t, P (-t) = P t) (hnear : ∀ t ∈ S, |t - round t| < 1 / 2) {c : Fin n → ℝ}
+    (hmin : ∀ c', VarMin.J (evalModProblem n S P (fun _ => rescaleWeight nslots h q)) c ≤
+      VarMin.J (evalModProblem n S P (fun _ => rescaleWeight nslots h q)) c') :
+    ∀ i : Fin n, Even (i : ℕ) → c i = 0 :=
+  evalMod_theorem2 hP (fun _ => rescaleWeight_pos hn hq) hS hPe hnear hmin
+
+/-- **[LLKKNK22, Theorem 2]** for EvalMod with `w_i = Var(e_basis,i)` (§4.3), for basis errors
+that are not almost surely constant. -/
+theorem evalMod_theorem2_var {n : ℕ} {S : Finset ℝ} {P : ℝ → ℝ}
+    (A : Fin n → Finset ℝ) (E : Fin n → ℝ → ℝ) (hE : ∀ i, ∀ x ∈ A i, 0 ≤ E i x)
+    (hnc : ∀ i, ∃ a ∈ A i, ∃ b ∈ A i, a ≠ b ∧ 0 < E i a ∧ 0 < E i b)
+    (hP : ∀ t ∈ S, 0 ≤ P t) (hS : ∀ t ∈ S, -t ∈ S)
+    (hPe : ∀ t, P (-t) = P t) (hnear : ∀ t ∈ S, |t - round t| < 1 / 2) {c : Fin n → ℝ}
+    (hmin : ∀ c', VarMin.J (evalModProblem n S P (fun i => VarMin.finVar (A i) (E i))) c ≤
+      VarMin.J (evalModProblem n S P (fun i => VarMin.finVar (A i) (E i))) c') :
+    ∀ i : Fin n, Even (i : ℕ) → c i = 0 := by
+  refine evalMod_theorem2 hP (fun i => ?_) hS hPe hnear hmin
+  obtain ⟨a, ha, b, hb, hab, hQa, hQb⟩ := hnc i
+  exact VarMin.finVar_pos (hE i) ha hb hab hQa hQb
+
 end FheSchemes.CKKS.Bootstrapping
