@@ -103,6 +103,8 @@ import FheSchemes.Common.CMod
 import FheSchemes.Common.BoolCircuit
 import FheSchemes.Common.CarrySaveCirc
 import FheSchemes.Common.CarryLookahead
+import FheSchemes.Lattice.ApproxGCD.Decision
+import FheSchemes.Common.Probability.Restart
 import FheSchemes.Schemes.CS15.Defs
 import FheSchemes.Schemes.CS15.Algorithms
 import FheSchemes.Schemes.CS15.Correctness
@@ -115,3 +117,6 @@ import FheSchemes.Schemes.CS15.Bootstrapping.Bootstrappable
 import FheSchemes.Schemes.CS15.Truncation
 import FheSchemes.Schemes.CS15.TruncationEnc
 import FheSchemes.Schemes.CS15.TruncationMult
+import FheSchemes.Schemes.CS15.Security.Lemma7
+import FheSchemes.Schemes.CS15.Security.Hybrid
+import FheSchemes.Schemes.CS15.Security.Theorem3
