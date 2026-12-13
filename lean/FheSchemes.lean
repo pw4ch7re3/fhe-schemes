@@ -75,6 +75,7 @@ import FheSchemes.Common.PowerSum
 import FheSchemes.Common.EvalBound
 import FheSchemes.Schemes.DGHV.Bootstrapping.DecCircuit
 import FheSchemes.Schemes.DGHV.Bootstrapping.DecCircuitCS
+import FheSchemes.Schemes.DGHV.Bootstrapping.SquashEval
 import FheSchemes.Schemes.DGHV.Security.Lemma43
 import FheSchemes.Schemes.DGHV.Security.LearnLSB
 import FheSchemes.Schemes.DGHV.Security.BinaryGCDOracle
