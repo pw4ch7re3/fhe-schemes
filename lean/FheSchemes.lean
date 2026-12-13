@@ -57,6 +57,7 @@ import FheSchemes.Schemes.BGV.KeySwitch
 import FheSchemes.Schemes.BGV.Automorphism
 import FheSchemes.Schemes.BGV.LinearTransform
 import FheSchemes.Schemes.BGV.BSGS
+import FheSchemes.Schemes.BGV.LinearTransformSlots
 import FheSchemes.Schemes.BFV.KeySwitch
 import FheSchemes.Schemes.BFV.Mult.Algorithms
 import FheSchemes.Schemes.BFV.Mult.Correctness
@@ -75,6 +76,7 @@ import FheSchemes.Lattice.Bootstrapping.HypercubeCRT
 import FheSchemes.Lattice.Bootstrapping.EvalMap
 import FheSchemes.Lattice.Bootstrapping.PowTwoCoeffToSlot
 import FheSchemes.Lattice.Bootstrapping.ThinPipeline
+import FheSchemes.Lattice.Bootstrapping.SlotRotation
 import FheSchemes.Schemes.BGV.Bootstrapping.SimplifiedDecryption
 import FheSchemes.Schemes.BGV.Bootstrapping.HomCoeffSelect
 import FheSchemes.Schemes.BFV.Bootstrapping.SimplifiedDecryption
