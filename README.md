@@ -252,6 +252,7 @@ flowchart TD
   NUM --> NUK["NTRU/NTRUnu/KeySwitch<br/>Def 4, Lemmas 4, 7"]
   NUK --> NUR["NTRU/NTRUnu/BlindRotate<br/>Fig 1"]
   NUR --> NUS["NTRU/NTRUnu/Bootstrap<br/>Fig 2, Theorem 1"]
+  NUS --> NUT["NTRU/NTRUnu/TestPoly<br/>§4 rotation polynomial"]
   LTVS --> FS
 ```
 

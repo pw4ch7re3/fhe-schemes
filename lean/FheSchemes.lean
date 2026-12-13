@@ -108,6 +108,7 @@ import FheSchemes.Schemes.NTRU.NTRUnu.ModSwitch
 import FheSchemes.Schemes.NTRU.NTRUnu.KeySwitch
 import FheSchemes.Schemes.NTRU.NTRUnu.BlindRotate
 import FheSchemes.Schemes.NTRU.NTRUnu.Bootstrap
+import FheSchemes.Schemes.NTRU.NTRUnu.TestPoly
 import FheSchemes.Lattice.ModSwitch.Defs
 import FheSchemes.Lattice.ModSwitch.Correctness
 import FheSchemes.Lattice.ModSwitch.Ring
