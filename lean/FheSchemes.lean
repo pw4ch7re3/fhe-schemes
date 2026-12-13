@@ -60,8 +60,11 @@ import FheSchemes.Schemes.BFV.Mult.Relin
 import FheSchemes.Lattice.Bootstrapping.RoundDown
 import FheSchemes.Common.LiftingPolynomial
 import FheSchemes.Common.DigitRetain
+import FheSchemes.Common.TwoPowUnits
 import FheSchemes.Common.DiagonalMethod
 import FheSchemes.Lattice.Bootstrapping.DigitExtract
+import FheSchemes.Lattice.Bootstrapping.CoeffSelect
+import FheSchemes.Lattice.Bootstrapping.PowTwoHypercube
 import FheSchemes.Schemes.BGV.Bootstrapping.SimplifiedDecryption
 import FheSchemes.Schemes.BFV.Bootstrapping.SimplifiedDecryption
 import FheSchemes.Common.Probability.Subgaussian
