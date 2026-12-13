@@ -105,8 +105,14 @@ graph TD
   DGHVCorr --> Squash
   HW["Common/HammingWeightBits<br/>DGHV10 Lemma 6.3, e_k DP"] --> ColSum["Schemes/DGHV/Bootstrapping/ColumnSum<br/>Σ a_i = Σ 2^-j W_-j"]
   Squash --> ColSum
+  PolyB --> EB["Common/EvalBound<br/>circuit size bounds, boolean polynomials"]
+  ColSum --> DecC["Schemes/DGHV/Bootstrapping/DecCircuit<br/>DGHV10 Thm 6.2: D_E ⊂ C(P_E)"]
+  EB --> DecC
   DecompCorr --> ColSum
   DGHVCorr --> CNTKey["Schemes/DGHV/Variants/CompressedKey<br/>CNT12 §3.1"]
+  Adv --> SD["Common/Probability/StatDist<br/>statistical distance, intervals"]
+  SD --> CNTKeySec["Schemes/DGHV/Variants/CompressedKeySecurity<br/>CNT12 Lemma 1 (corrected proof)"]
+  CNTKey --> CNTKeySec
   DGHVAlg --> CNTMS["Schemes/DGHV/Leveled/ModSwitch<br/>CNT12 Lemmas 4, 5, SwitchKey"]
   DecompCorr --> CNTMS
   CNTMS --> CNTLev["Schemes/DGHV/Leveled/Correctness<br/>CNT12 Thm 3 step, ladder"]
@@ -116,6 +122,19 @@ graph TD
   CS["Common/CarrySave<br/>three-for-two adder, degree"]
   DGHVDefs --> DGHVRed["Schemes/DGHV/Security/Reduction<br/>Thm 4.2: Learn-LSB bit, binary GCD noise, recover p"]
   Rounding --> DGHVRed
+  DGHVRed --> L43["Schemes/DGHV/Security/Lemma43<br/>DGHV10 Lemma 4.3 (fixed pk, precise)"]
+  SD --> L43
+  SD --> Amp["Common/Probability/Amplify<br/>averaging, majority-vote bound"]
+  L43 --> LLSB["Schemes/DGHV/Security/LearnLSB<br/>DGHV10 §4.1 Learn-LSB correctness"]
+  Subg --> Amp
+  Amp --> LLSB
+  BGCD["Common/BinaryGCD<br/>binary GCD on ℕ, O(bits) iterations"] --> BGO["Schemes/DGHV/Security/BinaryGCDOracle<br/>DGHV10 §4.1 Steps 3–4, recover p"]
+  DGHVRed --> BGO
+  Event --> OC["Common/Probability/OracleComp<br/>adaptive oracle algorithms, query union bound"]
+  Event --> OddC["Common/Probability/OddCoprime<br/>no common odd factor, prob ≥ 7/18 − 3/N"]
+  BGO --> Solv["Schemes/DGHV/Security/Solver<br/>DGHV10 §4.1 solver B for one public key"]
+  LLSB --> Solv
+  OC --> Solv
 ```
 
 ### TFHE (`Schemes/TFHE`, [CGGI20])
@@ -182,6 +201,9 @@ graph TD
   RKS --> FINAL["Variants/FINAL<br/>[BIPPS22] §4–5: NTRU accumulator, ternary CMux"]
   FINAL --> FINALB["Variants/FINALBase<br/>[BIPPS22] §3, §4.5: matrix NTRU, NAND, key switch (Lemma 7)"]
   FINALB --> FINALC["Variants/FINALCanonical<br/>[BIPPS22] §4.4 Lemma 6: modulus switch; Lemma 7 on T_N[X]"]
+  FINALB --> FINALD["Variants/FINALDec<br/>[BIPPS22] Lemma 2, Theorem 1: NAND decryption over Z_q"]
+  FINALC --> FINALBS["Variants/FINALBootstrap<br/>[BIPPS22] Algorithm 2 complete, worst case"]
+  GB --> FINALBS
   NAUT["Common/NegacyclicAut<br/>X ↦ X^t on T_N[X]"] --> CAUT["Variants/CanonicalAut<br/>concrete AutAction"]
   RKS --> CAUT
   CAUT --> LMKC["Variants/LMKCDEYCanonical<br/>[LMKCDEY23] Alg 4, 6, 7"]
@@ -214,7 +236,7 @@ graph TD
 
 The roots of the NTRU family: the modified NTRU encryption of [LTV12, §2.7] with its
 multikey evaluation (§3.3) and its security from DSPR and RLWE (§2.7.1), and YASHE as stated
-in [LN14, §2.4]. Integer keys and noise live in `ℤ[X]/(X^N+1)` (`Common/NegacyclicIntPoly`).
+in [LN14, §2.4], the flattened (GSW-style) F-NTRU of [DS16], and the small-modulus NTRU bootstrapping NTRU-ν-um of [Klu22]. Integer keys and noise live in `ℤ[X]/(X^N+1)` (`Common/NegacyclicIntPoly`).
 
 ```mermaid
 flowchart TD
@@ -230,6 +252,22 @@ flowchart TD
   DecZ --> YD
   YD --> YC["NTRU/YASHE/Correctness<br/>[LN14] §3.3: dec, fresh, add, KeySwitch"]
   YC --> YM["NTRU/YASHE/Mult<br/>[LN14] §2.4 Mult: ⌊t/q·c₁c₂⌉, noise under f²"]
+  LTVC --> FD["NTRU/FNTRU/Defs<br/>[DS16] §3: Flatten(μI + BitDecomp(c))"]
+  FD --> FC["NTRU/FNTRU/Correctness<br/>[DS16] §3.1, §6: dec, fresh, XOR, AND"]
+  Hyb["Common/Probability/IidHybrid<br/>hybrid over i.i.d. samples"] --> FS["NTRU/FNTRU/Security<br/>[DS16] §5: CPA ≤ 2 DSPR + 2ℓ RLWE"]
+  FC --> FS
+  YC --> NUD["NTRU/NTRUnu/Defs<br/>[Klu22] Def 3, 5"]
+  NUD --> NUB["NTRU/NTRUnu/Basic<br/>Lemmas 2, 3, 5"]
+  NUB --> NUM["NTRU/NTRUnu/ModSwitch<br/>Lemma 6"]
+  NUM --> NUK["NTRU/NTRUnu/KeySwitch<br/>Def 4, Lemmas 4, 7"]
+  NUK --> NUR["NTRU/NTRUnu/BlindRotate<br/>Fig 1"]
+  NUR --> NUS["NTRU/NTRUnu/Bootstrap<br/>Fig 2, Theorem 1"]
+  NUS --> NUT["NTRU/NTRUnu/TestPoly<br/>§4 rotation polynomial"]
+  NUT --> NUF["NTRU/NTRUnu/FBootstrap<br/>Fig 2 F-Bootstrap, any F"]
+  NUF --> NUC["NTRU/NTRUnu/Compute<br/>§4.2 multiplication, amortization"]
+  NUD --> NUSec["NTRU/NTRUnu/Security<br/>Theorem 2 (DSPR, RLWE, circular)"]
+  Hyb --> NUSec
+  LTVS --> FS
 ```
 
 ## Modelling conventions
