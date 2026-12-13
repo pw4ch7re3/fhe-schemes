@@ -105,8 +105,14 @@ graph TD
   DGHVCorr --> Squash
   HW["Common/HammingWeightBits<br/>DGHV10 Lemma 6.3, e_k DP"] --> ColSum["Schemes/DGHV/Bootstrapping/ColumnSum<br/>Σ a_i = Σ 2^-j W_-j"]
   Squash --> ColSum
+  PolyB --> EB["Common/EvalBound<br/>circuit size bounds, boolean polynomials"]
+  ColSum --> DecC["Schemes/DGHV/Bootstrapping/DecCircuit<br/>DGHV10 Thm 6.2: D_E ⊂ C(P_E)"]
+  EB --> DecC
   DecompCorr --> ColSum
   DGHVCorr --> CNTKey["Schemes/DGHV/Variants/CompressedKey<br/>CNT12 §3.1"]
+  Adv --> SD["Common/Probability/StatDist<br/>statistical distance, intervals"]
+  SD --> CNTKeySec["Schemes/DGHV/Variants/CompressedKeySecurity<br/>CNT12 Lemma 1 (corrected proof)"]
+  CNTKey --> CNTKeySec
   DGHVAlg --> CNTMS["Schemes/DGHV/Leveled/ModSwitch<br/>CNT12 Lemmas 4, 5, SwitchKey"]
   DecompCorr --> CNTMS
   CNTMS --> CNTLev["Schemes/DGHV/Leveled/Correctness<br/>CNT12 Thm 3 step, ladder"]
@@ -116,6 +122,12 @@ graph TD
   CS["Common/CarrySave<br/>three-for-two adder, degree"]
   DGHVDefs --> DGHVRed["Schemes/DGHV/Security/Reduction<br/>Thm 4.2: Learn-LSB bit, binary GCD noise, recover p"]
   Rounding --> DGHVRed
+  DGHVRed --> L43["Schemes/DGHV/Security/Lemma43<br/>DGHV10 Lemma 4.3 (fixed pk, precise)"]
+  SD --> L43
+  SD --> Amp["Common/Probability/Amplify<br/>averaging, majority-vote bound"]
+  L43 --> LLSB["Schemes/DGHV/Security/LearnLSB<br/>DGHV10 §4.1 Learn-LSB correctness"]
+  Subg --> Amp
+  Amp --> LLSB
 ```
 
 ### TFHE (`Schemes/TFHE`, [CGGI20])
