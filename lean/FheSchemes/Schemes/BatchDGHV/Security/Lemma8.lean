@@ -1,7 +1,7 @@
 /-
 Copyright (c) 2026. Released under the MIT license (see LICENSE).
 -/
-import FheSchemes.Common.LatticeQuotient
+import FheSchemes.Common.BlockLattice
 import FheSchemes.Schemes.BatchDGHV.Algorithms
 
 /-!
@@ -233,6 +233,75 @@ theorem lemma_8 {ρ ρ' : ℕ} (w : Fin ℓ → Fin ℓ → ℤ) (hw : ∀ i j, 
     congr 1; funext i
     exact congrArg _ (hcen (c i))
   rw [hmap, ← iid_uniform (α := ZQuot (piMat ρ' w)) τ]
+  have hτ : (τ : ENNReal) * ENNReal.ofReal (ℓ ^ 2 * 2 ^ ρ * 4 / 2 ^ ρ') =
+      ENNReal.ofReal (eps8 ℓ τ ρ ρ') := by
+    rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _), eps8]
+    congr 1; ring
+  rw [← hτ]
+  exact (tv_iid_le _ _ τ).trans (by gcongr)
+
+/-! ### Lemma 8 over `Y = ℤ^{ℓ+1}/(Π')` -/
+
+/-- **Definition** (`Π'`, [CLT13, §3.4]): first row `(q_0, q_{Π_0}, …, q_{Π_{ℓ−1}})`, then `Π''`. -/
+abbrev piMat' (q0 : ℕ) (cq : Fin ℓ → ℤ) (ρ' : ℕ) (w : Fin ℓ → Fin ℓ → ℤ) :
+    Matrix (Fin (ℓ + 1)) (Fin (ℓ + 1)) ℤ :=
+  blockMat q0 cq (piMat ρ' w)
+
+/-- The distribution of one column `(q_i mod q_0, r_{i,0}, …, r_{i,ℓ−1})` of `X` modulo `Π'`. -/
+noncomputable def colDist (q0 : ℕ) [NeZero q0] (cq : Fin ℓ → ℤ) (ρ' : ℕ)
+    (w : Fin ℓ → Fin ℓ → ℤ) : PMF (ZQuot (piMat' q0 cq ρ' w)) :=
+  (uniform (Fin ℓ → Fin (rCount (ρ' - 1)))).bind fun r =>
+    (uniform (Fin q0)).map fun a : Fin q0 =>
+      modB (piMat' q0 cq ρ' w) (Fin.cons ((a : ℕ) : ℤ) fun j => noiseOf (ρ' - 1) (r j))
+
+/-- **Lemma 8** ([CLT13, App. B.4]) as stated: the `τ` columns of `X`, with first coordinates
+uniform modulo `q_0` and independent of the residues, are `ε`-close to uniform over `Y^τ`,
+`ε = ℓ²·τ·2^{ρ−ρ'+2}`. -/
+theorem lemma_8' {ρ ρ' q0 : ℕ} [NeZero q0] (cq : Fin ℓ → ℤ) (w : Fin ℓ → Fin ℓ → ℤ)
+    (hw : ∀ i j, |w i j| < 2 ^ ρ) (hℓ : 1 ≤ ℓ) (hρ : 1 ≤ ρ) (hP : ℓ * 2 ^ (ρ + 2) ≤ 2 ^ ρ')
+    [Fintype (ZQuot (piMat ρ' w))] [Fintype (ZQuot (piMat' q0 cq ρ' w))]
+    [Fintype (genK q0 cq (piMat ρ' w))]
+    [Fintype (ZQuot (piMat' q0 cq ρ' w) ⧸ genK q0 cq (piMat ρ' w))] :
+    tv (iid (colDist q0 cq ρ' w) τ) (uniform (Fin τ → ZQuot (piMat' q0 cq ρ' w))) ≤
+      ENNReal.ofReal (eps8 ℓ τ ρ ρ') := by
+  have hdom : DiagDom (piMat ρ' w) := diagDom_piMat hw (by
+    have h4 : (ℓ : ℤ) * 2 ^ (ρ + 2) ≤ 2 ^ ρ' := by exact_mod_cast hP
+    have : (2 : ℤ) ^ (ρ + 2) = 4 * 2 ^ ρ := by rw [pow_add]; ring
+    rw [this] at h4
+    have : (0 : ℤ) ≤ ℓ * 2 ^ ρ := by positivity
+    linarith)
+  -- one column
+  have hcol : tv (colDist q0 cq ρ' w) (uniform (ZQuot (piMat' q0 cq ρ' w))) ≤
+      ENNReal.ofReal (ℓ ^ 2 * 2 ^ ρ * 4 / 2 ^ ρ') := by
+    have h1 := tv_cons_uniform q0 cq (piMat ρ' w) hdom (Nat.pos_of_ne_zero (NeZero.ne q0))
+      ((uniform (Fin ℓ → Fin (rCount (ρ' - 1)))).map fun r j => noiseOf (ρ' - 1) (r j))
+    rw [PMF.bind_map] at h1
+    refine h1.trans ?_
+    rw [map_comp]
+    have hρ' : 1 ≤ ρ' := by
+      by_contra h0
+      have : ρ' = 0 := by omega
+      subst this
+      have : 2 ^ 2 ≤ 2 ^ (ρ + 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
+      simp at hP; nlinarith
+    have hH0 : 2 * (2 ^ (ρ' - 1) - 1) + 1 = 2 ^ ρ' - 1 := by
+      have h2 : 2 ^ ρ' = 2 * 2 ^ (ρ' - 1) := by
+        rw [← pow_succ']; congr 1; omega
+      have := Nat.one_le_two_pow (n := ρ' - 1)
+      omega
+    have hs := lemma8_single w hw hℓ hρ hP (2 ^ (ρ' - 1) - 1) hH0
+    have hcen : ∀ r : Fin ℓ → Fin (rCount (ρ' - 1)),
+        (fun j => noiseOf (ρ' - 1) (r j)) = fun j => cen (2 ^ (ρ' - 1) - 1) (r j) := fun r => by
+      funext j
+      simp only [noiseOf, cen]
+      push_cast [Nat.cast_sub (Nat.one_le_two_pow)]
+      ring
+    have : (modB (piMat ρ' w) ∘ fun (r : Fin ℓ → Fin (rCount (ρ' - 1))) j => noiseOf (ρ' - 1) (r j)) =
+        fun r => modB (piMat ρ' w) fun j => cen (2 ^ (ρ' - 1) - 1) (r j) := by
+      funext r; simp only [Function.comp]; rw [hcen]
+    rw [this]
+    exact hs
+  rw [← iid_uniform]
   have hτ : (τ : ENNReal) * ENNReal.ofReal (ℓ ^ 2 * 2 ^ ρ * 4 / 2 ^ ρ') =
       ENNReal.ofReal (eps8 ℓ τ ρ ρ') := by
     rw [← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _), eps8]
