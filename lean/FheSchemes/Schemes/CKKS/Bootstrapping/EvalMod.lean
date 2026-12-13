@@ -27,8 +27,8 @@ homomorphically) and proves its accuracy:
 * `abs_evalModSin_sub_le`: for `t = qI + m`,
   `|(q/2πΔ)·Im P_r(t) − m| ≤ (q/2π)(|2πm/q|³/6) + (q/2π)((1 + e₀)^{2^r} − 1)`.
 
-The homomorphic evaluation errors (rescaling, key switching) are added on top of this by the
-CKKS noise lemmas; that composition is not done here.
+The homomorphic evaluation errors (rescaling, key switching) of the squaring stage are added
+on top of this in `EvalModHom` (`abs_evalMod_hom_sub_le`).
 -/
 
 namespace FheSchemes.CKKS.Bootstrapping

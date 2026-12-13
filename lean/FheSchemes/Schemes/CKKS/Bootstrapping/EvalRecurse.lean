@@ -17,8 +17,8 @@ baby-step basis `T_0, …, T_{2^l−1}` (lines 5–9). We formalize two facts:
   ([BMTH21, §3.2], "scale-preserving polynomial evaluation"). Leaves (lines 5–9) scale each
   constant by `Δ·q_leaf/Δ_{T_i}` and rescale by `q_leaf`, which gives `Δ` as well.
 
-Rounding of the scaled constants (the `⌊·⌉` of lines 5, 7) and the CKKS noise are not modeled here;
-this is the exact-arithmetic layer on which the noise analysis sits.
+Rounding of the scaled constants (the `⌊·⌉` of lines 5, 7) is in `EvalRecurseRound`
+(`abs_evalRecRound_sub_le`); the CKKS noise is not modeled here.
 -/
 
 namespace FheSchemes.CKKS.Bootstrapping
