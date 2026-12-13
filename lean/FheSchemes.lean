@@ -110,6 +110,7 @@ import FheSchemes.Schemes.CKKS.Bootstrapping.EvalModCosNodes
 import FheSchemes.Schemes.CKKS.RNS.HybridKeySwitch
 import FheSchemes.Schemes.CKKS.RNS.Rotation
 import FheSchemes.Schemes.CKKS.RNS.LinearTransform
+import FheSchemes.Schemes.CKKS.RNS.BSGS
 import FheSchemes.Schemes.CKKS.PowerTransversal
 import FheSchemes.Schemes.CKKS.Bootstrapping.HomCoeffToSlot
 import FheSchemes.Schemes.CKKS.Security

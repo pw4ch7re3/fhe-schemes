@@ -67,6 +67,29 @@ theorem map_autR (f : R →+* S) (t : ℕ) (ht : Odd t) (x : NegacyclicRing R N)
 lemma autR_mul (t : ℕ) (ht : Odd t) (x y : NegacyclicRing R N) :
     autR t ht (x * y) = autR t ht x * autR t ht y := map_mul _ _ _
 
+lemma autR_congr {t t' : ℕ} (h : t = t') (ht : Odd t) (ht' : Odd t') (x : NegacyclicRing R N) :
+    autR t ht x = autR t' ht' x := by subst h; rfl
+
+/-- **Theorem** (`κ_s ∘ κ_t = κ_{st}`). -/
+theorem autR_autR (s t : ℕ) (hs : Odd s) (ht : Odd t) (x : NegacyclicRing R N) :
+    autR s hs (autR t ht x) = autR (s * t) (hs.mul ht) x := by
+  have : (autR (R := R) (N := N) s hs).comp (autR t ht) = autR (s * t) (hs.mul ht) := by
+    refine AdjoinRoot.ringHom_ext ?_ ?_
+    · ext r; simp
+    · simp [map_pow, ← pow_mul]
+  exact congrArg (fun g => g x) this
+
+/-- **Theorem** (`κ_t = id` for `t ≡ 1 (mod 2N)`, since `X^{2N} = 1`). -/
+theorem autR_eq_self_of_mod {t : ℕ} (ht : Odd t) (h : t % (2 * N) = 1) (x : NegacyclicRing R N) :
+    autR t ht x = x := by
+  have : autR (R := R) (N := N) t ht = RingHom.id _ := by
+    refine AdjoinRoot.ringHom_ext ?_ ?_
+    · ext r; simp
+    · rw [autR_root, RingHom.id_apply, ← Nat.div_add_mod t (2 * N), h, pow_add, pow_one,
+        pow_mul, mul_comm 2 N, pow_mul, root_pow_N]
+      simp
+  rw [this, RingHom.id_apply]
+
 end NegacyclicRing
 
 namespace Canonical

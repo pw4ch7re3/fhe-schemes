@@ -113,6 +113,19 @@ theorem rootIdx_fiveIdx (a k : ℕ) :
   rw [show 2 * 2 ^ (n + 1) = 2 ^ (n + 2) by ring]
   exact this
 
+/-- **Theorem** (`5^{2^n} ≡ 1 (mod 2N)`, `N = 2^{n+1}`): `κ_{5^{2^n}}` is the identity. -/
+theorem five_pow_two_pow_mod (g : ℕ) : (5 ^ (2 ^ n * g)) % (2 * 2 ^ (n + 1)) = 1 := by
+  have hz : (5 : ZMod (2 ^ (n + 2))) ^ (2 ^ n * g) = 1 := by
+    have h1 : (5 : ZMod (2 ^ (n + 2))) ^ (2 ^ n) = 1 := by
+      have := pow_orderOf_eq_one (5 : ZMod (2 ^ (n + 2)))
+      rwa [ZMod.orderOf_five] at this
+    rw [pow_mul, h1, one_pow]
+  have : ((5 ^ (2 ^ n * g) : ℕ) : ZMod (2 ^ (n + 2))) = ((1 : ℕ) : ZMod _) := by
+    exact_mod_cast hz
+  rw [ZMod.natCast_eq_natCast_iff'] at this
+  rw [show 2 * 2 ^ (n + 1) = 2 ^ (n + 2) by ring, this]
+  exact Nat.mod_eq_of_lt (Nat.one_lt_two_pow (by omega))
+
 /-- **Theorem** (slot rotation, [CKKS17, §3.4, "Permutations over the Plaintext Slots"]). `κ_{5^k}` moves the value of slot `a + k`
 into slot `a`. -/
 theorem embedR_autR_five (k : ℕ) (a : Fin (2 ^ n)) (m : NegacyclicRing ℝ (2 ^ (n + 1))) :
