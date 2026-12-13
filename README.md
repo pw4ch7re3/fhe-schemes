@@ -339,6 +339,11 @@ flowchart TD
   ML --> L34
   SmB --> L34
   L34 --> T31["Lattice/NTRU/Regularity/Theorem31<br/>[SS11] Theorem 3.1"]
+  L34 --> L35["Lattice/NTRU/Regularity/Lemma35<br/>[SS11] Lemma 3.5 (rejection probability)"]
+  IdL --> NNorm["Common/NegacyclicNorm<br/>‖p·x‖ ≤ ‖p‖₁‖x‖"]
+  L35 --> L36["Lattice/NTRU/Regularity/Lemma36<br/>[SS11] Fig. 1 key generation, Lemma 3.6"]
+  NNorm --> L36
+  FiltB["Common/Probability/FilterBound<br/>rejection sampling Pr ≤ Pr/acc"] --> L36
   NMap --> AutNeg["Common/NegacyclicAutNeg<br/>σ: X ↦ X⁻¹, coefficient formula"]
   AutNeg --> AOps["NTRU/AmortNTRU/Ops<br/>[LW26] select, aut. key switching (App D)"]
   NUR --> AOps
