@@ -120,3 +120,4 @@ import FheSchemes.Schemes.CS15.TruncationMult
 import FheSchemes.Schemes.CS15.Security.Lemma7
 import FheSchemes.Schemes.CS15.Security.Hybrid
 import FheSchemes.Schemes.CS15.Security.Theorem3
+import FheSchemes.Schemes.CS15.Security.KeyGenProb
