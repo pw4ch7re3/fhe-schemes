@@ -123,6 +123,10 @@ graph TD
   Adv --> SD["Common/Probability/StatDist<br/>statistical distance, intervals"]
   SD --> CNTKeySec["Schemes/DGHV/Variants/CompressedKeySecurity<br/>CNT12 Lemma 1 (corrected proof)"]
   CNTKey --> CNTKeySec
+  FC --> CTV["Common/Probability/CondTV<br/>restart loops, iid hybrid, index permutation"]
+  CTV --> CNTT1["Schemes/DGHV/Variants/CompressedKeyTheorem1<br/>CNT12 Theorem 1 (ROM): attack ⇒ approx-GCD solver"]
+  CNTKeySec --> CNTT1
+  T42 --> CNTT1
   DGHVAlg --> CNTMS["Schemes/DGHV/Leveled/ModSwitch<br/>CNT12 Lemmas 4, 5, SwitchKey"]
   DecompCorr --> CNTMS
   CNTMS --> CNTLev["Schemes/DGHV/Leveled/Correctness<br/>CNT12 Thm 3 step, ladder"]
