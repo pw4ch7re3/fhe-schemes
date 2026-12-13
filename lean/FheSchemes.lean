@@ -99,6 +99,7 @@ import FheSchemes.Common.Approx.ExpTaylor
 import FheSchemes.Common.Approx.DoubleAngle
 import FheSchemes.Common.Approx.SineApprox
 import FheSchemes.Schemes.CKKS.Bootstrapping.EvalMod
+import FheSchemes.Schemes.CKKS.Bootstrapping.EvalModHom
 import FheSchemes.Schemes.CKKS.Bootstrapping.ModRaise
 import FheSchemes.Common.Approx.Interpolation
 import FheSchemes.Common.Approx.CosDoubleAngle
