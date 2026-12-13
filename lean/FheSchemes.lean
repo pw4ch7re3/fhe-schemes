@@ -111,3 +111,4 @@ import FheSchemes.Schemes.BatchDGHV.Bootstrapping.Squash
 import FheSchemes.Schemes.BatchDGHV.Bootstrapping.Recrypt
 import FheSchemes.Schemes.BatchDGHV.Security.Lemma8
 import FheSchemes.Schemes.BatchDGHV.Security.Lemma9
+import FheSchemes.Schemes.BatchDGHV.Security.VectorRep
