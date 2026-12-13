@@ -171,4 +171,165 @@ theorem simKey_eq (k ρ ρ' : ℕ) (p : Fin ℓ → ℕ) (q0 : ℕ) [NeZero q0] 
   congr 1; funext dP
   simp only [simC, mkC, keyOf, coinsOf, outC, resX, resX', resPi, piN_cast, Function.comp_apply]
 
+
+/-! ### Distance between the real and the programmed keys -/
+
+/-- Changing three independent families costs the sum of the three distances. -/
+theorem tv_assemble (x0 : ℤ) (F1 G1 : PMF (Fin τ → ℤ × ℤ)) (F2 G2 F3 G3 : PMF (Fin ℓ → ℤ × ℤ)) :
+    tv (assemble x0 F1 F2 F3) (assemble x0 G1 G2 G3) ≤ tv F1 G1 + tv F2 G2 + tv F3 G3 := by
+  unfold assemble
+  calc _ ≤ tv (F1.bind fun u => F2.bind fun u' => F3.map fun uP => mkC x0 u u' uP)
+          (G1.bind fun u => F2.bind fun u' => F3.map fun uP => mkC x0 u u' uP) +
+        tv (G1.bind fun u => F2.bind fun u' => F3.map fun uP => mkC x0 u u' uP)
+          (G1.bind fun u => G2.bind fun u' => G3.map fun uP => mkC x0 u u' uP) := tv_triangle _ _ _
+    _ ≤ tv F1 G1 + (tv F2 G2 + tv F3 G3) := by
+        refine add_le_add (tv_bind_left _ _ _) (tv_bind_right _ _ _ fun u _ => ?_)
+        refine (tv_triangle _ (G2.bind fun u' => F3.map fun uP => mkC x0 u u' uP) _).trans ?_
+        refine add_le_add (tv_bind_left _ _ _) (tv_bind_right _ _ _ fun u' _ => tv_map _ _ _)
+    _ = _ := by rw [add_assoc]
+
+/-- The element bound of `elem_tv_le` with `X = 2^k`, `Ξ = ⌈2^k/π⌉`. -/
+noncomputable def elemBound (π q0 k : ℕ) : ENNReal :=
+  ((4 * (c0 π).natAbs : ℕ) : ENNReal) / (q0 * π : ℕ) +
+    ((2 * qCount k π + 1 : ℕ) : ENNReal) / (q0 : ℕ) + ((4 * (2 * π) + π : ℕ) : ENNReal) / (2 ^ k : ℕ)
+
+/-- **The real compressed key is close to the programmed key of the batch scheme**:
+`d ≤ (τ + 2ℓ)·ε_elem`. -/
+theorem tv_keyGenC_le (k ρ ρ' : ℕ) {p : Fin ℓ → ℕ} (hp : CRTModuli p) {q0 : ℕ} (hq0 : 0 < q0) :
+    tv (keyGenC (τ := τ) k ρ ρ' p q0)
+        ((keyCoinsDist q0 ρ ρ' ℓ τ).bind fun kc => progKey k (keyOf ρ' p q0 kc)) ≤
+      (τ + 2 * ℓ) * elemBound (piN p) q0 k := by
+  have hπ : 0 < piN p := hp.prod_pos
+  haveI : NeZero q0 := ⟨hq0.ne'⟩
+  haveI : NeZero (piN p) := ⟨hπ.ne'⟩
+  rw [simKey_eq, keyGenC, dif_pos ⟨hq0, hπ⟩]
+  have hX := DGHV.CNT12.qCount_mul_bounds (piN p) hπ k
+  have hC : ∀ (a : Fin ℓ → ℤ), 0 ≤ crt p a ∧ crt p a < (piN p : ℕ) := fun a => by
+    obtain ⟨h0, h1, -⟩ := crt_spec hp a
+    rw [piN_cast]; exact ⟨h0, h1⟩
+  have he : ∀ {B : Type} [Fintype B] [Nonempty B] (C : B → ℤ), (∀ b, 0 ≤ C b ∧ C b < (piN p : ℕ)) →
+      tv (elemReal (piN p) q0 (qCount k (piN p)) (uniform B) C)
+        (elemSim (piN p) q0 (2 ^ k) (uniform B) C) ≤ elemBound (piN p) q0 k :=
+    fun C hC' => elem_tv_le (piN p) q0 _ (2 ^ k) _ C hX.1 hX.2 hC'
+  refine (tv_assemble _ _ _ _ _ _ _).trans ?_
+  refine (add_le_add (add_le_add (tv_piDist_le _ _) (tv_piDist_le _ _)) (tv_piDist_le _ _)).trans ?_
+  calc _ ≤ ∑ _i : Fin τ, elemBound (piN p) q0 k + ∑ _i : Fin ℓ, elemBound (piN p) q0 k +
+        ∑ _i : Fin ℓ, elemBound (piN p) q0 k := by
+        gcongr with i _ i _ i _
+        · exact he _ fun b => hC _
+        · exact he _ fun b => hC _
+        · exact he _ fun b => hC _
+    _ = _ := by
+        simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+        push_cast; ring
+
+
+/-! ### The attack -/
+
+section Attack
+
+variable {σ : Type*}
+
+/-- One round of the attack on a fixed compressed key. -/
+noncomputable def gameC (α α' : ℕ) (A : CPAAdversary (CPublicKey ℓ τ) (Fin ℓ → ZMod 2) ℤ σ)
+    (b : Bool) (pk : CPublicKey ℓ τ) : PMF Bool :=
+  (A.choose pk).bind fun ch =>
+    (encDist α α' pk.toPK (if b then ch.2.1 else ch.1)).bind (A.guess ch.2.2)
+
+lemma cpaExpC_eq (D : PMF ((Fin ℓ → ℕ) × ℕ)) (k ρ ρ' α α' : ℕ)
+    (A : CPAAdversary (CPublicKey ℓ τ) (Fin ℓ → ZMod 2) ℤ σ) (b : Bool) :
+    cpaExp (pkeC D k ρ ρ' α α') A b =
+      D.bind fun x => (keyGenC k ρ ρ' x.1 x.2).bind (gameC α α' A b) := by
+  simp only [cpaExp, pkeC, bind_bind, bind_map, Function.comp_def]
+  rfl
+
+lemma cpaExpRed_eq (D : PMF ((Fin ℓ → ℕ) × ℕ)) (k ρ ρ' α α' : ℕ)
+    (A : CPAAdversary (CPublicKey ℓ τ) (Fin ℓ → ZMod 2) ℤ σ) (b : Bool) :
+    cpaExp (pkeD D ρ ρ' α α') (redC k A) b =
+      D.bind fun x => ((keyCoinsDist x.2 ρ ρ' ℓ τ).bind fun kc =>
+        progKey k (keyOf ρ' x.1 x.2 kc)).bind (gameC α α' A b) := by
+  simp only [cpaExp, pkeD, keyGenD, redC, gameC, progKey, bind_bind, bind_map,
+    Function.comp_def, toPK_simC]
+
+open Classical in
+/-- The statistical cost of one `(p⃗, q_0)`: `min(1, (τ + 2ℓ)·ε_elem)`, or `1` outside the
+admissible moduli. -/
+noncomputable def keyBound (τ k : ℕ) (x : (Fin ℓ → ℕ) × ℕ) : ENNReal :=
+  if CRTModuli x.1 ∧ 0 < x.2 then min 1 ((τ + 2 * ℓ) * elemBound (piN x.1) x.2 k) else 1
+
+/-- `E_D[min(1, (τ + 2ℓ)·ε_elem)]`. -/
+noncomputable def epsKey (τ : ℕ) (D : PMF ((Fin ℓ → ℕ) × ℕ)) (k : ℕ) : ENNReal :=
+  ∑' x, D x * keyBound τ k x
+
+lemma epsKey_le_one (D : PMF ((Fin ℓ → ℕ) × ℕ)) (k : ℕ) : epsKey τ D k ≤ 1 := by
+  calc epsKey τ D k ≤ ∑' x, D x * 1 := ENNReal.tsum_le_tsum fun x => by
+        gcongr; unfold keyBound; split_ifs <;> simp
+    _ = 1 := by simp [D.tsum_coe]
+
+/-- **Programming the random oracle** ([CLT13, App. D.2]): `Adv(A) ≤ Adv_batch(redC A) +
+2·E_D[min(1, (τ + 2ℓ)·ε_elem)]`. -/
+theorem cpaAdv_le (D : PMF ((Fin ℓ → ℕ) × ℕ)) (k ρ ρ' α α' : ℕ)
+    (A : CPAAdversary (CPublicKey ℓ τ) (Fin ℓ → ZMod 2) ℤ σ) :
+    cpaAdv (pkeC D k ρ ρ' α α') A ≤
+      cpaAdv (pkeD D ρ ρ' α α') (redC k A) + 2 * (epsKey τ D k).toReal := by
+  have hfin : epsKey τ D k ≠ ⊤ := ne_top_of_le_ne_top ENNReal.one_ne_top (epsKey_le_one D k)
+  have hb : ∀ b, |probTrue (cpaExp (pkeC D k ρ ρ' α α') A b) -
+      probTrue (cpaExp (pkeD D ρ ρ' α α') (redC k A) b)| ≤ (epsKey τ D k).toReal := fun b => by
+    refine abs_probTrue_le_of_tv hfin ?_
+    rw [cpaExpC_eq, cpaExpRed_eq]
+    refine (tv_bind_right_le _ _ _).trans (ENNReal.tsum_le_tsum fun x => ?_)
+    gcongr
+    refine (tv_bind_left _ _ _).trans ?_
+    unfold keyBound
+    split_ifs with h
+    · exact le_min (tv_le_one _ _) (tv_keyGenC_le k ρ ρ' h.1 h.2)
+    · exact tv_le_one _ _
+  have h0 := hb false
+  have h1 := hb true
+  unfold cpaAdv
+  set a0 := probTrue (cpaExp (pkeC D k ρ ρ' α α') A false)
+  set a1 := probTrue (cpaExp (pkeC D k ρ ρ' α α') A true)
+  set c0 := probTrue (cpaExp (pkeD D ρ ρ' α α') (redC k A) false)
+  set c1 := probTrue (cpaExp (pkeD D ρ ρ' α α') (redC k A) true)
+  have e1 := abs_sub_le a0 c0 a1
+  have e2 := abs_sub_le c0 c1 a1
+  rw [abs_sub_comm c1 a1] at e2
+  linarith
+
+end Attack
+
+
+/-! ### Theorem 3 -/
+
+/-- **[CLT13, Theorem 3]** for any law `D` of `(p⃗, q_0)` with `q_0 ⩽ Q` and `q_0`
+`2^{λ²}`-rough: an IND-CPA adversary `A` against the compressed scheme in the ROM gives the two
+EF-`ℓ`-dec-AGCD adversaries `B_β = advB (redC A) β` of Lemma 2 with
+`Adv(A) ≤ Adv(B_0) + Adv(B_1) + 2(ε_A + bad) + 2(ε_1 + bad) + 2·E_D[ε_key]`. -/
+theorem theorem_3_gen {σ : Type*} (D : PMF ((Fin ℓ → ℕ) × ℕ)) (Q lam ρ ρ' α α' k : ℕ)
+    (hD : ∀ x ∈ D.support, x.2 ≤ Q ∧ Rough (2 ^ (lam ^ 2)) x.2)
+    (A : CPAAdversary (CPublicKey ℓ τ) (Fin ℓ → ZMod 2) ℤ σ) (hℓ : 1 ≤ ℓ) (hρ : 1 ≤ ρ)
+    (hP : ℓ * 2 ^ (ρ + 2) ≤ 2 ^ ρ') (hτ : 1 ≤ τ) (hα : 2 * (2 ^ α - 1) < 2 ^ (lam ^ 2)) :
+    cpaAdv (pkeC D k ρ ρ' α α') A ≤
+      efDecAdvD D ρ (advB ρ' α' (redC k A) false) + efDecAdvD D ρ (advB ρ' α' (redC k A) true) +
+        2 * (epsAQ Q ℓ τ ρ ρ' α α' + badD D).toReal + 2 * (eps1 ℓ ρ ρ' + badD D).toReal +
+        2 * (epsKey τ D k).toReal := by
+  have h1 := cpaAdv_le D k ρ ρ' α α' A
+  have h2 := lemma_2_gen D Q lam ρ ρ' α α' hD (redC k A) hℓ hρ hP hτ hα
+  linarith
+
+/-- **[CLT13, Theorem 3]** with the KeyGen of [CLT13, App. D.1] (`(p⃗, q_0)` as in §3.1). -/
+theorem theorem_3 {σ : Type*} (γ η ρ ρ' lam α α' k : ℕ)
+    (A : CPAAdversary (CPublicKey ℓ τ) (Fin ℓ → ZMod 2) ℤ σ) (hℓ : 1 ≤ ℓ) (hρ : 1 ≤ ρ)
+    (hP : ℓ * 2 ^ (ρ + 2) ≤ 2 ^ ρ') (hτ : 1 ≤ τ) (hα : 2 * (2 ^ α - 1) < 2 ^ (lam ^ 2)) :
+    cpaAdv (pkeC (pqDist γ η lam ℓ) k ρ ρ' α α') A ≤
+      efDecAdv ρ η γ lam ℓ (advB ρ' α' (redC k A) false) +
+        efDecAdv ρ η γ lam ℓ (advB ρ' α' (redC k A) true) +
+        2 * (epsA γ ℓ τ ρ ρ' α α' + badPQ γ η lam ℓ).toReal +
+        2 * (eps1 ℓ ρ ρ' + badPQ γ η lam ℓ).toReal +
+        2 * (epsKey τ (pqDist γ η lam ℓ) k).toReal := by
+  have h1 := cpaAdv_le (pqDist γ η lam ℓ) k ρ ρ' α α' A
+  have h2 := lemma_2 γ η ρ ρ' lam α α' (redC k A) hℓ hρ hP hτ hα
+  rw [pke_eq_pkeD] at h2
+  linarith
+
 end FheSchemes.BatchDGHV.Compressed
