@@ -49,24 +49,29 @@ lemma size_lt_of_lt_qCount (hp : 0 < p) {m : ℕ} (hm : m < qCount γ p) : Nat.s
   have := (lt_qCount_iff hp m).mp hm
   nlinarith
 
-/-- **The first pair is good with constant probability** when `q_p(x_0) ≥ v_0`. -/
-theorem prob_pairGood_ge (hp : 0 < p) {n fuel v0 : ℕ} (hn : 2 * γ < n) (hf : γ < fuel)
-    (hv0 : 0 < v0) (hvN : v0 ≤ qCount γ p) {q0 : ℤ} (hq0 : (v0 : ℤ) ≤ q0) :
-    ((v0 : ℝ) / qCount γ p) ^ 2 * (7 / 18 - (2 * 2 ^ ρ + 4) / v0) ≤
-      prob (pairD (ApproxGCD.dist γ ρ p)) {z | pairGood p (2 ^ ρ) n fuel q0 z} := by
-  set N := qCount γ p
+/-- **The first pair is good with constant probability** when `q_p(x_0) ≥ v_0`, for samples
+`q·p + r` with uniform coins `q ∈ [0, N)`, `r ∈ (−2^ρ, 2^ρ)`, `N ≤ 2^γ`. -/
+theorem prob_pairGood_ge_coins {N : ℕ} [Nonempty (Fin N × Fin (rCount ρ))] (hNγ : N ≤ 2 ^ γ)
+    {n fuel v0 : ℕ} (hn : 2 * γ < n) (hf : γ < fuel)
+    (hv0 : 0 < v0) (hvN : v0 ≤ N) {q0 : ℤ} (hq0 : (v0 : ℤ) ≤ q0) :
+    ((v0 : ℝ) / N) ^ 2 * (7 / 18 - (2 * 2 ^ ρ + 4) / v0) ≤
+      prob ((uniform ((Fin N × Fin (rCount ρ)) × (Fin N × Fin (rCount ρ)))).map fun c =>
+        (((c.1.1 : ℕ) : ℤ) * p + noiseOf ρ c.1.2, ((c.2.1 : ℕ) : ℤ) * p + noiseOf ρ c.2.2))
+        {z | pairGood p (2 ^ ρ) n fuel q0 z} := by
   set M := rCount ρ
   have hM : 0 < M := by simp [M, rCount]
   have hN : 0 < N := by omega
-  haveI : Nonempty (Coin γ ρ p) := ⟨(⟨0, hN⟩, ⟨0, hM⟩)⟩
   haveI : NeZero v0 := ⟨hv0.ne'⟩
-  rw [pairD_eq, prob_map, prob_uniform]
+  have hsz : ∀ m, m < N → Nat.size m ≤ γ := fun m hm => by
+    rw [Nat.size_le]; omega
+  rw [prob_map, prob_uniform]
   set S : Finset (Fin v0 × Fin v0) := univ.filter fun x =>
     2 * 2 ^ ρ < (x.1 : ℕ) ∧ ∀ d, Odd d → d ∣ (x.1 : ℕ) → d ∣ (x.2 : ℕ) → d = 1
   -- the good coins contain an injective image of `S × noise²`
   have hinj : (S ×ˢ (univ : Finset (Fin M × Fin M))).card ≤
-      (univ.filter fun c : Coin γ ρ p × Coin γ ρ p => c ∈ (fun c => (xOf γ ρ p c.1,
-        xOf γ ρ p c.2)) ⁻¹' {z | pairGood p (2 ^ ρ) n fuel q0 z}).card := by
+      (univ.filter fun c : (Fin N × Fin M) × (Fin N × Fin M) => c ∈ (fun c : (Fin N × Fin M) ×
+        (Fin N × Fin M) => (((c.1.1 : ℕ) : ℤ) * p + noiseOf ρ c.1.2,
+          ((c.2.1 : ℕ) : ℤ) * p + noiseOf ρ c.2.2)) ⁻¹' {z | pairGood p (2 ^ ρ) n fuel q0 z}).card := by
     refine card_le_card_of_injOn
       (fun x => ((⟨x.1.1, x.1.1.isLt.trans_le hvN⟩, x.2.1), (⟨x.1.2, x.1.2.isLt.trans_le hvN⟩,
         x.2.2))) ?_ ?_
@@ -76,8 +81,8 @@ theorem prob_pairGood_ge (hp : 0 < p) {n fuel v0 : ℕ} (hn : 2 * γ < n) (hf : 
       simp only [coe_filter, mem_univ, true_and, Set.mem_setOf_eq, Set.mem_preimage]
       have hv1 : ((x.1.1 : ℕ) : ℤ) < q0 := by have := x.1.1.isLt; omega
       have hv2 : ((x.1.2 : ℕ) : ℤ) < q0 := by have := x.1.2.isLt; omega
-      have hs1 := size_lt_of_lt_qCount (γ := γ) hp (x.1.1.isLt.trans_le hvN)
-      have hs2 := size_lt_of_lt_qCount (γ := γ) hp (x.1.2.isLt.trans_le hvN)
+      have hs1 := hsz _ (x.1.1.isLt.trans_le hvN)
+      have hs2 := hsz _ (x.1.2.isLt.trans_le hvN)
       refine ⟨x.1.1, x.1.2, ⟨noiseOf ρ x.2.1, rfl, (abs_noiseOf_lt ρ _).le⟩,
         ⟨noiseOf ρ x.2.2, rfl, (abs_noiseOf_lt ρ _).le⟩, hv1, hv2, hx.2, hx.1, by omega,
         by omega⟩
@@ -130,8 +135,8 @@ theorem prob_pairGood_ge (hp : 0 < p) {n fuel v0 : ℕ} (hn : 2 * γ < n) (hf : 
     rw [e]; linarith
   have hcard : ((S ×ˢ (univ : Finset (Fin M × Fin M))).card : ℝ) = S.card * (M * M) := by
     rw [card_product, card_univ, Fintype.card_prod, Fintype.card_fin]; push_cast; ring
-  have hcC : (Fintype.card (Coin γ ρ p × Coin γ ρ p) : ℝ) = (N * M) * (N * M) := by
-    simp [Coin, Fintype.card_prod, N, M]
+  have hcC : (Fintype.card ((Fin N × Fin M) × (Fin N × Fin M)) : ℝ) = (N * M) * (N * M) := by
+    simp [Fintype.card_prod, M]
   rw [hcC, le_div_iff₀ (by positivity)]
   have hinj' := (Nat.cast_le (α := ℝ)).mpr hinj
   rw [hcard] at hinj'
@@ -141,6 +146,19 @@ theorem prob_pairGood_ge (hp : 0 < p) {n fuel v0 : ℕ} (hn : 2 * γ < n) (hf : 
     field_simp
   rw [e2]
   exact mul_le_mul_of_nonneg_right hScard (by positivity)
+
+/-- **The first pair is good with constant probability** when `q_p(x_0) ≥ v_0`. -/
+theorem prob_pairGood_ge (hp : 0 < p) {n fuel v0 : ℕ} (hn : 2 * γ < n) (hf : γ < fuel)
+    (hv0 : 0 < v0) (hvN : v0 ≤ qCount γ p) {q0 : ℤ} (hq0 : (v0 : ℤ) ≤ q0) :
+    ((v0 : ℝ) / qCount γ p) ^ 2 * (7 / 18 - (2 * 2 ^ ρ + 4) / v0) ≤
+      prob (pairD (ApproxGCD.dist γ ρ p)) {z | pairGood p (2 ^ ρ) n fuel q0 z} := by
+  haveI : Nonempty (Coin γ ρ p) := ⟨(⟨0, by omega⟩, ⟨0, by simp [rCount]⟩)⟩
+  have hNγ : qCount γ p ≤ 2 ^ γ := by
+    have := Nat.div_le_self (2 ^ γ - 1) p
+    have : 1 ≤ 2 ^ γ := Nat.one_le_two_pow
+    simp only [qCount]; omega
+  rw [pairD_eq]
+  exact prob_pairGood_ge_coins hNγ hn hf hv0 hvN hq0
 
 /-- **`q_p(x_0)` is small only if all `τ + 1` quotients are**: probability `(v_0/N)^{τ+1}`. -/
 theorem prob_qp_lt_le (τ : ℕ) (h2 : 2 * 2 ^ ρ < p) {v0 : ℕ} (hvN : v0 ≤ qCount γ p) :

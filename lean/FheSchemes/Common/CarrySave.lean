@@ -20,9 +20,9 @@ quadratic expressions with 3 monomials in the input bits.)"
 * `totalDegree_csSum_le`, `totalDegree_csCarry_le`: as polynomials, the sum bits keep the
   degree bound `d` and the carry bits have degree `≤ 2d`.
 
-The remaining steps of Theorem 6.2 (the reduction tree with `⌈log_{3/2} k⌉ + 2` levels, the
-final degree-4 rounding polynomial, and `D_E ⊆ C(P_E)` for the squashed DGHV decryption) are
-not formalized yet.
+The reduction tree, the final rounding polynomial and the whole circuit are in
+`Common/CarrySaveTree`; the squashed DGHV decryption built from them is
+`Schemes/DGHV/Bootstrapping/DecCircuitCS`.
 -/
 
 namespace FheSchemes.CarrySave

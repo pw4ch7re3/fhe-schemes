@@ -71,13 +71,15 @@ lemma three_le_div_gcd {η p p' : ℕ} (hp : Odd p) (hp' : Odd p') (hne : p ≠ 
   omega
 
 /-- **A wrong candidate passes one check sample with probability at most
-`1/3 + 2^{ρ+2}/p' + (2^{ρ+2} + 1)/N`.** -/
-theorem prob_near_le {γ ρ η p p' : ℕ} (hp : Odd p) (hp' : Odd p') (hne : p ≠ p')
-    (hhi : p < 2 ^ η) (hlo' : 2 ^ (η - 1) ≤ p') (hN : 0 < qCount γ p) :
-    prob (ApproxGCD.dist γ ρ p) {y | |rp p' y| < 2 ^ ρ} ≤
-      1 / 3 + 2 ^ (ρ + 2) / (p' : ℝ) + (2 ^ (ρ + 2) + 1) / (qCount γ p : ℝ) := by
-  set N := qCount γ p
+`1/3 + 2^{ρ+2}/p' + (2^{ρ+2} + 1)/N`**, for a sample `q·p + r` with uniform coins
+`q ∈ [0, N)`, `r ∈ (−2^ρ, 2^ρ)`. -/
+theorem prob_near_le_coins {ρ η p p' N : ℕ} [Nonempty (Fin N × Fin (rCount ρ))] (hp : Odd p)
+    (hp' : Odd p') (hne : p ≠ p') (hhi : p < 2 ^ η) (hlo' : 2 ^ (η - 1) ≤ p') (hN : 0 < N) :
+    prob ((uniform (Fin N × Fin (rCount ρ))).map fun a => ((a.1 : ℕ) : ℤ) * p + noiseOf ρ a.2)
+        {y | |rp p' y| < 2 ^ ρ} ≤
+      1 / 3 + 2 ^ (ρ + 2) / (p' : ℝ) + (2 ^ (ρ + 2) + 1) / (N : ℝ) := by
   set M := rCount ρ
+  set xF : Fin N × Fin M → ℤ := fun a => ((a.1 : ℕ) : ℤ) * p + noiseOf ρ a.2
   set g := Nat.gcd p p'
   set m := p' / g
   have hp0 := hp.pos
@@ -86,36 +88,35 @@ theorem prob_near_le {γ ρ η p p' : ℕ} (hp : Odd p) (hp' : Odd p') (hne : p 
   have hpm : p' = g * m := (Nat.mul_div_cancel' (Nat.gcd_dvd_right p p')).symm
   have hm3 : 3 ≤ m := three_le_div_gcd hp hp' hne hhi hlo'
   have hM : 0 < M := by simp [M, rCount]
-  haveI : Nonempty (Coin γ ρ p) := ⟨(⟨0, hN⟩, ⟨0, hM⟩)⟩
-  rw [dist_eq_map, prob_map, prob_uniform]
+  rw [prob_map, prob_uniform]
   -- the coins that pass have a near quotient
-  have hsub : (univ.filter fun a : Coin γ ρ p => a ∈ xOf γ ρ p ⁻¹' {y | |rp p' y| < 2 ^ ρ}) ⊆
+  have hsub : (univ.filter fun a : Fin N × Fin M => a ∈ xF ⁻¹' {y | |rp p' y| < 2 ^ ρ}) ⊆
       (univ.filter fun q : Fin N => ∃ t : ℤ, |(q : ℤ) * p - t * p'| < ((2 ^ (ρ + 1) : ℕ) : ℤ))
         ×ˢ univ := by
     intro a ha
     simp only [mem_filter, mem_univ, true_and, Set.mem_preimage, Set.mem_setOf_eq] at ha
     simp only [mem_product, mem_filter, mem_univ, true_and, and_true]
-    refine ⟨qp p' (xOf γ ρ p a), ?_⟩
-    have hr := rp_eq_sub hp' (xOf γ ρ p a)
+    refine ⟨qp p' (xF a), ?_⟩
+    have hr := rp_eq_sub hp' (xF a)
     have hn := abs_noiseOf_lt ρ a.2
-    have e : ((a.1 : ℕ) : ℤ) * p - qp p' (xOf γ ρ p a) * p' =
-        rp p' (xOf γ ρ p a) - noiseOf ρ a.2 := by
-      rw [hr]; unfold xOf; ring
+    have e : ((a.1 : ℕ) : ℤ) * p - qp p' (xF a) * p' =
+        rp p' (xF a) - noiseOf ρ a.2 := by
+      rw [hr]; simp only [xF]; ring
     rw [e]
     push_cast
-    calc |rp p' (xOf γ ρ p a) - noiseOf ρ a.2|
-        ≤ |rp p' (xOf γ ρ p a)| + |noiseOf ρ a.2| := abs_sub _ _
+    calc |rp p' (xF a) - noiseOf ρ a.2|
+        ≤ |rp p' (xF a)| + |noiseOf ρ a.2| := abs_sub _ _
       _ < 2 ^ ρ + 2 ^ ρ := add_lt_add ha hn
       _ = 2 ^ (ρ + 1) := by ring
   have hcard := card_le_card hsub
   rw [card_product, card_univ, Fintype.card_fin] at hcard
   have hnear := NearMultiples.card_near_le (N := N) (2 ^ (ρ + 1)) hp0 hp'0
-  have hc : ((univ.filter fun a : Coin γ ρ p =>
-      a ∈ xOf γ ρ p ⁻¹' {y | |rp p' y| < 2 ^ ρ}).card : ℝ) ≤
+  have hc : ((univ.filter fun a : Fin N × Fin M =>
+      a ∈ xF ⁻¹' {y | |rp p' y| < 2 ^ ρ}).card : ℝ) ≤
       ((2 * (2 ^ (ρ + 1) / g) + 1) * ((N - 1) / m + 1) * M : ℕ) := by
     exact_mod_cast hcard.trans (Nat.mul_le_mul_right _ hnear)
-  have hcardC : (Fintype.card (Coin γ ρ p) : ℝ) = N * M := by
-    simp [Coin, Fintype.card_prod, N, M]
+  have hcardC : (Fintype.card (Fin N × Fin M) : ℝ) = N * M := by
+    simp [Fintype.card_prod, M]
   rw [hcardC]
   have hNr : (0 : ℝ) < N := by exact_mod_cast hN
   have hMr : (0 : ℝ) < M := by exact_mod_cast hM
@@ -160,6 +161,16 @@ theorem prob_near_le {γ ρ η p p' : ℕ} (hp : Odd p) (hp' : Odd p') (hne : p 
     _ ≤ (1 / 3 + 2 ^ (ρ + 2) / (p' : ℝ) + (2 ^ (ρ + 2) + 1) / N) * N * M :=
         mul_le_mul_of_nonneg_right h2 hMr.le
     _ = _ := by ring
+
+/-- **A wrong candidate passes one check sample with probability at most
+`1/3 + 2^{ρ+2}/p' + (2^{ρ+2} + 1)/N`.** -/
+theorem prob_near_le {γ ρ η p p' : ℕ} (hp : Odd p) (hp' : Odd p') (hne : p ≠ p')
+    (hhi : p < 2 ^ η) (hlo' : 2 ^ (η - 1) ≤ p') (hN : 0 < qCount γ p) :
+    prob (ApproxGCD.dist γ ρ p) {y | |rp p' y| < 2 ^ ρ} ≤
+      1 / 3 + 2 ^ (ρ + 2) / (p' : ℝ) + (2 ^ (ρ + 2) + 1) / (qCount γ p : ℝ) := by
+  haveI : Nonempty (Coin γ ρ p) := ⟨(⟨0, hN⟩, ⟨0, by simp [rCount]⟩)⟩
+  rw [dist_eq_map]
+  exact prob_near_le_coins hp hp' hne hhi hlo' hN
 
 /-- **A wrong candidate passes `L` check samples with probability at most `β^L`**,
 `β = 1/3 + 2^{ρ+2}/2^{η−1} + (2^{ρ+2} + 1)/N`. -/

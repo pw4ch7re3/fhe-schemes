@@ -156,6 +156,21 @@ import FheSchemes.Schemes.DGHV.Correctness
 import FheSchemes.Schemes.DGHV.Bootstrapping.Squash
 import FheSchemes.Schemes.DGHV.Bootstrapping.ColumnSum
 import FheSchemes.Schemes.DGHV.Variants.CompressedKey
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKey
+import FheSchemes.Common.ArithCircuit
+import FheSchemes.Common.BilinearZeros
+import FheSchemes.Common.Probability.PairwiseHash
+import FheSchemes.Common.Probability.QuadraticHash
+import FheSchemes.Common.Probability.QuadraticHashCRT
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyLemmaD1
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyLemmaD1Avg
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyQ0
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKeySolver
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyReshape
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyTheorem41
+import FheSchemes.Lattice.ApproxGCD.ErrorFree
+import FheSchemes.Common.Probability.UniformFinset
+import FheSchemes.Common.PrimeCountLower
 import FheSchemes.Schemes.DGHV.Variants.CompressedKeySecurity
 import FheSchemes.Common.Probability.StatDist
 import FheSchemes.Common.Probability.Amplify
@@ -167,6 +182,7 @@ import FheSchemes.Common.Probability.FiniteCoins
 import FheSchemes.Common.PowerSum
 import FheSchemes.Common.EvalBound
 import FheSchemes.Schemes.DGHV.Bootstrapping.DecCircuit
+import FheSchemes.Schemes.DGHV.Bootstrapping.DecCircuitCS
 import FheSchemes.Schemes.DGHV.Security.Lemma43
 import FheSchemes.Schemes.DGHV.Security.LearnLSB
 import FheSchemes.Schemes.DGHV.Security.BinaryGCDOracle
@@ -187,5 +203,7 @@ import FheSchemes.Common.Crypto.Bootstrappable
 import FheSchemes.Common.Crypto.GentryBootstrap
 import FheSchemes.Common.Probability.SubsetSumUniform
 import FheSchemes.Common.CarrySave
+import FheSchemes.Common.CarrySaveTree
+import FheSchemes.Common.MvPolyDegree
 import FheSchemes.Schemes.DGHV.Security.Reduction
 import FheSchemes.Schemes.DGHV.Leveled.Security

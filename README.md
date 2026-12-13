@@ -99,6 +99,27 @@ graph TD
   EB --> DecC
   DecompCorr --> ColSum
   DGHVCorr --> CNTKey["Schemes/DGHV/Variants/CompressedKey<br/>CNT12 §3.1"]
+  DGHVCorr --> QKey["Schemes/DGHV/Variants/QuadraticKey<br/>CMNT11 §3, Lemma 3.1, Remark 3.3"]
+  AC["Common/ArithCircuit<br/>circuits reduced after every gate"] --> QKey
+  FC --> PH["Common/Probability/PairwiseHash<br/>CMNT11 Def 4.1, Lemma 4.1"]
+  BZ["Common/BilinearZeros<br/>zeros of a bilinear form mod q"] --> QH["Common/Probability/QuadraticHash<br/>CMNT11 Lemma 4.2"]
+  PH --> QH
+  QH --> QHC["Common/Probability/QuadraticHashCRT<br/>CMNT11 Corollary 4.1 (CRT)"]
+  QKey --> QD1["Schemes/DGHV/Variants/QuadraticKeyLemmaD1<br/>CMNT11 Lemma D.1 (fixed key)"]
+  L43 --> QD1
+  QH --> QD1
+  QD1 --> QD1A["Schemes/DGHV/Variants/QuadraticKeyLemmaD1Avg<br/>CMNT11 Lemma D.1 over pk (LHL + Markov)"]
+  PH --> QD1A
+  EF["Lattice/ApproxGCD/ErrorFree<br/>CMNT11 Def 4.2, D'_ρ(p, q_0)"] --> QD1A
+  UF["Common/Probability/UniformFinset"] --> EF
+  QD1A --> QQ0["Schemes/DGHV/Variants/QuadraticKeyQ0<br/>q_0: Cor 4.1 modulus, Pr[p | q_0]"]
+  QHC --> QQ0
+  PCL["Common/PrimeCountLower<br/>Chebyshev π(2^k) ≥ 2^k/k"] --> QQ0
+  QQ0 --> QSolv["Schemes/DGHV/Variants/QuadraticKeySolver<br/>CMNT11 App. D: one run of B (Learn-LSB, binary GCD, check)"]
+  QD1A --> QSolv
+  RP --> QSolv
+  QSolv --> QRes["Schemes/DGHV/Variants/QuadraticKeyReshape<br/>sample blocks for T runs"]
+  QRes --> QT41["Schemes/DGHV/Variants/QuadraticKeyTheorem41<br/>CMNT11 Theorem 4.1: attack ⇒ error-free AGCD solver"]
   Adv --> SD["Common/Probability/StatDist<br/>statistical distance, intervals"]
   SD --> CNTKeySec["Schemes/DGHV/Variants/CompressedKeySecurity<br/>CNT12 Lemma 1 (corrected proof)"]
   CNTKey --> CNTKeySec
@@ -109,6 +130,10 @@ graph TD
   BootDef["Common/Crypto/Bootstrappable<br/>DGHV10 Def 2.2–2.6"] --> Gentry["Common/Crypto/GentryBootstrap<br/>Thm 2.7: E^(d) correct, compact"]
   LHL --> SSU["Common/Probability/SubsetSumUniform<br/>DGHV10 Lemma 4.4"]
   CS["Common/CarrySave<br/>three-for-two adder, degree"]
+  CS --> CST["Common/CarrySaveTree<br/>reduction tree ≤ ⌈log_{3/2} k⌉ levels, rounding polynomial"]
+  CST --> DecCS["Schemes/DGHV/Bootstrapping/DecCircuitCS<br/>DGHV10 Thm 6.2 step 3 with three-for-two adders"]
+  DecC --> DecCS
+  MPD["Common/MvPolyDegree<br/>degree under substitution"] --> DecCS
   DGHVDefs --> DGHVRed["Schemes/DGHV/Security/Reduction<br/>Thm 4.2: Learn-LSB bit, binary GCD noise, recover p"]
   Rounding --> DGHVRed
   DGHVRed --> L43["Schemes/DGHV/Security/Lemma43<br/>DGHV10 Lemma 4.3 (fixed pk, precise)"]
