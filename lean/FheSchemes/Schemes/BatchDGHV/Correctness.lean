@@ -194,11 +194,11 @@ theorem paper_eq15_last_step_fails :
 /-! ### Lemma 1 -/
 
 /-- Evaluation commutes with congruences. -/
-lemma eval_modEq {n : ℕ} (f : MvPolynomial (Fin t) ℤ) {c c' : Fin t → ℤ}
+lemma eval_modEq {σ : Type*} {n : ℕ} (f : MvPolynomial σ ℤ) {c c' : σ → ℤ}
     (h : ∀ i, c i ≡ c' i [ZMOD n]) :
     MvPolynomial.eval c f ≡ MvPolynomial.eval c' f [ZMOD n] := by
   rw [← ZMod.intCast_eq_intCast_iff]
-  have e : ∀ d : Fin t → ℤ, ((MvPolynomial.eval d f : ℤ) : ZMod n) =
+  have e : ∀ d : σ → ℤ, ((MvPolynomial.eval d f : ℤ) : ZMod n) =
       MvPolynomial.eval₂ (Int.castRingHom (ZMod n)) (fun i => (d i : ZMod n)) f :=
     fun d => MvPolynomial.eval₂_comp (Int.castRingHom (ZMod n)) d f
   rw [e, e]; congr 1; funext i; exact (ZMod.intCast_eq_intCast_iff _ _ _).2 (h i)
