@@ -90,6 +90,8 @@ graph TD
   Centered --> AGCD
   AGCD --> DGHVDefs["Schemes/DGHV/Defs<br/>r_p, pk, permitted"] --> DGHVAlg["Schemes/DGHV/Algorithms<br/>KeyGen, Encrypt, Evaluate, Decrypt"]
   DGHVAlg --> DGHVCorr["Schemes/DGHV/Correctness<br/>Lemmas A.1, 3.5, A.2, 3.3"]
+  DLogB["Common/DiscreteLogBSGS<br/>BSGS, DL mod q_i, CRT"] --> CCt["Schemes/DGHV/Variants/CompressedCiphertext<br/>DGHV10 App. D: c* = g^c, Thm D.5"]
+  DGHVAlg --> CCt
   Rounding --> Squash["Schemes/DGHV/Bootstrapping/Squash<br/>§6.1, Lemma 6.1"]
   DGHVCorr --> Squash
   HW["Common/HammingWeightBits<br/>DGHV10 Lemma 6.3, e_k DP"] --> ColSum["Schemes/DGHV/Bootstrapping/ColumnSum<br/>Σ a_i = Σ 2^-j W_-j"]
