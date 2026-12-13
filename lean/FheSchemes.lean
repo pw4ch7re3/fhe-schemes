@@ -65,6 +65,7 @@ import FheSchemes.Schemes.DGHV.Security.BinaryGCDOracle
 import FheSchemes.Schemes.DGHV.Security.Solver
 import FheSchemes.Schemes.DGHV.Security.KeyStructure
 import FheSchemes.Schemes.DGHV.Security.KeyGenProb
+import FheSchemes.Schemes.DGHV.Security.KeyLemma44
 import FheSchemes.Schemes.DGHV.Leveled.ModSwitch
 import FheSchemes.Schemes.DGHV.Leveled.Correctness
 import FheSchemes.Common.Crypto.Bootstrappable

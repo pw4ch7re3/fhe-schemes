@@ -129,6 +129,9 @@ graph TD
   FC["Common/Probability/FiniteCoins<br/>iid of uniform coins, conditioning, tv = ½ℓ₁"] --> KGP
   PS["Common/PowerSum<br/>power-sum bounds"] --> KGP
   DGHVAlg --> KeyS["Schemes/DGHV/Security/KeyStructure<br/>KeyGen distribution, Step 1, key shape"]
+  KGP --> KL44["Schemes/DGHV/Security/KeyLemma44<br/>Lemma 4.4 for KeyGen keys, Markov"]
+  L43 --> KL44
+  SSU --> KL44
 ```
 
 ## Modelling conventions
