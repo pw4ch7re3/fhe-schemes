@@ -131,6 +131,8 @@ graph TD
   DecompCorr --> CNTMS
   CNTMS --> CNTLev["Schemes/DGHV/Leveled/Correctness<br/>CNT12 Thm 3 step, ladder"]
   CNTMS --> CNTSec["Schemes/DGHV/Leveled/Security<br/>CNT12 Thm 4 simulation shape"]
+  CNTSec --> CNTSim["Schemes/DGHV/Leveled/SecuritySim<br/>CNT12 Thm 4 statistical steps (b = 1 close, b = 0 hides m)"]
+  L43 --> CNTSim
   BootDef["Common/Crypto/Bootstrappable<br/>DGHV10 Def 2.2–2.6"] --> Gentry["Common/Crypto/GentryBootstrap<br/>Thm 2.7: E^(d) correct, compact"]
   LHL --> SSU["Common/Probability/SubsetSumUniform<br/>DGHV10 Lemma 4.4"]
   CS["Common/CarrySave<br/>three-for-two adder, degree"]

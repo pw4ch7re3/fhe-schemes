@@ -65,6 +65,7 @@ import FheSchemes.Common.Probability.UniformFinset
 import FheSchemes.Common.PrimeCountLower
 import FheSchemes.Schemes.DGHV.Variants.CompressedKeySecurity
 import FheSchemes.Schemes.DGHV.Variants.CompressedKeyTheorem1
+import FheSchemes.Schemes.DGHV.Leveled.SecuritySim
 import FheSchemes.Common.Probability.CondTV
 import FheSchemes.Common.Probability.StatDist
 import FheSchemes.Common.Probability.Amplify
