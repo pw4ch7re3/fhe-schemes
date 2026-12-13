@@ -235,9 +235,9 @@ theorem lemma2_close {τ : ℝ} (hτ : 0 < τ) {s : ℤ} (hs : s ≠ 0) (w : ℝ
 /-! ### The guess -/
 
 /-- **Theorem** (keeping an independent good guess). If every `(s, c) ∈ E` has
-`Pr_{g ← G}[g ∈ H s] ≥ q`, then `Pr_{(s, c, g)}[(s, c) ∈ E ∧ g ∈ H s] ≥ q·Pr[(s, c) ∈ E]`. -/
+`Pr_{g ← G}[g ∈ H s] ≥ q` (when `s` has positive probability), then `Pr_{(s, c, g)}[(s, c) ∈ E ∧ g ∈ H s] ≥ q·Pr[(s, c) ∈ E]`. -/
 theorem prob_joint_guess {S Γ Ω : Type*} (D : PMF S) (C : PMF Γ) (G : PMF Ω) (E : Set (S × Γ))
-    (H : S → Set Ω) {q : ℝ} (hq : 0 ≤ q) (hH : ∀ sc ∈ E, q ≤ prob G (H sc.1)) :
+    (H : S → Set Ω) {q : ℝ} (hq : 0 ≤ q) (hH : ∀ sc ∈ E, D sc.1 ≠ 0 → q ≤ prob G (H sc.1)) :
     q * prob (joint D C) E ≤
       prob (joint D (joint C G)) {x | (x.1, x.2.1) ∈ E ∧ x.2.2 ∈ H x.1} := by
   have hj : joint D (joint C G) =
@@ -251,6 +251,16 @@ theorem prob_joint_guess {S Γ Ω : Type*} (D : PMF S) (C : PMF Γ) (G : PMF Ω)
     ← ENNReal.tsum_mul_left]
   refine tsum_le_tsum fun sc => ?_
   rw [PMF.toOuterMeasure_map_apply]
+  by_cases hz : joint D C sc = 0
+  · classical
+    rw [Set.indicator_apply]; split_ifs <;> simp [hz]
+  have hDs : D sc.1 ≠ 0 := by
+    have hmem : sc ∈ (joint D C).support := hz
+    rw [joint, PMF.mem_support_bind_iff] at hmem
+    obtain ⟨s, hs, hsc⟩ := hmem
+    rw [PMF.mem_support_map_iff] at hsc
+    obtain ⟨c, _, rfl⟩ := hsc
+    exact hs
   by_cases hsc : sc ∈ E
   · rw [Set.indicator_of_mem hsc, mul_comm]
     have hpre : (fun g => (sc.1, (sc.2, g))) ⁻¹'
@@ -258,7 +268,7 @@ theorem prob_joint_guess {S Γ Ω : Type*} (D : PMF S) (C : PMF Γ) (G : PMF Ω)
       ext g; simp [hsc]
     rw [hpre]
     gcongr
-    exact (ENNReal.ofReal_le_iff_le_toReal (toOuterMeasure_ne_top _ _)).2 (hH sc hsc)
+    exact (ENNReal.ofReal_le_iff_le_toReal (toOuterMeasure_ne_top _ _)).2 (hH sc hsc hDs)
   · rw [Set.indicator_of_notMem hsc, mul_zero]; exact zero_le
 
 /-! ### The corrected Lemma 2 -/
@@ -281,14 +291,14 @@ noncomputable def lemma2Red {Γ : Type*} (m : ℕ) (γ : ℝ) (A : Γ → (Fin m
 `ZDLWE^m_{D_σ}(D)` for all `σ ∈ [γ, α]` (with persistent coins `C`; only these parameters
 occur, since the reduction's own noise makes the total parameter `≥ γ`), `D` be `(B, δ, ε₂/2)`-contained with `δB > 0`,
 `γ > 0` with `β² + γ² ≤ α²`, and let the guess distribution `G` satisfy
-`Pr_{s' ← G}[s' ≠ 0 ∧ |1 − s/s'| ≤ κ] ≥ q` whenever `|s| ∈ [δB, B]`. Then `lemma2Red m γ A` is an
+`Pr_{s' ← G}[s' ≠ 0 ∧ |1 − s/s'| ≤ κ] ≥ q` whenever `|s| ∈ [δB, B]` and `D(s) > 0`. Then `lemma2Red m γ A` is an
 `(ε₁ − mκ/γ, q·ε₂/2)`-distinguisher for `SILWE^m_{1,D≤β}(D)` with coins `C ⊗ G`. -/
 theorem lemma_2 {α β γ B δ κ q : ℝ} (hα0 : 0 ≤ α) (hγ : 0 < γ) (hαβγ : β ^ 2 + γ ^ 2 ≤ α ^ 2)
     (hδB : 0 < δ * B) {Γ : Type*} {D : PMF ℤ} {C : PMF Γ} {G : PMF ℝ} {m : ℕ}
     {A : Γ → (Fin m → Torus) → ℝ} {ε₁ ε₂ : ℝ}
     (hA : IsDistC D C (fun s σ => zdlweDist (gaussD σ) s) volume γ α m A ε₁ ε₂)
     (hD : IsContained D B δ (ε₂ / 2)) (hq : 0 ≤ q)
-    (hG : ∀ s : ℤ, δ * B ≤ |(s : ℝ)| → |(s : ℝ)| ≤ B →
+    (hG : ∀ s : ℤ, D s ≠ 0 → δ * B ≤ |(s : ℝ)| → |(s : ℝ)| ≤ B →
       q ≤ prob G {s' | s' ≠ 0 ∧ |1 - s / s'| ≤ κ}) :
     IsDistC D (joint C G) (fun s σ => silweDist 1 (gaussD σ) (fun _ => s)) (silweUnif 1) 0 β m
       (lemma2Red m γ A) (ε₁ - m * (κ / γ)) (q * (ε₂ / 2)) := by
@@ -299,7 +309,7 @@ theorem lemma_2 {α β γ B δ κ q : ℝ} (hα0 : 0 ≤ α) (hγ : 0 < γ) (hα
   have hE : ε₂ - ε₂ / 2 ≤ prob (joint D C) (E₀ ∩ {sc | sc.1 ∈ T}) :=
     prob_joint_ge D C hA.2 hD fun sc h1 h2 => ⟨h1, h2⟩
   have hguess := prob_joint_guess D C G (E₀ ∩ {sc | sc.1 ∈ T})
-    (fun s => {s' : ℝ | s' ≠ 0 ∧ |1 - s / s'| ≤ κ}) hq fun sc hsc => hG sc.1 hsc.2.1 hsc.2.2
+    (fun s => {s' : ℝ | s' ≠ 0 ∧ |1 - s / s'| ≤ κ}) hq fun sc hsc hD0 => hG sc.1 hD0 hsc.2.1 hsc.2.2
   refine le_trans ?_ (hguess.trans (prob_mono _ ?_))
   · have : ε₂ - ε₂ / 2 = ε₂ / 2 := by ring
     rw [this] at hE
