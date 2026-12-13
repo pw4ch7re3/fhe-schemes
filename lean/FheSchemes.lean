@@ -183,6 +183,7 @@ import FheSchemes.Common.PowerSum
 import FheSchemes.Common.EvalBound
 import FheSchemes.Schemes.DGHV.Bootstrapping.DecCircuit
 import FheSchemes.Schemes.DGHV.Bootstrapping.DecCircuitCS
+import FheSchemes.Schemes.DGHV.Bootstrapping.SquashEval
 import FheSchemes.Schemes.DGHV.Security.Lemma43
 import FheSchemes.Schemes.DGHV.Security.LearnLSB
 import FheSchemes.Schemes.DGHV.Security.BinaryGCDOracle
@@ -204,6 +205,7 @@ import FheSchemes.Common.Crypto.GentryBootstrap
 import FheSchemes.Common.Probability.SubsetSumUniform
 import FheSchemes.Common.CarrySave
 import FheSchemes.Common.CarrySaveTree
+import FheSchemes.Common.RoundingPolyUnique
 import FheSchemes.Common.MvPolyDegree
 import FheSchemes.Schemes.DGHV.Security.Reduction
 import FheSchemes.Schemes.DGHV.Leveled.Security
