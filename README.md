@@ -349,6 +349,9 @@ flowchart TD
   L36 --> T32S["Lattice/NTRU/Regularity/Theorem32Setup<br/>[SS11] Thm 3.2: ratio law, coset events"]
   T32S --> T32["Lattice/NTRU/Regularity/Theorem32<br/>[SS11] Theorem 3.2, first bound"]
   L34 --> T32
+  Round["Common/Gaussian/Rounding<br/>rounding φ, D(C) ≤ D(N·ℤ^M)"] --> T32B
+  T32 --> T32B["Lattice/NTRU/Regularity/Theorem32Second<br/>[SS11] Theorem 3.2, second bound (σ × √n)"]
+  L33 --> T32B
   NMap --> AutNeg["Common/NegacyclicAutNeg<br/>σ: X ↦ X⁻¹, coefficient formula"]
   AutNeg --> AOps["NTRU/AmortNTRU/Ops<br/>[LW26] select, aut. key switching (App D)"]
   NUR --> AOps
