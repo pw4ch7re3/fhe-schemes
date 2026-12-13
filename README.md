@@ -194,6 +194,9 @@ graph TD
   RKS --> FINAL["Variants/FINAL<br/>[BIPPS22] §4–5: NTRU accumulator, ternary CMux"]
   FINAL --> FINALB["Variants/FINALBase<br/>[BIPPS22] §3, §4.5: matrix NTRU, NAND, key switch (Lemma 7)"]
   FINALB --> FINALC["Variants/FINALCanonical<br/>[BIPPS22] §4.4 Lemma 6: modulus switch; Lemma 7 on T_N[X]"]
+  FINALB --> FINALD["Variants/FINALDec<br/>[BIPPS22] Lemma 2, Theorem 1: NAND decryption over Z_q"]
+  FINALC --> FINALBS["Variants/FINALBootstrap<br/>[BIPPS22] Algorithm 2 complete, worst case"]
+  GB --> FINALBS
   NAUT["Common/NegacyclicAut<br/>X ↦ X^t on T_N[X]"] --> CAUT["Variants/CanonicalAut<br/>concrete AutAction"]
   RKS --> CAUT
   CAUT --> LMKC["Variants/LMKCDEYCanonical<br/>[LMKCDEY23] Alg 4, 6, 7"]

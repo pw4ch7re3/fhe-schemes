@@ -65,6 +65,8 @@ import FheSchemes.Schemes.TFHE.Variants.LMKCDEY
 import FheSchemes.Schemes.TFHE.Variants.FINAL
 import FheSchemes.Schemes.TFHE.Variants.FINALBase
 import FheSchemes.Schemes.TFHE.Variants.FINALCanonical
+import FheSchemes.Schemes.TFHE.Variants.FINALDec
+import FheSchemes.Schemes.TFHE.Variants.FINALBootstrap
 import FheSchemes.Schemes.TFHE.Variants.CanonicalAut
 import FheSchemes.Schemes.TFHE.Variants.LMKCDEYCanonical
 import FheSchemes.Schemes.TFHE.Variants.DM15

@@ -16,8 +16,8 @@ import FheSchemes.Schemes.TFHE.Variants.FINAL
   torus), `f · μ = μ` ([BIPPS22, Lemma 3, Lemma 7], the `4ε₀ f′ μ` term).
 
 Everything is over an abstract `ℤ`-module `T` (the torus in our reading of `ℤ_q`); the bounds
-are our worst-case counterparts of the paper's variances. The decryption rounding of Lemma 2 is
-not formalized.
+are our worst-case counterparts of the paper's variances. The decryption rounding of Lemma 2 over `ℤ_q`
+is in `Variants/FINALDec`.
 -/
 
 namespace FheSchemes
