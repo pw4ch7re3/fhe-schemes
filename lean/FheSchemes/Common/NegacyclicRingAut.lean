@@ -17,9 +17,8 @@ homomorphic linear transforms of CKKS bootstrapping.
 
 `Common.NegacyclicAut` defines the same map on coefficient vectors `A_N[X]` (for TFHE,
 [LMKCDEY23, §2.1]); here it is the ring homomorphism `autR t` on the quotient ring
-`NegacyclicRing R N` (`AdjoinRoot (X^N + 1)`), which the RLWE schemes use. A lemma identifying the
-coefficients of `autR t x` with `NegacyclicPoly.aut N t` of the coefficients of `x` is not
-proved yet.
+`NegacyclicRing R N` (`AdjoinRoot (X^N + 1)`), which the RLWE schemes use. The two agree on
+coefficients over `ℤ`: `Common.NegacyclicAutBridge.toPoly_autR`.
 
 ## Main results
 
