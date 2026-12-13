@@ -41,6 +41,19 @@ lemma coeff_mk_of_natDegree_lt (p : R[X]) (hp : p.degree < f.natDegree) (k : ℕ
   have h : p %ₘ f = p := (modByMonic_eq_self_iff hf).2 (by rwa [degree_eq_natDegree hf.ne_zero])
   rw [coeff, AdjoinRoot.modByMonicHom_mk, h]
 
+include hf in
+/-- `R[X]/(f)` is nontrivial for monic `f` of positive degree. -/
+lemma nontrivial_of_natDegree_pos (hd : 0 < f.natDegree) : Nontrivial (AdjoinRoot f) :=
+  ⟨⟨1, 0, fun h => by
+    have := congrArg (fun y => coeff hf y 0) h
+    have h1 : coeff hf (1 : AdjoinRoot f) 0 = 1 := by
+      rw [← map_one (AdjoinRoot.mk f), coeff_mk_of_natDegree_lt hf _
+        (by rw [degree_one]; exact_mod_cast hd), Polynomial.coeff_one_zero]
+    have h0 : coeff hf (0 : AdjoinRoot f) 0 = 0 := by
+      simp [coeff]
+    simp only [h1, h0] at this
+    exact one_ne_zero this⟩⟩
+
 /-- The coefficients of `mapCoeff F x` are `F(x_k)` (`k < d`). -/
 lemma coeff_mapCoeff (F : R → R) (x : AdjoinRoot f) {k : ℕ} (hk : k < f.natDegree) :
     coeff hf (mapCoeff hf F x) k = F (coeff hf x k) := by

@@ -95,14 +95,14 @@ noncomputable def decode : RC p m →ₗ[ℂ] (Fin (L p) × Fin (2 ^ m) × Fin (
     congr 1
     simp [TracePairing.eval, TwistedRing.lift, phiL, AdjoinRoot.lift_of]
 
-/-- The `ζ_j = ζ^{5^j}`, `j < n`, are distinct. -/
-lemma zeta_injective {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (4 * 2 ^ m)) :
-    Function.Injective (zeta (m := m) ζ) := by
+/-- The `ζ^{5^j}`, `j < n`, are distinct, for `ζ` a primitive `4n`-th root of unity in a field. -/
+lemma fivePow_injective {K : Type*} [Field K] {ζ : K} (hζ : IsPrimitiveRoot ζ (4 * 2 ^ m)) :
+    Function.Injective (fun j : Fin (2 ^ m) => ζ ^ (5 ^ (j : ℕ))) := by
   intro a b hab
   wlog h : (a : ℕ) ≤ b generalizing a b
   · exact (this hab.symm (le_of_not_ge h)).symm
   apply five_index_injective m
-  simp only [zeta] at hab
+  simp only at hab
   have h5 : 5 ^ (a : ℕ) ≤ 5 ^ (b : ℕ) := Nat.pow_le_pow_right (by norm_num) h
   have hne : ζ ^ (5 ^ (a : ℕ)) ≠ 0 := pow_ne_zero _ (hζ.ne_zero (by positivity))
   have h1 : ζ ^ (5 ^ (b : ℕ) - 5 ^ (a : ℕ)) = 1 := by
@@ -119,38 +119,45 @@ lemma zeta_injective {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (4 * 2 ^ m)) :
   rw [this] at hdvd
   exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) hdvd
 
+/-- The `ζ_j = ζ^{5^j}`, `j < n`, are distinct. -/
+lemma zeta_injective {ζ : ℂ} (hζ : IsPrimitiveRoot ζ (4 * 2 ^ m)) :
+    Function.Injective (zeta (m := m) ζ) :=
+  fivePow_injective m hζ
+
 /-- **Definition** (generator of `ℤ_p^*`, [GL25, §2.1]). -/
 def IsGen (γ : ℕ) (p : ℕ) : Prop := orderOf (γ : ZMod p) = p.totient
 
-include hγ in
-/-- The `η_ℓ = η^{γ^ℓ}`, `ℓ < φ(p)`, are distinct when `γ` generates `ℤ_p^*`. -/
-lemma eta_injective (hgen : IsGen γ p) : Function.Injective (eta (p := p) γ) := by
+/-- `η^{γ^a} = η^{γ^b}` with `a, b < φ(p)` forces `a = b` when `γ` generates `ℤ_p^*`. -/
+lemma gammaPow_inj {K : Type*} [Field K] {η : K} (hη : IsPrimitiveRoot η p) {γ : ℕ}
+    (hgen : IsGen γ p) {a b : ℕ} (ha : a < p.totient) (hb : b < p.totient)
+    (hab : η ^ (γ ^ a) = η ^ (γ ^ b)) : a = b := by
   have hp := Nat.pos_of_ne_zero (NeZero.ne p)
-  have hη := isPrimitiveRoot_etaC hp
-  intro a b hab
-  have key : ∀ x y : ℕ, etaC p ^ x = etaC p ^ y → y ≤ x → (x : ZMod p) = (y : ZMod p) := by
+  have key : ∀ x y : ℕ, η ^ x = η ^ y → y ≤ x → (x : ZMod p) = (y : ZMod p) := by
     intro x y hxy hyx
-    have hne : etaC p ^ y ≠ 0 := pow_ne_zero _ (hη.ne_zero hp.ne')
-    have h1 : etaC p ^ (x - y) = 1 := by
-      have : etaC p ^ y * etaC p ^ (x - y) = etaC p ^ y := by
+    have hne : η ^ y ≠ 0 := pow_ne_zero _ (hη.ne_zero hp.ne')
+    have h1 : η ^ (x - y) = 1 := by
+      have : η ^ y * η ^ (x - y) = η ^ y := by
         rw [← pow_add, Nat.add_sub_cancel' hyx, hxy]
       exact (mul_eq_left₀ hne).1 this
     rw [ZMod.natCast_eq_natCast_iff]
     exact ((Nat.modEq_iff_dvd' hyx).2 ((hη.pow_eq_one_iff_dvd _).1 h1)).symm
-  have hcast : ((γ : ZMod p)) ^ (a : ℕ) = (γ : ZMod p) ^ (b : ℕ) := by
-    simp only [eta] at hab
-    rcases le_total (γ ^ (a : ℕ)) (γ ^ (b : ℕ)) with h | h
+  have hcast : ((γ : ZMod p)) ^ a = (γ : ZMod p) ^ b := by
+    rcases le_total (γ ^ a) (γ ^ b) with h | h
     · have := key _ _ hab.symm h
       push_cast at this
       exact this.symm
     · have := key _ _ hab h
       push_cast at this
       exact this
-  have ha : (a : ℕ) ∈ Set.Iio (orderOf (γ : ZMod p)) := by
-    rw [hgen, ← L_eq]; exact a.2
-  have hb : (b : ℕ) ∈ Set.Iio (orderOf (γ : ZMod p)) := by
-    rw [hgen, ← L_eq]; exact b.2
-  exact Fin.ext (pow_injOn_Iio_orderOf ha hb hcast)
+  have ha' : a ∈ Set.Iio (orderOf (γ : ZMod p)) := by rw [hgen]; exact ha
+  have hb' : b ∈ Set.Iio (orderOf (γ : ZMod p)) := by rw [hgen]; exact hb
+  exact pow_injOn_Iio_orderOf ha' hb' hcast
+
+include hγ in
+/-- The `η_ℓ = η^{γ^ℓ}`, `ℓ < φ(p)`, are distinct when `γ` generates `ℤ_p^*`. -/
+lemma eta_injective (hgen : IsGen γ p) : Function.Injective (eta (p := p) γ) := fun a b hab =>
+  Fin.ext (gammaPow_inj (isPrimitiveRoot_etaC (Nat.pos_of_ne_zero (NeZero.ne p))) hgen
+    (L_eq p ▸ a.2) (L_eq p ▸ b.2) hab)
 
 lemma zeta_pow_n' (j : Fin (2 ^ m)) (ℓ : Fin (L p)) :
     zeta (zetaC m) j ^ (2 ^ m) = phiL hγ ℓ (iC p) :=
