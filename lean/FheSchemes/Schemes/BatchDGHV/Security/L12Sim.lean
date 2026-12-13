@@ -3,7 +3,7 @@ Copyright (c) 2026. Released under the MIT license (see LICENSE).
 -/
 import FheSchemes.Lattice.ApproxGCD.BatchToSingle
 import FheSchemes.Schemes.BatchDGHV.Security.Simulation
-import FheSchemes.Schemes.DGHV.Security.Lemma43
+import FheSchemes.Schemes.DGHV.Security.LearnLSB
 
 /-!
 # Simulating the `1`-oracle from approximate multiples ([CLT13, App. C, Lemma 12])
@@ -214,5 +214,78 @@ theorem tv_view (hm : CRTModuli (mods q0 (fun _ : Fin 1 => p))) [NeZero q0] (hod
     _ = (N + 1) * E := by ring
 
 end View
+
+/-! ### Guessing the bit -/
+
+section Succ
+variable {N : ℕ} {σ : Type*}
+
+lemma probTrue_map_not (P : PMF Bool) : probTrue (P.map not) = 1 - probTrue P := by
+  have h1 : (P.map not) true = P false := by
+    rw [PMF.map_apply, tsum_fintype, Fintype.sum_bool]; simp
+  have h2 : P true + P false = 1 := by
+    rw [← P.tsum_coe, tsum_fintype, Fintype.sum_bool]
+  have h3 := congrArg ENNReal.toReal h2
+  rw [ENNReal.toReal_add (P.apply_ne_top _) (P.apply_ne_top _), ENNReal.toReal_one] at h3
+  unfold probTrue
+  rw [h1]; linarith
+
+/-- `Pr[A_1 → 1]` when the challenge secret is `v = m`, for fixed `(p, q_0)`. -/
+noncomputable def gOut (ρ q0 p : ℕ) (A : EFDecAdversary 1 N σ) (m : ZMod 2) : ℝ :=
+  probTrue ((realView ρ q0 p A m).bind fun c => A.guess c.1.2 ((q0 : ℤ) * p) c.2.1 c.2.2)
+
+lemma expBody_pure (ρ q0 p : ℕ) (A : EFDecAdversary 1 N σ) (m : ZMod 2) :
+    expBody ρ A (PMF.pure fun _ => (m.val : ℤ)) (fun _ => p, q0) =
+      (realView ρ q0 p A m).bind fun c => A.guess c.1.2 ((q0 : ℤ) * p) c.2.1 c.2.2 := by
+  simp only [expBody, realView, PMF.pure_bind, PMF.bind_bind, PMF.bind_map,
+    Function.comp_def, Fin.prod_univ_one]
+  exact PMF.bind_comm _ _ _
+
+lemma zmod2_univ : (Finset.univ : Finset (ZMod 2)) = {0, 1} := by decide
+
+lemma expBody_bind {ℓ : ℕ} (ρ : ℕ) (B : EFDecAdversary ℓ N σ) (V : PMF (Fin ℓ → ℤ))
+    (x : (Fin ℓ → ℕ) × ℕ) : expBody ρ B V x = V.bind fun v => expBody ρ B (PMF.pure v) x := by
+  simp only [expBody, PMF.pure_bind]
+
+lemma vSecret_one_true : vSecret 1 true = (uniform (ZMod 2)).map fun m => fun _ => (m.val : ℤ) := by
+  rw [vSecret, if_pos rfl, ← uniform_map_equiv (Equiv.funUnique (Fin 1) (Fin 2)).symm,
+    PMF.map_comp]
+  rfl
+
+/-- `Pr[A_1 → 1 | b = 1] = (g(0) + g(1))/2`. -/
+lemma probTrue_expBody_true (ρ q0 p : ℕ) (A : EFDecAdversary 1 N σ) :
+    probTrue (expBody ρ A (vSecret 1 true) (fun _ => p, q0)) =
+      (gOut ρ q0 p A 0 + gOut ρ q0 p A 1) / 2 := by
+  rw [expBody_bind, vSecret_one_true, PMF.bind_map, probTrue_bind_uniform]
+  simp only [Function.comp_def, expBody_pure, gOut]
+  rw [ZMod.card, zmod2_univ, Finset.sum_pair (by decide)]; push_cast; rfl
+
+/-- `Pr[A_1 → 1 | b = 0] = g(0)`. -/
+lemma probTrue_expBody_false (ρ q0 p : ℕ) (A : EFDecAdversary 1 N σ) :
+    probTrue (expBody ρ A (vSecret 1 false) (fun _ => p, q0)) = gOut ρ q0 p A 0 := by
+  have h : vSecret 1 false = PMF.pure fun _ => ((0 : ZMod 2).val : ℤ) := by
+    rw [vSecret, if_neg (by decide)]; congr 1
+  rw [h, expBody_pure, gOut]
+
+/-- **The bit guess succeeds with probability `1/2 ± (g(1) − g(0))/2`**, the sign set by `flip`. -/
+lemma succOf_guessBit (ρ q0 p : ℕ) (A : EFDecAdversary 1 N σ) (flip : Bool) :
+    DGHV.succOf (realView ρ q0 p A) (guessBit A flip ((q0 : ℤ) * p)) =
+      1 / 2 + (if flip then -1 else 1) * ((gOut ρ q0 p A 1 - gOut ρ q0 p A 0) / 2) := by
+  unfold DGHV.succOf
+  rw [probTrue_bind_uniform, ZMod.card, zmod2_univ, Finset.sum_pair (by decide)]
+  simp only [guessBit, PMF.map_comp, ← PMF.map_bind, Function.comp_def]
+  have e : ∀ (m : ZMod 2), (fun b : Bool => decide ((if xor b flip then (1 : ZMod 2) else 0) = m)) =
+      if decide (m = 1) = !flip then id else not := by
+    intro m; funext b
+    fin_cases m <;> cases flip <;> cases b <;> decide
+  have e0 := e 0; have e1 := e 1
+  rw [e0, e1]
+  have hid : ∀ P : PMF Bool, P.map id = P := fun P => PMF.map_id P
+  cases flip <;> simp only [show decide ((0 : ZMod 2) = 1) = false from rfl,
+    show decide ((1 : ZMod 2) = 1) = true from rfl, Bool.not_false, Bool.not_true,
+    Bool.false_eq_true, Bool.true_eq_false, ↓reduceIte, decide_true, hid, probTrue_map_not,
+    gOut] <;> push_cast <;> ring
+
+end Succ
 
 end FheSchemes.BatchDGHV.L12
