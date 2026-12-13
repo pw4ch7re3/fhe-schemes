@@ -25,7 +25,7 @@ it is below the input bound of permitted circuits (`hpar` in `lemma_1`); with th
 
 namespace FheSchemes.BatchDGHV
 
-open Finset
+open Finset ApproxGCD
 
 variable {ℓ τ t : ℕ}
 

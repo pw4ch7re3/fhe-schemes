@@ -2,7 +2,7 @@
 Copyright (c) 2026. Released under the MIT license (see LICENSE).
 -/
 import FheSchemes.Schemes.BatchDGHV.Defs
-import FheSchemes.Lattice.ApproxGCD.ErrorFree
+import FheSchemes.Lattice.ApproxGCD.BatchDecisional
 
 /-!
 # Batch DGHV: algorithms ([CLT13, §3.1])
@@ -33,14 +33,6 @@ open Finset ApproxGCD
 variable {ℓ τ t : ℕ}
 
 /-! ### KeyGen -/
-
-/-- Tuples of `ℓ` distinct `η`-bit primes. -/
-def primeTuples (η ℓ : ℕ) : Finset (Fin ℓ → ℕ) :=
-  (Fintype.piFinset fun _ => etaPrimes η).filter Function.Injective
-
-/-- The admissible `q_0`: positive, `q_0·π < 2^γ`, `2^{λ²}`-rough. -/
-def roughSet (γ lam π : ℕ) : Finset ℕ :=
-  (range (2 ^ γ)).filter fun q => 0 < q ∧ q * π < 2 ^ γ ∧ Rough (2 ^ (lam ^ 2)) q
 
 /-- The quotients and residues chosen by KeyGen once `p⃗` and `q_0` are fixed. -/
 structure KeyCoins (ℓ τ : ℕ) where

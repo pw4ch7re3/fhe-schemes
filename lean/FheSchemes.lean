@@ -61,6 +61,7 @@ import FheSchemes.Schemes.DGHV.Variants.QuadraticKeySolver
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyReshape
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyTheorem41
 import FheSchemes.Lattice.ApproxGCD.ErrorFree
+import FheSchemes.Lattice.ApproxGCD.BatchDecisional
 import FheSchemes.Common.Probability.UniformFinset
 import FheSchemes.Common.PrimeCountLower
 import FheSchemes.Schemes.DGHV.Variants.CompressedKeySecurity
