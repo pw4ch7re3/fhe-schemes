@@ -50,6 +50,9 @@ import FheSchemes.Schemes.DGHV.Bootstrapping.ColumnSum
 import FheSchemes.Schemes.DGHV.Variants.CompressedKey
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKey
 import FheSchemes.Common.ArithCircuit
+import FheSchemes.Common.BilinearZeros
+import FheSchemes.Common.Probability.PairwiseHash
+import FheSchemes.Common.Probability.QuadraticHash
 import FheSchemes.Schemes.DGHV.Variants.CompressedKeySecurity
 import FheSchemes.Common.Probability.StatDist
 import FheSchemes.Common.Probability.Amplify

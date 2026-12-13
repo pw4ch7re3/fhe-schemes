@@ -101,6 +101,9 @@ graph TD
   DGHVCorr --> CNTKey["Schemes/DGHV/Variants/CompressedKey<br/>CNT12 §3.1"]
   DGHVCorr --> QKey["Schemes/DGHV/Variants/QuadraticKey<br/>CMNT11 §3, Lemma 3.1, Remark 3.3"]
   AC["Common/ArithCircuit<br/>circuits reduced after every gate"] --> QKey
+  FC --> PH["Common/Probability/PairwiseHash<br/>CMNT11 Def 4.1, Lemma 4.1"]
+  BZ["Common/BilinearZeros<br/>zeros of a bilinear form mod q"] --> QH["Common/Probability/QuadraticHash<br/>CMNT11 Lemma 4.2"]
+  PH --> QH
   Adv --> SD["Common/Probability/StatDist<br/>statistical distance, intervals"]
   SD --> CNTKeySec["Schemes/DGHV/Variants/CompressedKeySecurity<br/>CNT12 Lemma 1 (corrected proof)"]
   CNTKey --> CNTKeySec
