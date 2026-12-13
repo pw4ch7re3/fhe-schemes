@@ -47,4 +47,13 @@ lemma mem_support_unifFinset {s : Finset α} {d : α} (h : s.Nonempty) {x : α}
   obtain ⟨y, -, rfl⟩ := hx
   exact y.2
 
+lemma unifFinset_apply_of_mem {s : Finset α} (d : α) {x : α} (hx : x ∈ s) :
+    unifFinset s d x = (#s : ENNReal)⁻¹ := by
+  have h : s.Nonempty := ⟨x, hx⟩
+  have : Nonempty s := h.to_subtype
+  unfold unifFinset
+  rw [dif_pos h, map_apply, tsum_eq_single ⟨x, hx⟩]
+  · simp
+  · intro y hy; rw [if_neg]; intro h'; exact hy (Subtype.ext h'.symm)
+
 end FheSchemes

@@ -35,7 +35,7 @@ section Generic
 Learn-LSB only uses the scheme through `encD m` (`Encrypt(pk, m)`) and `cD x*` (`C_pk(x*)`), so
 it is stated for arbitrary such distributions; [CMNT11, App. D] reuses it. -/
 
-variable (encD : ZMod 2 → PMF ℤ) (cD : ℤ → PMF ℤ) (A : ℤ → PMF (ZMod 2))
+variable {C : Type*} (encD : ZMod 2 → PMF C) (cD : ℤ → PMF C) (A : C → PMF (ZMod 2))
 
 /-- **Definition** (success probability of `A` on encryptions of a uniform bit). -/
 noncomputable def succOf : ℝ :=

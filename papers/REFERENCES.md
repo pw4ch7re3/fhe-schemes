@@ -23,6 +23,8 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CNT12 | J.-S. Coron, D. Naccache, M. Tibouchi | Public Key Compression and Modulus Switching for Fully Homomorphic Encryption over the Integers | EUROCRYPT 2012 | IACR ePrint 2011/440 |
 | CLT13 | J.-S. Coron, T. Lepoint, M. Tibouchi | Batch Fully Homomorphic Encryption over the Integers | EUROCRYPT 2013 | IACR ePrint 2013/036 |
 | CS15 | J. H. Cheon, D. Stehlé | Fully Homomorphic Encryption over the Integers Revisited | EUROCRYPT 2015 | IACR ePrint 2016/837 |
+| CLT14 | J.-S. Coron, T. Lepoint, M. Tibouchi | Scale-Invariant Fully Homomorphic Encryption over the Integers | PKC 2014 | IACR ePrint 2014/032 |
+| KLYC13 | J. Kim, M. S. Lee, A. Yun, J. H. Cheon | CRT-based Fully Homomorphic Encryption over the Integers | IACR ePrint 2013/057 | IACR ePrint 2013/057 |
 
 ## Where each paper is used
 
@@ -40,3 +42,6 @@ To add a paper: put the PDF here as `<key>.pdf` and add a row below. Keys are
 | CLT13, CS15 | consulted for DGHV10 Theorem 4.2 (CLT13 Lemma 12 is again a sketch that defers to DGHV10; CS15 proves security of a different scheme from decisional AGCD); not formalized |
 | DM15, CGGI20 | used by the TFHE/FHEW formalization (`Schemes/TFHE`) |
 | CGGI20, LMKCDEY23 | shared layer: `Common/NegacyclicPoly` ([CGGI20, §2, Def. 2.4] `A_N[X]` as coefficient vectors with the `ℤ[X]` action), `Common/NegacyclicAut` ([LMKCDEY23, §2.1] automorphisms `X ↦ X^t`, norm-preserving signed permutations); used by TFHE (`Schemes/TFHE/Variants`) and by CKKS homomorphic linear maps |
+| CLT13 | `Common/CRT` (§1 footnote 5), `Schemes/BatchDGHV/{Defs,Algorithms}` (§3.1, App. A permitted circuits), `Schemes/BatchDGHV/Correctness` (eq. (15) sharpened, last step of (15) refuted; Lemma 1 / Definition 4), `Schemes/BatchDGHV/Bootstrapping/Squash` (§4.1, App. D.1 hint KeyGen, Lemma 4 via the per-slot argument of [CMNT11, App. E]), `Schemes/BatchDGHV/Bootstrapping/Recrypt` (§4.2 Recrypt, Theorem 2, §4.3 ℓ-Permute), `Schemes/BatchDGHV/Security/*` (Lemmas 2, 8, 9, Claims 1–3, Lemma 12, Lemma 3, Theorem 1), `Lattice/ApproxGCD/BatchToSingle` (Lemma 11), `Schemes/BatchDGHV/Variants/CompressedKey*` (App. D.1 compressed key, App. D.2 Theorem 3) |
+| CLT14 | consulted for CLT13 Lemma 12 (§6, fn. 6: decisional noise must exceed search noise); the gap is hypothesis `htδ` of `lemma_12` |
+| KLYC13 | consulted for CLT13 Lemmas 11–12 (Lemmas 2–3: DACD → k-DACD); its `q_0` independent of the primes is the KeyGen `pqDistQ` of Lemmas 11, 12, 3 and Theorem 1 |
