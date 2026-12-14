@@ -133,3 +133,6 @@ import FheSchemes.Common.LangWeil.KalUpsilon
 import FheSchemes.Common.LangWeil.KalCor
 import FheSchemes.Common.LangWeil.PlaneNu
 import FheSchemes.Common.LangWeil.Prop41
+import FheSchemes.Common.LangWeil.LinearCount
+import FheSchemes.Common.LangWeil.PlaneVanish
+import FheSchemes.Common.LangWeil.Thm52
