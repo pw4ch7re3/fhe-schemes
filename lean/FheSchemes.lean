@@ -139,3 +139,4 @@ import FheSchemes.Common.LangWeil.Thm52
 import FheSchemes.Common.LangWeil.Frobenius
 import FheSchemes.Common.LangWeil.NonAbsZeros
 import FheSchemes.Common.LangWeil.Sch74Lemma5
+import FheSchemes.Common.LangWeil.Final
