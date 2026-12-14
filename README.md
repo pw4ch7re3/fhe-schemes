@@ -109,7 +109,7 @@ graph TD
   QSq --> QBoot["Schemes/DGHV/Variants/QuadraticKeyBootstrap<br/>CMNT11 Thm 5.1: decryption polynomial, degree 2^{n+1}"]
   GSA --> QBoot
   QBoot --> QNorm["Schemes/DGHV/Variants/QuadraticKeyBootstrapNorm<br/>CMNT11 Thm 5.1 finding: ‖f‖₁ ≤ 2Θ fails"]
-  MPB --> QNorm
+  PolyB --> QNorm
   FC --> PH["Common/Probability/PairwiseHash<br/>CMNT11 Def 4.1, Lemma 4.1"]
   PH --> TU["Common/Probability/TwoUniversal<br/>DGHV10 Lemma 2.1, Lemma 4.4 via LHL"]
   BZ["Common/BilinearZeros<br/>zeros of a bilinear form mod q"] --> QH["Common/Probability/QuadraticHash<br/>CMNT11 Lemma 4.2"]
