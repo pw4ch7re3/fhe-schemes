@@ -131,3 +131,5 @@ import FheSchemes.Common.LangWeil.GenericLine
 import FheSchemes.Common.LangWeil.GenericLineIrr
 import FheSchemes.Common.LangWeil.KalUpsilon
 import FheSchemes.Common.LangWeil.KalCor
+import FheSchemes.Common.LangWeil.PlaneNu
+import FheSchemes.Common.LangWeil.Prop41
