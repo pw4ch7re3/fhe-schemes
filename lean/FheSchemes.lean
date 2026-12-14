@@ -123,3 +123,4 @@ import FheSchemes.Common.LangWeil.FactorTest
 import FheSchemes.Common.LangWeil.BertiniCore
 import FheSchemes.Common.LangWeil.PlaneChi
 import FheSchemes.Common.LangWeil.PlaneRestr
+import FheSchemes.Common.LangWeil.KalLemma5
