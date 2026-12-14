@@ -126,3 +126,8 @@ import FheSchemes.Common.LangWeil.PlaneRestr
 import FheSchemes.Common.LangWeil.KalLemma5
 import FheSchemes.Common.LangWeil.KalThm5
 import FheSchemes.Common.LangWeil.KalBounds
+import FheSchemes.Common.LangWeil.PDerivZero
+import FheSchemes.Common.LangWeil.GenericLine
+import FheSchemes.Common.LangWeil.GenericLineIrr
+import FheSchemes.Common.LangWeil.KalUpsilon
+import FheSchemes.Common.LangWeil.KalCor
