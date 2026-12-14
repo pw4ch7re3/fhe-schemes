@@ -70,6 +70,7 @@ import FheSchemes.Common.Probability.TwoUniversal
 import FheSchemes.Common.GradeSchoolAddition
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeySquash
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyBootstrap
+import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyBootstrapNorm
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyLemmaD1
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyLemmaD1Avg
 import FheSchemes.Schemes.DGHV.Variants.QuadraticKeyQ0
