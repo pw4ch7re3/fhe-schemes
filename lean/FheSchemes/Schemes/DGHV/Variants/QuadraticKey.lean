@@ -3,6 +3,7 @@ Copyright (c) 2026. Released under the MIT license (see LICENSE).
 -/
 import FheSchemes.Schemes.DGHV.Correctness
 import FheSchemes.Common.ArithCircuit
+import FheSchemes.Common.EvalBound
 
 /-!
 # DGHV with a quadratic public key ([CMNT11, §3])
@@ -75,14 +76,14 @@ def nLam (lam : ℕ) : ℕ := Nat.clog 2 (lam + 1)
 
 /-- **Definition** (permitted polynomial, [CMNT11, §3.3]): for every `i ≥ 1`, inputs below
 `τ^i·2^{i(ρ'+2)}` give outputs at most `2^{i(η−3−n)}`, `n = ⌈log₂(λ+1)⌉`. -/
-def PermittedQ {t : ℕ} (ρ' η τ lam : ℕ) (f : MvPolynomial (Fin t) ℤ) : Prop :=
-  ∀ i : ℕ, 1 ≤ i → ∀ x : Fin t → ℤ,
+def PermittedQ {σ : Type*} (ρ' η τ lam : ℕ) (f : MvPolynomial σ ℤ) : Prop :=
+  ∀ i : ℕ, 1 ≤ i → ∀ x : σ → ℤ,
     (∀ k, |(x k : ℝ)| < (τ : ℝ) ^ i * 2 ^ (i * (ρ' + 2))) →
     |((MvPolynomial.eval x f : ℤ) : ℝ)| ≤ (2 : ℝ) ^ ((i : ℝ) * ((η : ℝ) - 3 - nLam lam))
 
 /-- **Remark 3.3** ([CMNT11, §3.3]): if `‖f‖₁·(τ·2^{ρ'+2})^d ≤ 2^{η−3−n}` then `f` is
 permitted. -/
-theorem permittedQ_of_l1 {t ρ' η τ lam : ℕ} (hτ : 1 ≤ τ) (f : MvPolynomial (Fin t) ℤ)
+theorem permittedQ_of_l1 {σ : Type*} {ρ' η τ lam : ℕ} (hτ : 1 ≤ τ) (f : MvPolynomial σ ℤ)
     (hf : (MvPoly.l1 f : ℝ) * ((τ : ℝ) * 2 ^ (ρ' + 2)) ^ f.totalDegree ≤
       (2 : ℝ) ^ ((η : ℝ) - 3 - nLam lam)) :
     PermittedQ ρ' η τ lam f := by
@@ -107,6 +108,30 @@ theorem permittedQ_of_l1 {t ρ' η τ lam : ℕ} (hτ : 1 ≤ τ) (f : MvPolynom
     _ ≤ L ^ i * (X ^ f.totalDegree) ^ i := mul_le_mul_of_nonneg_right hL (by positivity)
     _ = (L * X ^ f.totalDegree) ^ i := (mul_pow _ _ _).symm
     _ ≤ ((2 : ℝ) ^ ((η : ℝ) - 3 - nLam lam)) ^ i := pow_le_pow_left₀ (by positivity) hf i
+    _ = (2 : ℝ) ^ ((i : ℝ) * ((η : ℝ) - 3 - nLam lam)) := by
+        rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num), mul_comm]
+
+/-- **Remark 3.3**, for a bound carried through a circuit: if `|f(x)| ≤ L·B^d` for inputs of
+size `≤ B` (`MvPoly.EvalBound f L d`, `L ≥ 1`) and `L·(τ·2^{ρ'+2})^d ≤ 2^{η−3−n}`, then `f`
+is permitted. -/
+theorem permittedQ_of_evalBound {σ : Type*} {ρ' η τ lam : ℕ} (hτ : 1 ≤ τ)
+    {f : MvPolynomial σ ℤ} {L : ℝ} {d : ℕ} (hf : MvPoly.EvalBound f L d) (hL : 1 ≤ L)
+    (hc : L * ((τ : ℝ) * 2 ^ (ρ' + 2)) ^ d ≤ (2 : ℝ) ^ ((η : ℝ) - 3 - nLam lam)) :
+    PermittedQ ρ' η τ lam f := by
+  intro i hi x hx
+  set X : ℝ := (τ : ℝ) * 2 ^ (ρ' + 2) with hX
+  have hX1 : 1 ≤ X := by
+    have : (1 : ℝ) ≤ τ := by exact_mod_cast hτ
+    have : (1 : ℝ) ≤ 2 ^ (ρ' + 2) := one_le_pow₀ (by norm_num)
+    nlinarith
+  have hB : (τ : ℝ) ^ i * 2 ^ (i * (ρ' + 2)) = X ^ i := by rw [hX, mul_pow, pow_mul']
+  rw [hB] at hx
+  refine (hf _ (one_le_pow₀ hX1) x fun k => (hx k).le).trans ?_
+  have hLi : L ≤ L ^ i := le_self_pow₀ hL (by omega)
+  calc L * (X ^ i) ^ d = L * (X ^ d) ^ i := by rw [← pow_mul, ← pow_mul, mul_comm i]
+    _ ≤ L ^ i * (X ^ d) ^ i := mul_le_mul_of_nonneg_right hLi (by positivity)
+    _ = (L * X ^ d) ^ i := (mul_pow _ _ _).symm
+    _ ≤ ((2 : ℝ) ^ ((η : ℝ) - 3 - nLam lam)) ^ i := pow_le_pow_left₀ (by positivity) hc i
     _ = (2 : ℝ) ^ ((i : ℝ) * ((η : ℝ) - 3 - nLam lam)) := by
         rw [← Real.rpow_natCast, ← Real.rpow_mul (by norm_num), mul_comm]
 

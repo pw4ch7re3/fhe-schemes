@@ -25,9 +25,9 @@ least significant bit of `c*`."
 
 Combined with `lemma_5_1` (the squashed decryption is correct) this shows that the augmented
 decryption circuit computes decryption with degree `2^{n'+1}`. Permittedness then follows from
-Remark 3.3 (`permittedQ_of_l1`) once `‖f‖₁` is bounded; the paper's "coefficient vector of
-1-norm less than `2Θ`" is not proved here (for the natural reading, the `𝔽_2` polynomial
-`e_{2^j}` of `Θ` bits already has `C(Θ, 2^j)` monomials).
+Remark 3.3 once the circuit is bounded. The paper's "coefficient vector of 1-norm less than
+`2Θ`" is false (`QuadraticKeyBootstrapNorm.paper_norm_bound_false`); the corrected bound and
+the permittedness are in `QuadraticKeyBootstrapNorm` (`theorem_5_1`).
 -/
 
 namespace FheSchemes.DGHV.CMNT11
